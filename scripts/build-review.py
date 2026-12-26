@@ -224,11 +224,14 @@ def main():
     rubrics_md = (ROOT / "docs/rubrics.md").read_text()
     research_path = ROOT / "docs/research-persona-workflows.md"
     research_md = research_path.read_text() if research_path.exists() else ""
+    acceptance_path = ROOT / "docs/skill-acceptance-criteria.md"
+    acceptance_md = acceptance_path.read_text() if acceptance_path.exists() else ""
     templates = sorted((ROOT / "docs/templates").glob("*"))
 
     spec_html = md_to_html(spec_md, "spec-")
     rubrics_html = md_to_html(rubrics_md, "rub-")
     research_html = md_to_html(research_md, "research-") if research_md else ""
+    acceptance_html = md_to_html(acceptance_md, "accept-") if acceptance_md else ""
 
     tpl_sections = []
     for t in templates:
@@ -314,6 +317,9 @@ def main():
     <a class="toc-l1" href="#rubrics">Rubrics &amp; Interrogation</a>
     {toc_html(rubrics_md, "rub-")}
     <div class="group-sep"></div>
+    <a class="toc-l1" href="#acceptance">Acceptance Criteria</a>
+    {toc_html(acceptance_md, "accept-") if acceptance_md else ''}
+    <div class="group-sep"></div>
     <a class="toc-l1" href="#research">Research</a>
     {toc_html(research_md, "research-") if research_md else ''}
     <div class="group-sep"></div>
@@ -335,6 +341,7 @@ def main():
     <section class="block" id="rubrics">
       {rubrics_html}
     </section>
+    {f'<section class="block" id="acceptance">{acceptance_html}</section>' if acceptance_md else ''}
     {f'<section class="block" id="research">{research_html}</section>' if research_md else ''}
     <section class="block" id="templates">
       <h1>Templates</h1>

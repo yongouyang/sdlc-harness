@@ -405,6 +405,8 @@ Packaging rules:
 
 ## 11. Validating the Harness Itself
 
+Acceptance criteria and automated verification plan: [`skill-acceptance-criteria.md`](skill-acceptance-criteria.md).
+
 Pilot with 1–2 real features and track:
 
 - **First-pass gate rate** per stage (iteration 1 pass rate).
