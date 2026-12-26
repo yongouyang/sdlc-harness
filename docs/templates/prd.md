@@ -8,6 +8,8 @@ author_role: po-maker
 inputs:
   - path: brief.md
     version: 1
+  - path: docs/constitution.md
+    version: 1
 created: 2026-01-01T00:00:00Z
 updated: 2026-01-01T00:00:00Z
 ---

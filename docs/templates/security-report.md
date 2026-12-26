@@ -5,12 +5,17 @@ stage: security
 version: 1
 status: draft
 author_role: security-maker
+commit_sha: <commit sha>
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: architecture/architecture.md
     version: 1
   - path: development/dev-report.md
     version: 1
   - path: qa/qa-spec.md
+    version: 1
+  - path: decisions.md
     version: 1
 created: 2026-01-01T00:00:00Z
 updated: 2026-01-01T00:00:00Z

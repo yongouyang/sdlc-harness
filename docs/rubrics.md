@@ -4,6 +4,23 @@ Each gate criterion is marked **Blocking** (B) or **Advisory** (A). A `PASS` ver
 
 ---
 
+## 0. Universal Cross-Stage Criteria
+
+Applied to every stage checker in addition to the stage-specific rubric. A failure on any universal criterion is blocking.
+
+| ID | Criterion | Blocking | Evidence |
+| :--- | :--- | :---: | :--- |
+| UNIV-01 | **Constitution conformance:** the artifact conforms to `docs/constitution.md`; any deviation is recorded as a `DEC-###`/ADR with rationale. | B | Constitution check in review report |
+| UNIV-02 | **Decision recording:** every consequential decision or assumption made in this stage has a `DEC-###` entry with options, decision, rationale, evidence, risk, owner, and status. No silent decisions. | B | `decisions.md` filter |
+| UNIV-03 | **Evidence-or-fail:** every criterion result cites artifact lines or raw command output; the checker re-runs deterministic commands itself and attaches its own output. Missing evidence is `fail`, not `n/a`. | B | Review report evidence |
+| UNIV-04 | **Lane compliance:** maker changed only paths allowed by the Role Capability Matrix; checker wrote only its review report. | B | Diff / changed-files check |
+| UNIV-05 | **Version/hash binding:** review records `target_version`, `target_sha256` (and `commit_sha` for code stages); hash matches the artifact reviewed. | B | Review frontmatter |
+| UNIV-06 | **Required changes:** blocking findings are summarized in `required_changes`; the maker resolves each or defers with an approved `DEC-###`. | B | Review report + next version |
+| UNIV-07 | **Traceability integrity:** every upstream `FR-###`/`AC-###`/UX/architecture element relevant to this stage is mapped; no orphan IDs. | B | Traceability matrix |
+| UNIV-08 | **Mode compliance:** decisions respect `operationalMode` — HITL: class-M/H human-approved before dependent work; Autonomous: class-M logged `pending_review`, class-H human-approved (or pre-authorized); checkers independent in both. | B | `decisions.md`, `state.json` |
+
+---
+
 ## 1. Product Stage (PO Maker → PO Checker)
 
 **Artifact:** `product/prd.md`
@@ -126,6 +143,8 @@ Each gate criterion is marked **Blocking** (B) or **Advisory** (A). A `PASS` ver
 | DEV-09 | Developer report lists tasks, changed files, commands with evidence, and open questions. | B | Dev report |
 | DEV-10 | Test coverage meets the project threshold or uncovered areas are justified. | A | Coverage report |
 | DEV-11 | Documentation/type definitions are updated alongside the code. | A | Diff review |
+| DEV-12 | **Test-first evidence:** each new/changed acceptance test was run before the implementing code and failed on an assertion (RED output attached), then passed (GREEN); tests that only fail on parse/import/compile errors do not count. | B | RED/GREEN evidence table in dev-report |
+| DEV-13 | Commit SHA, changed files, and deterministic check output correspond to the current diff. | B | Dev report + commit |
 
 ### 4.2 Interrogation Focus
 
@@ -134,7 +153,7 @@ Each gate criterion is marked **Blocking** (B) or **Advisory** (A). A `PASS` ver
 - **Failure modes:** What happens on timeout, malformed response, unauthorized access, or retry?
 - **Tests:** Which new tests are deterministic and which depend on clocks, networks, or shared state?
 - **Scope:** Which changed lines serve no `TASK-###`? What debug code or artifacts remain?
-- **Evidence:** Was the attached check output produced from the current diff?
+- **Evidence:** Was the attached check output produced from the current diff? Does the RED log show an assertion failure before GREEN?
 
 ---
 
@@ -205,13 +224,51 @@ Each gate criterion is marked **Blocking** (B) or **Advisory** (A). A `PASS` ver
 
 ---
 
-## 7. Cross-Stage Checker Rules
+## 7. Architecture Conformance Check (Architect Checker, after QA)
+
+**Artifact:** `architecture/reviews/conformance-review-01.md` (target: implementation at `commit_sha`)
+
+| ID | Criterion | Blocking | Evidence |
+| :--- | :--- | :---: | :--- |
+| ACONF-01 | Implementation matches architecture blocks (`BLK-###`) and contracts (`CON-###`); deviations are recorded as ADR/DEC with rationale. | B | Conformance matrix |
+| ACONF-02 | Runtime flows/sequence behavior matches the architecture diagrams and contracts; verified by tracing tests/code. | B | Code + test tracing |
+| ACONF-03 | Data model, storage, migrations, and retention match the architecture (or deviation recorded). | B | Migration/code review |
+| ACONF-04 | NFR mechanisms (performance, availability, observability) are implemented as designed. | B | Code/config evidence |
+| ACONF-05 | Security baseline controls from the architecture are implemented or explicitly handed to Security with open items. | B | Code + handoff list |
+| ACONF-06 | Rollout, feature flag, migration, and rollback mechanisms exist as specified. | B | Config/code evidence |
+| ACONF-07 | No unapproved architectural drift: changed dependencies, cross-block calls, or schema changes have an ADR/DEC. | B | Diff + ADR list |
+| ACONF-08 | Verdict recorded with `commit_sha` and hash-bound review metadata: `CONFORMANCE: PASS` or `FAIL`. | B | Review report |
+
+**Interrogation focus:** Which block/contract was implemented differently and why? Which diagram no longer matches runtime behavior? Which deviation has no ADR/DEC? Which NFR mechanism was deferred?
+
+---
+
+## 8. Decision Register Governance (all stages)
+
+Applies to the `decisions.md` register and the operational mode in `state.json`.
+
+| ID | Criterion | Blocking | Evidence |
+| :--- | :--- | :---: | :--- |
+| DEC-01 | Every consequential decision/assumption raised in a review or interview has a `DEC-###` record. | B | `decisions.md` |
+| DEC-02 | Each record includes: stage, question/decision, options considered, chosen decision, rationale, evidence, risk class (L/M/H), reversibility, deciding role, status. | B | `decisions.md` |
+| DEC-03 | HITL: class-M/H decisions show human approval before dependent work proceeded; no agent-only approval. | B | `decisions.md` + state history |
+| DEC-04 | Autonomous: class-M decisions are logged and remain `pending_review` until human review; class-H decisions have explicit human approval or recorded pre-authorization in `constitution.md`. | B | `decisions.md` + gates |
+| DEC-05 | Decisions are consistent with the constitution and upstream accepted criteria; contradictions are flagged and routed upstream. | B | Cross-check |
+| DEC-06 | Human overrides are recorded and trigger re-opening of affected stages with version bump and PASS invalidation. | B | State history |
+| DEC-07 | The Decision Review Package at G1/G2 includes all pending/medium/high-risk decisions, open questions, evidence, and unresolved escalations. | B | Gate package |
+
+---
+
+## 9. Cross-Stage Checker Rules
 
 - Checker roles must run in a **fresh context** from the maker.
-- The checker must not modify artifacts or implementation; it only writes review reports.
+- The checker must not modify artifacts or implementation; it only writes review reports (checkers have read-only lanes; see Role Capability Matrix).
 - Findings format: `F<n> [blocking|advisory] <rubric-id or question ref> — <finding> — <required action>`.
 - `n/a` results require a one-line rationale.
-- Every interview round records questions, recommended answers, author responses, and resolved/deferred status.
-- A `PASS` verdict asserts: all blocking criteria pass, no unresolved blocking interviews, and evidence is attached.
-- Development, QA, and Security checkers must run the declared deterministic commands themselves and attach their own output (not only trust maker-provided logs).
-- QA and Security may return findings to Development or Architecture; the affected stage is re-opened and re-checked.
+- Every review includes a `required_changes` list of blocking actions only; the maker consumes only that list plus blocking findings.
+- Every interview round records questions, recommended answers, author responses, and resolved/deferred status; decisions go to the decision owner per operational mode.
+- A `PASS` verdict asserts: all blocking criteria (including universal criteria) pass, no unresolved blocking interviews, and evidence is attached.
+- Development, QA, Conformance, and Security checkers must run the declared deterministic commands themselves and attach their own output (not only trust maker-provided logs).
+- QA, Conformance, and Security may return findings to Development or Architecture; the affected stage is re-opened and re-checked. Verdicts are bound to the artifact hash/commit SHA; edits invalidate prior PASS.
+- No verdict may be recorded if the reviewed artifact's hash does not match the current file.
+- Human gates G1 and G2 are required as specified in the operational mode; in Autonomous mode G2 release sign-off remains mandatory.

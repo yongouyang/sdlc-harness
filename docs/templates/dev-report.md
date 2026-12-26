@@ -5,8 +5,13 @@ stage: development
 version: 1
 status: draft
 author_role: developer-maker
+commit_sha: <commit sha>
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: architecture/architecture.md
+    version: 1
+  - path: decisions.md
     version: 1
 created: 2026-01-01T00:00:00Z
 updated: 2026-01-01T00:00:00Z
@@ -27,7 +32,14 @@ updated: 2026-01-01T00:00:00Z
 | :--- | :--- | :--- | :--- | :--- |
 | TEST-001 | | AC-001 | | pass |
 
-## 4. Deterministic Verification Evidence
+## 4. Test-First Evidence (RED → GREEN)
+| Test ID | Covers AC | RED command / assertion output (before implementation) | GREEN command / output (after implementation) |
+| :--- | :--- | :--- | :--- |
+| TEST-001 | AC-001 | | |
+
+> Tests that only failed on parse/import/compile errors do not count as RED evidence.
+
+## 5. Deterministic Verification Evidence
 | Check | Command | Result | Notes |
 | :--- | :--- | :--- | :--- |
 | lint | | | |
@@ -35,21 +47,30 @@ updated: 2026-01-01T00:00:00Z
 | unit/component tests | | | |
 | build | | | |
 
-## 5. Deviations from Architecture
-| ADR / Deviation | Rationale | Approved by |
-| :--- | :--- | :--- |
+## 6. Deviations from Architecture
+| ADR / DEC | Rationale | Risk class | Approved by |
+| :--- | :--- | :---: | :--- |
+| | | | |
 
-## 6. Error Handling & Observability
+## 7. Error Handling & Observability
 <How failures are handled; logs/metrics/traces added.>
 
-## 7. Security Controls Implemented
+## 8. Security Controls Implemented
 <Input validation, server-side authorization, secret handling, dependency changes.>
 
-## 8. Open Questions & Assumptions
+## 9. Lane Compliance
+<Changed paths list; confirm no edits outside role lane.>
+
+## 10. Decisions Made
+| DEC ID | Class | Decision | Status (pending_review / accepted) |
+| :--- | :---: | :--- | :--- |
+| | | | |
+
+## 11. Open Questions & Assumptions
 | ID | Question/Assumption | Owner | Status |
 | :--- | :--- | :--- | :--- |
 
-## 9. Change Log
+## 12. Change Log
 | Version | Date | Author | Change |
 | :--- | :--- | :--- | :--- |
 | 1 | | developer-maker | Initial implementation |

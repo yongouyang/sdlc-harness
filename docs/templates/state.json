@@ -1,10 +1,41 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "featureId": "FEAT-001",
   "title": "Example feature",
+  "operationalMode": "hitl",
   "config": {
     "maxIterationsPerStage": 3,
+    "maxLoopIterations": {
+      "makerChecker": 3,
+      "qaToDev": 3,
+      "conformanceToDev": 2,
+      "securityToDev": 2,
+      "checkerToUpstream": 2
+    },
     "artifactRoot": "sdlc/features"
+  },
+  "constitution": {
+    "path": "docs/constitution.md",
+    "version": 1,
+    "sha256": null
+  },
+  "decisions": {
+    "path": "decisions.md",
+    "pendingReview": 0
+  },
+  "humanGates": {
+    "G1": {
+      "status": "pending",
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "notes": null
+    },
+    "G2": {
+      "status": "pending",
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "notes": null
+    }
   },
   "currentStage": "product",
   "stages": {
@@ -13,6 +44,7 @@
       "iteration": 0,
       "artifact": "product/prd.md",
       "artifactVersion": 0,
+      "artifactHash": null,
       "lastReview": null,
       "verdict": null
     },
@@ -21,6 +53,7 @@
       "iteration": 0,
       "artifact": "ux/ux-spec.md",
       "artifactVersion": 0,
+      "artifactHash": null,
       "lastReview": null,
       "verdict": null
     },
@@ -29,6 +62,7 @@
       "iteration": 0,
       "artifact": "architecture/architecture.md",
       "artifactVersion": 0,
+      "artifactHash": null,
       "lastReview": null,
       "verdict": null
     },
@@ -37,6 +71,8 @@
       "iteration": 0,
       "artifact": "development/dev-report.md",
       "artifactVersion": 0,
+      "artifactHash": null,
+      "commitSha": null,
       "lastReview": null,
       "verdict": null
     },
@@ -45,6 +81,16 @@
       "iteration": 0,
       "artifact": "qa/qa-spec.md",
       "artifactVersion": 0,
+      "artifactHash": null,
+      "commitSha": null,
+      "lastReview": null,
+      "verdict": null
+    },
+    "conformance": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "architecture/reviews/conformance-review-01.md",
+      "targetCommitSha": null,
       "lastReview": null,
       "verdict": null
     },
@@ -53,6 +99,8 @@
       "iteration": 0,
       "artifact": "security/security-report.md",
       "artifactVersion": 0,
+      "artifactHash": null,
+      "commitSha": null,
       "lastReview": null,
       "verdict": null
     },
@@ -61,15 +109,24 @@
       "iteration": 0,
       "artifact": "delivery/handoff.md",
       "artifactVersion": 0,
+      "artifactHash": null,
       "lastReview": null,
       "verdict": null
     }
+  },
+  "loops": {
+    "makerChecker": 0,
+    "qaToDev": 0,
+    "conformanceToDev": 0,
+    "securityToDev": 0,
+    "checkerToUpstream": 0
   },
   "history": [
     {
       "at": "2026-01-01T00:00:00Z",
       "event": "feature_created",
-      "stage": "product"
+      "stage": "product",
+      "mode": "hitl"
     }
   ]
 }

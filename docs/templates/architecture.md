@@ -6,6 +6,8 @@ version: 1
 status: draft
 author_role: architect-maker
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: product/prd.md
     version: 1
   - path: ux/ux-spec.md

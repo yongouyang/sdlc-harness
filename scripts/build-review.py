@@ -322,12 +322,12 @@ def main():
   </nav>
   <main>
     <header class="hero">
-      <h1>SDLC Harness — Design Review (v0.2)</h1>
-      <p>PO → UX → Architecture → Development → QA → Security, each with independent Maker/Checker, gate rubrics, and interrogation rounds.</p>
+      <h1>SDLC Harness — Design Review (v0.3)</h1>
+      <p>PO → UX → Architecture → Development → QA → Conformance → Security, each with independent Maker/Checker, HITL / Autonomous modes, decision register, and evidence-bound gates.</p>
       <div class="meta">Generated {generated} · Sources: docs/design-spec.md · docs/rubrics.md · docs/templates/*</div>
     </header>
     <div class="note">
-      <strong>Review focus:</strong> confirm open decisions in Design Spec §11 — especially O2 (engineering role order), O7 (QA/Security sequencing), and O8 (architect upstream verification authority) — before the skill package is built.
+      <strong>Review focus:</strong> confirm the open decisions in Design Spec §12 — especially HITL vs Autonomous defaults, G2 sign-off in Autonomous mode, and conformance placement — before the skill package is built.
     </div>
     <section class="block" id="design-spec">
       {spec_html}

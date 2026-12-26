@@ -64,179 +64,249 @@
     <div class="nav-title">SDLC Harness</div>
     <h2>Design Review</h2>
     <a class="toc-l1" href="#design-spec">Design Spec</a>
-    <a class="toc-l1" href="#spec-sdlc-harness-design-specification">SDLC Harness — Design Specification</a><a class="toc-l2" href="#spec-1-purpose">1. Purpose</a><a class="toc-l2" href="#spec-2-core-principles">2. Core Principles</a><a class="toc-l2" href="#spec-3-roles-and-stages">3. Roles and Stages</a><a class="toc-l2" href="#spec-4-workflow-state-machine">4. Workflow State Machine</a><a class="toc-l2" href="#spec-5-stage-contract-template">5. Stage Contract Template</a><a class="toc-l2" href="#spec-6-interrogation-protocol">6. Interrogation Protocol</a><a class="toc-l3" href="#spec-6-1-gate-review-written-deterministic">6.1 Gate Review (written, deterministic)</a><a class="toc-l3" href="#spec-6-2-interrogation-interview-interactive-round-based">6.2 Interrogation Interview (interactive, round-based)</a><a class="toc-l2" href="#spec-7-iteration-and-escalation">7. Iteration and Escalation</a><a class="toc-l2" href="#spec-8-artifact-storage-and-schemas">8. Artifact Storage and Schemas</a><a class="toc-l3" href="#spec-8-1-directory-layout">8.1 Directory Layout</a><a class="toc-l3" href="#spec-8-2-artifact-frontmatter">8.2 Artifact Frontmatter</a><a class="toc-l3" href="#spec-8-3-state-file-state-json">8.3 State File (state.json)</a><a class="toc-l3" href="#spec-8-4-id-and-traceability-conventions">8.4 ID and Traceability Conventions</a><a class="toc-l2" href="#spec-9-skill-packaging-next-deliverable">9. Skill Packaging (Next Deliverable)</a><a class="toc-l2" href="#spec-10-validating-the-harness-itself">10. Validating the Harness Itself</a><a class="toc-l2" href="#spec-11-open-decisions">11. Open Decisions</a>
+    <a class="toc-l1" href="#spec-sdlc-harness-design-specification">SDLC Harness — Design Specification</a><a class="toc-l2" href="#spec-1-purpose">1. Purpose</a><a class="toc-l2" href="#spec-2-core-principles">2. Core Principles</a><a class="toc-l2" href="#spec-3-roles-and-stages">3. Roles and Stages</a><a class="toc-l3" href="#spec-3-1-role-capability-matrix-lanes">3.1 Role Capability Matrix (Lanes)</a><a class="toc-l2" href="#spec-4-operational-modes-hitl-and-autonomous">4. Operational Modes: HITL and Autonomous</a><a class="toc-l3" href="#spec-4-1-mode-definitions">4.1 Mode Definitions</a><a class="toc-l3" href="#spec-4-2-decision-classes">4.2 Decision Classes</a><a class="toc-l3" href="#spec-4-3-decision-register-and-review">4.3 Decision Register and Review</a><a class="toc-l3" href="#spec-4-4-human-gates">4.4 Human Gates</a><a class="toc-l3" href="#spec-4-5-switching-modes">4.5 Switching Modes</a><a class="toc-l2" href="#spec-5-workflow-state-machine">5. Workflow State Machine</a><a class="toc-l2" href="#spec-6-stage-contract-template">6. Stage Contract Template</a><a class="toc-l2" href="#spec-7-interrogation-protocol">7. Interrogation Protocol</a><a class="toc-l3" href="#spec-7-1-gate-review-written-deterministic">7.1 Gate Review (written, deterministic)</a><a class="toc-l3" href="#spec-7-2-interrogation-interview-interactive-round-based">7.2 Interrogation Interview (interactive, round-based)</a><a class="toc-l2" href="#spec-8-iteration-loop-budgets-and-escalation">8. Iteration, Loop Budgets, and Escalation</a><a class="toc-l2" href="#spec-9-artifact-storage-and-schemas">9. Artifact Storage and Schemas</a><a class="toc-l3" href="#spec-9-1-directory-layout">9.1 Directory Layout</a><a class="toc-l3" href="#spec-9-2-artifact-frontmatter">9.2 Artifact Frontmatter</a><a class="toc-l3" href="#spec-9-3-state-file-state-json">9.3 State File (state.json)</a><a class="toc-l3" href="#spec-9-4-id-and-traceability-conventions">9.4 ID and Traceability Conventions</a><a class="toc-l3" href="#spec-9-5-gate-binding-and-invalidation">9.5 Gate Binding and Invalidation</a><a class="toc-l2" href="#spec-10-skill-packaging-next-deliverable">10. Skill Packaging (Next Deliverable)</a><a class="toc-l2" href="#spec-11-validating-the-harness-itself">11. Validating the Harness Itself</a><a class="toc-l2" href="#spec-12-open-decisions">12. Open Decisions</a>
     <div class="group-sep"></div>
     <a class="toc-l1" href="#rubrics">Rubrics &amp; Interrogation</a>
-    <a class="toc-l1" href="#rub-stage-rubrics-and-interrogation-banks">Stage Rubrics and Interrogation Banks</a><a class="toc-l2" href="#rub-1-product-stage-po-maker-po-checker">1. Product Stage (PO Maker → PO Checker)</a><a class="toc-l3" href="#rub-1-1-gate-rubric">1.1 Gate Rubric</a><a class="toc-l3" href="#rub-1-2-interrogation-focus">1.2 Interrogation Focus</a><a class="toc-l2" href="#rub-2-ux-stage-ux-maker-ux-checker">2. UX Stage (UX Maker → UX Checker)</a><a class="toc-l3" href="#rub-2-1-gate-rubric">2.1 Gate Rubric</a><a class="toc-l3" href="#rub-2-2-interrogation-focus">2.2 Interrogation Focus</a><a class="toc-l2" href="#rub-3-architecture-stage-architect-maker-architect-checker">3. Architecture Stage (Architect Maker → Architect Checker)</a><a class="toc-l3" href="#rub-3-1-gate-rubric">3.1 Gate Rubric</a><a class="toc-l3" href="#rub-3-2-interrogation-focus">3.2 Interrogation Focus</a><a class="toc-l2" href="#rub-4-development-stage-developer-maker-developer-checker">4. Development Stage (Developer Maker → Developer Checker)</a><a class="toc-l3" href="#rub-4-1-gate-rubric">4.1 Gate Rubric</a><a class="toc-l3" href="#rub-4-2-interrogation-focus">4.2 Interrogation Focus</a><a class="toc-l2" href="#rub-5-qa-stage-qa-maker-qa-checker">5. QA Stage (QA Maker → QA Checker)</a><a class="toc-l3" href="#rub-5-1-gate-rubric">5.1 Gate Rubric</a><a class="toc-l3" href="#rub-5-2-interrogation-focus">5.2 Interrogation Focus</a><a class="toc-l2" href="#rub-6-security-stage-security-maker-security-checker">6. Security Stage (Security Maker → Security Checker)</a><a class="toc-l3" href="#rub-6-1-gate-rubric">6.1 Gate Rubric</a><a class="toc-l3" href="#rub-6-2-interrogation-focus">6.2 Interrogation Focus</a><a class="toc-l2" href="#rub-7-cross-stage-checker-rules">7. Cross-Stage Checker Rules</a>
+    <a class="toc-l1" href="#rub-stage-rubrics-and-interrogation-banks">Stage Rubrics and Interrogation Banks</a><a class="toc-l2" href="#rub-0-universal-cross-stage-criteria">0. Universal Cross-Stage Criteria</a><a class="toc-l2" href="#rub-1-product-stage-po-maker-po-checker">1. Product Stage (PO Maker → PO Checker)</a><a class="toc-l3" href="#rub-1-1-gate-rubric">1.1 Gate Rubric</a><a class="toc-l3" href="#rub-1-2-interrogation-focus">1.2 Interrogation Focus</a><a class="toc-l2" href="#rub-2-ux-stage-ux-maker-ux-checker">2. UX Stage (UX Maker → UX Checker)</a><a class="toc-l3" href="#rub-2-1-gate-rubric">2.1 Gate Rubric</a><a class="toc-l3" href="#rub-2-2-interrogation-focus">2.2 Interrogation Focus</a><a class="toc-l2" href="#rub-3-architecture-stage-architect-maker-architect-checker">3. Architecture Stage (Architect Maker → Architect Checker)</a><a class="toc-l3" href="#rub-3-1-gate-rubric">3.1 Gate Rubric</a><a class="toc-l3" href="#rub-3-2-interrogation-focus">3.2 Interrogation Focus</a><a class="toc-l2" href="#rub-4-development-stage-developer-maker-developer-checker">4. Development Stage (Developer Maker → Developer Checker)</a><a class="toc-l3" href="#rub-4-1-gate-rubric">4.1 Gate Rubric</a><a class="toc-l3" href="#rub-4-2-interrogation-focus">4.2 Interrogation Focus</a><a class="toc-l2" href="#rub-5-qa-stage-qa-maker-qa-checker">5. QA Stage (QA Maker → QA Checker)</a><a class="toc-l3" href="#rub-5-1-gate-rubric">5.1 Gate Rubric</a><a class="toc-l3" href="#rub-5-2-interrogation-focus">5.2 Interrogation Focus</a><a class="toc-l2" href="#rub-6-security-stage-security-maker-security-checker">6. Security Stage (Security Maker → Security Checker)</a><a class="toc-l3" href="#rub-6-1-gate-rubric">6.1 Gate Rubric</a><a class="toc-l3" href="#rub-6-2-interrogation-focus">6.2 Interrogation Focus</a><a class="toc-l2" href="#rub-7-architecture-conformance-check-architect-checker-after-qa">7. Architecture Conformance Check (Architect Checker, after QA)</a><a class="toc-l2" href="#rub-8-decision-register-governance-all-stages">8. Decision Register Governance (all stages)</a><a class="toc-l2" href="#rub-9-cross-stage-checker-rules">9. Cross-Stage Checker Rules</a>
     <div class="group-sep"></div>
     <a class="toc-l1" href="#research">Research</a>
     <a class="toc-l1" href="#research-research-personas-roles-and-flows-in-popular-agentic-sdlc-repositories">Research: Personas, Roles, and Flows in Popular Agentic SDLC Repositories</a><a class="toc-l2" href="#research-1-repositories-reviewed">1. Repositories Reviewed</a><a class="toc-l3" href="#research-1-1-large-widely-adopted-projects">1.1 Large, widely adopted projects</a><a class="toc-l3" href="#research-1-2-smaller-repos-with-notable-patterns">1.2 Smaller repos with notable patterns</a><a class="toc-l2" href="#research-2-borrowable-patterns-grouped-by-theme">2. Borrowable Patterns, Grouped by Theme</a><a class="toc-l3" href="#research-2-1-process-and-workflow-structure">2.1 Process and workflow structure</a><a class="toc-l3" href="#research-2-2-roles-checkers-and-authority">2.2 Roles, checkers, and authority</a><a class="toc-l3" href="#research-2-3-artifacts-rubrics-and-evidence">2.3 Artifacts, rubrics, and evidence</a><a class="toc-l3" href="#research-2-4-governance-safety-cost-and-packaging">2.4 Governance, safety, cost, and packaging</a><a class="toc-l2" href="#research-3-recommended-changes-to-sdlc-harness-prioritized">3. Recommended Changes to sdlc-harness (Prioritized)</a><a class="toc-l3" href="#research-p0-incorporate-before-building-the-skill">P0 — incorporate before building the skill</a><a class="toc-l3" href="#research-p1-high-value-next-revision">P1 — high value, next revision</a><a class="toc-l3" href="#research-p2-scaling-and-ecosystem">P2 — scaling and ecosystem</a><a class="toc-l2" href="#research-4-cautions-things-not-to-copy-blindly">4. Cautions / Things Not to Copy Blindly</a><a class="toc-l2" href="#research-5-sources">5. Sources</a>
     <div class="group-sep"></div>
     <a class="toc-l1" href="#templates">Templates</a>
-    <a class="toc-l2" href="#tpl-architecture.md">architecture.md</a><a class="toc-l2" href="#tpl-brief.md">brief.md</a><a class="toc-l2" href="#tpl-dev-report.md">dev-report.md</a><a class="toc-l2" href="#tpl-handoff.md">handoff.md</a><a class="toc-l2" href="#tpl-prd.md">prd.md</a><a class="toc-l2" href="#tpl-qa-spec.md">qa-spec.md</a><a class="toc-l2" href="#tpl-review-report.md">review-report.md</a><a class="toc-l2" href="#tpl-security-report.md">security-report.md</a><a class="toc-l2" href="#tpl-state.json">state.json</a><a class="toc-l2" href="#tpl-ux-spec.md">ux-spec.md</a>
+    <a class="toc-l2" href="#tpl-architecture.md">architecture.md</a><a class="toc-l2" href="#tpl-brief.md">brief.md</a><a class="toc-l2" href="#tpl-conformance-review.md">conformance-review.md</a><a class="toc-l2" href="#tpl-constitution.md">constitution.md</a><a class="toc-l2" href="#tpl-decisions.md">decisions.md</a><a class="toc-l2" href="#tpl-dev-report.md">dev-report.md</a><a class="toc-l2" href="#tpl-handoff.md">handoff.md</a><a class="toc-l2" href="#tpl-prd.md">prd.md</a><a class="toc-l2" href="#tpl-qa-spec.md">qa-spec.md</a><a class="toc-l2" href="#tpl-review-report.md">review-report.md</a><a class="toc-l2" href="#tpl-security-report.md">security-report.md</a><a class="toc-l2" href="#tpl-state.json">state.json</a><a class="toc-l2" href="#tpl-ux-spec.md">ux-spec.md</a>
   </nav>
   <main>
     <header class="hero">
-      <h1>SDLC Harness — Design Review (v0.2)</h1>
-      <p>PO → UX → Architecture → Development → QA → Security, each with independent Maker/Checker, gate rubrics, and interrogation rounds.</p>
-      <div class="meta">Generated 2026-12-26 22:53 · Sources: docs/design-spec.md · docs/rubrics.md · docs/templates/*</div>
+      <h1>SDLC Harness — Design Review (v0.3)</h1>
+      <p>PO → UX → Architecture → Development → QA → Conformance → Security, each with independent Maker/Checker, HITL / Autonomous modes, decision register, and evidence-bound gates.</p>
+      <div class="meta">Generated 2026-12-26 23:39 · Sources: docs/design-spec.md · docs/rubrics.md · docs/templates/*</div>
     </header>
     <div class="note">
-      <strong>Review focus:</strong> confirm open decisions in Design Spec §11 — especially O2 (engineering role order), O7 (QA/Security sequencing), and O8 (architect upstream verification authority) — before the skill package is built.
+      <strong>Review focus:</strong> confirm the open decisions in Design Spec §12 — especially HITL vs Autonomous defaults, G2 sign-off in Autonomous mode, and conformance placement — before the skill package is built.
     </div>
     <section class="block" id="design-spec">
       <h1 id="spec-sdlc-harness-design-specification">SDLC Harness — Design Specification</h1>
-<p><strong>Status:</strong> Draft v0.2 (design stage) <strong>Scope:</strong> Design spec only. The reusable skill package is the next deliverable.</p>
+<p><strong>Status:</strong> Draft v0.3 (design stage) <strong>Scope:</strong> Design spec only. The reusable skill package is the next deliverable.</p>
 <h2 id="spec-1-purpose">1. Purpose</h2>
 <p><code>sdlc-harness</code> is a reusable, agent- and model-agnostic workflow pattern for moving a feature from idea to delivery through explicit persona stages:</p>
-<ol><li><strong>Product Owner (PO)</strong> — turns a feature brief into functional specifications.</li><li><strong>UX Designer</strong> — turns the functional specs into web and mobile designs, flows, and interaction specifications.</li><li><strong>Engineering &amp; Delivery</strong> — expands into four specialized personas:</li></ol>
-<ul><li><strong>Architect</strong> — verifies the PO and UX artifacts for feasibility and consistency, defines the system architecture, flow diagrams, contracts, and building blocks.</li><li><strong>Developer</strong> — implements the building blocks according to the architecture and writes automated unit/component tests mapped to acceptance criteria.</li><li><strong>QA</strong> — verifies the feature by inspecting and running automated component/integration/e2e tests against acceptance criteria.</li><li><strong>Security Expert</strong> — verifies the cybersecurity posture of the architecture and implementation, including vulnerabilities introduced by the changes.</li></ul>
-<p>Every persona role has a <strong>Maker</strong> (produces the artifact or verification) and an independent <strong>Checker</strong> (verifies the work against acceptance criteria), with:</p>
-<ul><li>explicit stage contracts (inputs, outputs, acceptance criteria),</li><li>a deterministic <strong>gate review</strong> against a rubric,</li><li>an <strong>interrogation interview</strong> that stress-tests assumptions and surfaces missing decisions,</li><li>bounded maker → checker <strong>iteration loops</strong>,</li><li>structured handoff artifacts so the next persona can begin without tribal knowledge.</li></ul>
+<ol><li><strong>Product Owner (PO)</strong> — turns a feature brief into functional specifications.</li><li><strong>UX Designer</strong> — turns the functional specs into web and mobile designs, flows, and interaction specifications.</li><li><strong>Engineering &amp; Delivery</strong> — expands into specialized personas:</li></ol>
+<ul><li><strong>Architect</strong> — verifies the PO and UX artifacts for feasibility and consistency, defines the system architecture, flow diagrams, contracts, and building blocks; later performs an independent <strong>conformance review</strong> of the implementation against the architecture.</li><li><strong>Developer</strong> — implements the building blocks according to the architecture and writes automated unit/component tests mapped to acceptance criteria using test-first evidence.</li><li><strong>QA</strong> — verifies the feature by inspecting and running automated component/integration/e2e tests against acceptance criteria.</li><li><strong>Security Expert</strong> — verifies the cybersecurity posture of the architecture and implementation, including vulnerabilities introduced by the changes.</li></ul>
+<p>Every persona role has a <strong>Maker</strong> (produces the artifact or verification) and an independent <strong>Checker</strong> (verifies the work against acceptance criteria), with explicit stage contracts, a project constitution, deterministic gate reviews, interrogation interviews, bounded per-loop iteration, and structured handoffs.</p>
+<p>The workflow supports two <strong>operational modes</strong> — <strong>HITL (Human in the Loop)</strong> and <strong>Autonomous</strong> — governing who makes decisions and how decisions are reviewed. In both modes, consequential decisions are recorded and presented to a human reviewer.</p>
 <p>The pattern is packaged as a reusable Agent Skill so any team can adopt it with their own tools.</p>
 <h2 id="spec-2-core-principles">2. Core Principles</h2>
-<ul><li><strong>Explicit stage contracts.</strong> Every stage declares its inputs, outputs, rubric, and exit criteria.</li><li><strong>Maker/Checker separation.</strong> The checker never edits the artifact and never accepts the maker&#x27;s self-report. The checker works from a fresh context and produces evidence-backed findings.</li><li><strong>Deterministic gates first, judgement second.</strong> Rubrics use observable pass/fail criteria with evidence citations. The interview handles ambiguity the rubric cannot.</li><li><strong>Bounded iteration.</strong> Each stage allows a configurable number of maker/checker iterations (default 3), after which the stage escalates to a human.</li><li><strong>Traceable artifacts.</strong> Requirements, UX elements, architectural blocks/contracts, tasks, tests, and security findings share IDs across stages so coverage is auditable.</li><li><strong>Human owns decisions; agents own facts.</strong> Checkers retrieve facts from the workspace/tools themselves. Decisions and trade-offs belong to the artifact author or human stakeholder.</li><li><strong>Verification is independent and layered.</strong> Developer tests prove code behavior; QA independently runs component/integration/e2e verification; Security independently checks threats and vulnerabilities.</li><li><strong>Portable.</strong> Artifacts are plain Markdown with YAML frontmatter plus a small JSON state file. No tool, agent, or model is assumed.</li></ul>
+<ul><li><strong>Explicit stage contracts.</strong> Every stage declares inputs, outputs, rubric, lane/write scope, evidence requirements, and exit criteria.</li><li><strong>Maker/Checker separation.</strong> The checker never edits the artifact and never accepts the maker&#x27;s self-report. The checker works from a fresh context and produces evidence-backed findings.</li><li><strong>Constitution governs.</strong> A project-level <code>docs/constitution.md</code> declares standing principles (quality, testing, stack rules, security baselines, commands, pre-authorized actions). Every checker verifies conformance; deviations require a recorded decision.</li><li><strong>Deterministic gates first, judgement second.</strong> Rubrics use observable pass/fail criteria with evidence citations. The interview handles ambiguity the rubric cannot.</li><li><strong>Decisions are recorded.</strong> Every consequential decision or assumption is recorded as <code>DEC-###</code> with options, decision, rationale, evidence, risk, reversibility, owner, and review status.</li><li><strong>Bounded iteration.</strong> Each loop has an explicit iteration budget; exhausting it escalates to a human. Feedback to makers is limited to blocking findings and a <code>required_changes</code> list.</li><li><strong>Traceable artifacts.</strong> Requirements, UX elements, architectural blocks/contracts, tasks, tests, decisions, and security findings share IDs across stages so coverage is auditable.</li><li><strong>Evidence or it didn&#x27;t happen.</strong> A gate cannot pass on claims. Checkers re-run declared deterministic commands themselves and attach raw output; missing evidence is a failed criterion.</li><li><strong>Verdicts are bound to artifact state.</strong> A PASS records the artifact version/hash (and commit SHA where code exists). Editing an accepted artifact invalidates the PASS and re-opens the gate.</li><li><strong>Role lanes are enforced.</strong> Checkers are read-only and write only review reports; makers write only their stage&#x27;s paths. Host hooks/permissions enforce lanes where available; otherwise the checker audits lane compliance.</li><li><strong>Human owns outcomes; agents own facts.</strong> Facts are retrieved from the workspace/tools. Decision authority depends on the operational mode and decision class; class-H decisions always require humans.</li><li><strong>Portable.</strong> Artifacts are plain Markdown with YAML frontmatter plus a small JSON state file. No tool, agent, or model is assumed.</li></ul>
 <h2 id="spec-3-roles-and-stages">3. Roles and Stages</h2>
 <div class="table-wrap"><table>
-<thead><tr><th style="text-align:left">Stage</th><th style="text-align:left">Maker</th><th style="text-align:left">Checker</th><th style="text-align:left">Primary Artifact</th></tr></thead><tbody>
-<tr><td style="text-align:left">Intake</td><td style="text-align:left">Requester / PO Maker</td><td style="text-align:left">—</td><td style="text-align:left"><code>brief.md</code> (optional; PO Maker drafts it from the request if absent)</td></tr>
+<thead><tr><th style="text-align:left">Stage / Checkpoint</th><th style="text-align:left">Maker</th><th style="text-align:left">Checker</th><th style="text-align:left">Primary Artifact</th></tr></thead><tbody>
+<tr><td style="text-align:left">Intake</td><td style="text-align:left">Requester / PO Maker</td><td style="text-align:left">—</td><td style="text-align:left"><code>brief.md</code></td></tr>
 <tr><td style="text-align:left">Product (<code>product</code>)</td><td style="text-align:left">PO Maker</td><td style="text-align:left">PO Checker</td><td style="text-align:left"><code>product/prd.md</code></td></tr>
 <tr><td style="text-align:left">UX (<code>ux</code>)</td><td style="text-align:left">UX Maker</td><td style="text-align:left">UX Checker</td><td style="text-align:left"><code>ux/ux-spec.md</code> (+ linked designs)</td></tr>
 <tr><td style="text-align:left">Architecture (<code>architecture</code>)</td><td style="text-align:left">Architect Maker</td><td style="text-align:left">Architect Checker</td><td style="text-align:left"><code>architecture/architecture.md</code></td></tr>
+<tr><td style="text-align:left">Human Gate G1</td><td style="text-align:left">Human reviewer</td><td style="text-align:left">—</td><td style="text-align:left">Decision Review Package (no new artifact; approval recorded in <code>state.json</code>)</td></tr>
 <tr><td style="text-align:left">Development (<code>development</code>)</td><td style="text-align:left">Developer Maker</td><td style="text-align:left">Developer Checker</td><td style="text-align:left"><code>development/dev-report.md</code> + implementation diff + unit/component tests</td></tr>
 <tr><td style="text-align:left">QA (<code>qa</code>)</td><td style="text-align:left">QA Maker</td><td style="text-align:left">QA Checker</td><td style="text-align:left"><code>qa/qa-spec.md</code> + integration/e2e tests + execution evidence</td></tr>
+<tr><td style="text-align:left">Architecture Conformance (<code>conformance</code>)</td><td style="text-align:left">Developer (implementation is the target)</td><td style="text-align:left">Architect Checker (conformance mode)</td><td style="text-align:left"><code>architecture/reviews/conformance-review-01.md</code></td></tr>
 <tr><td style="text-align:left">Security (<code>security</code>)</td><td style="text-align:left">Security Maker</td><td style="text-align:left">Security Checker</td><td style="text-align:left"><code>security/security-report.md</code></td></tr>
+<tr><td style="text-align:left">Human Gate G2</td><td style="text-align:left">Human reviewer</td><td style="text-align:left">—</td><td style="text-align:left">Decision Review Package + release approval recorded in <code>state.json</code></td></tr>
 <tr><td style="text-align:left">Delivery (<code>delivery</code>)</td><td style="text-align:left">Engineering (Architect or Developer)</td><td style="text-align:left">Human / release owner</td><td style="text-align:left"><code>delivery/handoff.md</code></td></tr>
 </tbody></table></div>
-<p>Stage-specific rules:</p>
-<ul><li><strong>Product Stage</strong> produces the PRD: problem, goals, personas, functional requirements (<code>FR-###</code>) each with testable acceptance criteria (<code>AC-###</code>), non-functional requirements, scope, assumptions, risks, open questions.</li><li><strong>UX Stage</strong> consumes the accepted PRD and produces the UX spec for <strong>web and mobile</strong>: flows, screen specs, all interaction states, responsive rules, accessibility requirements, microcopy, component/token usage, and a traceability matrix to <code>FR-###</code> / <code>AC-###</code>.</li><li><strong>Architecture Stage</strong> begins with an explicit <strong>upstream verification</strong> of the accepted PRD and UX spec (feasibility, contradictions, unstated constraints, platform/tech risks). It then produces the architecture: system context and boundaries, architecture/component diagrams, runtime flow diagrams, building blocks (<code>BLK-###</code>), interface and API/event contracts (<code>CON-###</code>), data model, technology choices/ADRs, NFR strategy, verification strategy, and rollout/rollback approach. Blocking upstream defects are raised back to PO/UX before design proceeds.</li><li><strong>Development Stage</strong> implements the architecture: code changes, unit and component tests (<code>TEST-###</code>) mapped to <code>AC-###</code>, and a developer report with deterministic evidence (lint, typecheck, unit/component tests, build) plus traceability to tasks (<code>TASK-###</code>) and architectural blocks.</li><li><strong>QA Stage</strong> independently verifies the feature: produces the QA plan and acceptance-coverage matrix, authors/extends component, integration, and e2e tests where needed, runs them, records execution evidence, and logs defects with severity. QA sign-off requires every <code>AC-###</code> to have mapped passing verification or an approved waiver.</li><li><strong>Security Stage</strong> verifies cybersecurity: threat model (<code>THR-###</code>), architecture security review, authn/authz and data-flow checks, SAST/SCA/secret scans, vulnerability findings (<code>VUL-###</code>) with severity and remediation, and a sign-off verdict with residual risk. Blocking findings return to Development or Architecture.</li><li><strong>Delivery</strong> assembles the handoff package with accepted versions, verification evidence, traceability summary, and known debts.</li></ul>
-<p>If a feature has no UI surface, the UX stage may be marked <code>skipped</code> in <code>state.json</code> with a recorded rationale and human approval. QA and Security are mandatory for every feature unless explicitly waived by a human with rationale.</p>
-<h2 id="spec-4-workflow-state-machine">4. Workflow State Machine</h2>
+<p>Stage rules:</p>
+<ul><li><strong>Product</strong> produces the PRD: problem, goals, personas, functional requirements (<code>FR-###</code>) with testable acceptance criteria (<code>AC-###</code>), numeric NFRs, scope, assumptions, risks, open questions, scenario coverage.</li><li><strong>UX</strong> consumes the accepted PRD and produces the web + mobile UX spec: flows, screen specs, all states, responsive rules, accessibility, microcopy, components/tokens, traceability, open questions.</li><li><strong>Architecture</strong> starts with explicit <strong>upstream verification</strong> of PRD + UX (feasibility, contradictions, missing constraints). It then produces context/boundaries, diagrams, building blocks (<code>BLK-###</code>), contracts (<code>CON-###</code>), data model, ADRs, NFR mapping, verification strategy, capacity/cost (proportional), rollout/rollback. Blocking upstream gaps return to PO/UX.</li><li><strong>Development</strong> implements the architecture with unit/component tests (<code>TEST-###</code>) mapped to <code>AC-###</code>, test-first RED→GREEN evidence, deterministic checks (lint, typecheck, tests, build), and traceability to <code>TASK-###</code>/<code>BLK-###</code>.</li><li><strong>QA</strong> independently verifies the feature: QA plan, acceptance coverage matrix, component/integration/e2e tests and execution, defects (<code>DEF-###</code>) with severity, residual risk, verdict.</li><li><strong>Architecture Conformance</strong> (after QA, before Security): the Architect Checker verifies the implementation matches the architecture (blocks, contracts, data model, ADRs, NFR mechanisms, rollout). Deviations must be recorded as ADRs/decisions. Verdict <code>CONFORMANCE: PASS|FAIL</code>; failures return to Development (or Architecture if the design itself is wrong).</li><li><strong>Security</strong> verifies cybersecurity: threat model (<code>THR-###</code>), authn/authz, data-flow checks, SAST/SCA/secret scans, findings (<code>VUL-###</code>) with severity/CVSS, authorized scope, sign-off. Blocking findings return to Development or Architecture.</li><li><strong>Delivery</strong> assembles the handoff package with accepted versions, hashes, verification evidence, decision summary, traceability, and known debts.</li></ul>
+<p>If a feature has no UI surface, UX may be marked <code>skipped</code> with rationale and human approval. QA and Security are mandatory unless explicitly waived by a human with recorded rationale.</p>
+<h3 id="spec-3-1-role-capability-matrix-lanes">3.1 Role Capability Matrix (Lanes)</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Role</th><th style="text-align:left">Allowed writes</th><th style="text-align:left">Read-only elsewhere</th></tr></thead><tbody>
+<tr><td style="text-align:left">PO Maker</td><td style="text-align:left"><code>product/prd.md</code>, <code>decisions.md</code></td><td style="text-align:left">All other artifacts</td></tr>
+<tr><td style="text-align:left">PO Checker</td><td style="text-align:left"><code>product/reviews/*</code></td><td style="text-align:left">Everything</td></tr>
+<tr><td style="text-align:left">UX Maker</td><td style="text-align:left"><code>ux/ux-spec.md</code>, linked design files, <code>decisions.md</code></td><td style="text-align:left">All other artifacts</td></tr>
+<tr><td style="text-align:left">UX Checker</td><td style="text-align:left"><code>ux/reviews/*</code></td><td style="text-align:left">Everything</td></tr>
+<tr><td style="text-align:left">Architect Maker</td><td style="text-align:left"><code>architecture/architecture.md</code>, <code>decisions.md</code>, ADRs</td><td style="text-align:left">All other artifacts</td></tr>
+<tr><td style="text-align:left">Architect Checker</td><td style="text-align:left"><code>architecture/reviews/*</code> (incl. conformance review), <code>decisions.md</code>? no — review annotations only</td><td style="text-align:left">Everything</td></tr>
+<tr><td style="text-align:left">Developer Maker</td><td style="text-align:left">Implementation paths, unit/component test files, <code>development/dev-report.md</code>, <code>decisions.md</code></td><td style="text-align:left">Must not edit accepted PRD/UX/architecture artifacts</td></tr>
+<tr><td style="text-align:left">Developer Checker</td><td style="text-align:left"><code>development/reviews/*</code></td><td style="text-align:left">Everything</td></tr>
+<tr><td style="text-align:left">QA Maker</td><td style="text-align:left"><code>qa/qa-spec.md</code>, integration/e2e test files, <code>decisions.md</code></td><td style="text-align:left">Must not edit production code</td></tr>
+<tr><td style="text-align:left">QA Checker</td><td style="text-align:left"><code>qa/reviews/*</code></td><td style="text-align:left">Everything</td></tr>
+<tr><td style="text-align:left">Security Maker</td><td style="text-align:left"><code>security/security-report.md</code>, <code>decisions.md</code></td><td style="text-align:left">Must not edit production code</td></tr>
+<tr><td style="text-align:left">Security Checker</td><td style="text-align:left"><code>security/reviews/*</code></td><td style="text-align:left">Everything</td></tr>
+<tr><td style="text-align:left">Delivery Maker</td><td style="text-align:left"><code>delivery/handoff.md</code></td><td style="text-align:left">Everything else</td></tr>
+<tr><td style="text-align:left">Human reviewer</td><td style="text-align:left">Gate status, decision review annotations</td><td style="text-align:left">—</td></tr>
+</tbody></table></div>
+<p>Enforcement: use host-level hooks/permissions (e.g., sandboxed subagent tools, write path restrictions) where the host supports them. Where enforcement is unavailable, checkers must verify no out-of-lane files changed and report it as a blocking finding.</p>
+<h2 id="spec-4-operational-modes-hitl-and-autonomous">4. Operational Modes: HITL and Autonomous</h2>
+<p>The feature&#x27;s <code>operationalMode</code> is set in <code>state.json</code> (default <code>hitl</code>) and applies to decision authority — not to maker/checker independence. Mode may be changed mid-flight; record <code>mode_changed</code> in history with who/why.</p>
+<h3 id="spec-4-1-mode-definitions">4.1 Mode Definitions</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Mode</th><th style="text-align:left">Decision model</th><th style="text-align:left">Human involvement</th></tr></thead><tbody>
+<tr><td style="text-align:left"><strong>HITL</strong> (default)</td><td style="text-align:left">Agents present options + recommendation; humans decide class-M and class-H decisions. Only class-L decisions are agent-made.</td><td style="text-align:left">Human participates in interviews, approves decisions as they arise, approves G1 and G2 synchronously.</td></tr>
+<tr><td style="text-align:left"><strong>Autonomous</strong></td><td style="text-align:left">Agents make class-L and class-M decisions, record them in <code>decisions.md</code> as <code>DEC-###</code> with rationale, and present the decision register to the human reviewer. Class-H decisions still require human approval unless explicitly pre-authorized.</td><td style="text-align:left">Human reviewer reviews the Decision Review Package at G1 (asynchronous) and must approve G2 before Delivery. May override any decision; overrides re-open affected stages.</td></tr>
+</tbody></table></div>
+<p>In both modes the <strong>human reviewer receives a Decision Review Package</strong> containing:</p>
+<ul><li>accepted artifacts and versions/hashes,</li><li><code>decisions.md</code> filtered to medium/high risk and <code>pending_review</code> decisions,</li><li>unresolved questions/assumptions and escalation items,</li><li>the verdicts and open advisory findings from each gate.</li></ul>
+<h3 id="spec-4-2-decision-classes">4.2 Decision Classes</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Class</th><th style="text-align:left">Definition</th><th style="text-align:left">Examples</th><th style="text-align:left">HITL</th><th style="text-align:left">Autonomous</th></tr></thead><tbody>
+<tr><td style="text-align:left"><strong>L</strong> (low impact)</td><td style="text-align:left">Reversible, local, derivable from accepted artifacts/constitution.</td><td style="text-align:left">Naming, formatting, file layout inside a block, low-risk implementation detail.</td><td style="text-align:left">Agent decides; log if non-obvious (<code>DEC</code>, may be omitted for trivial).</td><td style="text-align:left">Agent decides; log if non-obvious.</td></tr>
+<tr><td style="text-align:left"><strong>M</strong> (consequential)</td><td style="text-align:left">Affects scope interpretation, design approach, UX behavior, architecture option, priorities, test strategy, or cross-stage contracts.</td><td style="text-align:left">Choosing an API shape among feasible options, selecting a UX pattern, deferring an edge case, choosing a test level.</td><td style="text-align:left">Human decides (options + recommended answer) before dependent work proceeds.</td><td style="text-align:left">Agent decides, logs <code>DEC-###</code>, status <code>pending_review</code>; presented at G1/G2.</td></tr>
+<tr><td style="text-align:left"><strong>H</strong> (high impact / irreversible)</td><td style="text-align:left">Destructive or irreversible actions, production deploy, spend, legal/compliance/privacy risk acceptance, security exception, breaking public API, data deletion, changing the constitution.</td><td style="text-align:left">Deploying to prod, deleting data, accepting a high vulnerability, changing auth model.</td><td style="text-align:left">Human approval required.</td><td style="text-align:left">Human approval required unless explicitly pre-authorized in <code>constitution.md</code> with scope.</td></tr>
+</tbody></table></div>
+<h3 id="spec-4-3-decision-register-and-review">4.3 Decision Register and Review</h3>
+<ul><li>All class-M/H decisions are stored in <code>decisions.md</code> with <code>DEC-###</code> IDs and statuses: <code>pending_review | accepted | overridden | superseded</code>.</li><li>In HITL, a class-M decision has <code>decidedBy</code> the human reviewer; in Autonomous, <code>decidedBy</code> the agent role, and the status remains <code>pending_review</code> until the human reviewer accepts or overrides it.</li><li>The human can accept, override, or reopen. An override updates the decision, re-opens the earliest affected stage, bumps the artifact version, and invalidates prior PASS hashes.</li><li>Checkers must verify that decisions are recorded, consistent with artifacts/constitution, and that no class-M/H decision was silently made without a record.</li></ul>
+<h3 id="spec-4-4-human-gates">4.4 Human Gates</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Gate</th><th style="text-align:left">When</th><th style="text-align:left">HITL</th><th style="text-align:left">Autonomous</th></tr></thead><tbody>
+<tr><td style="text-align:left"><strong>G1 — Design approval</strong></td><td style="text-align:left">After Architecture gate PASS, before Development.</td><td style="text-align:left">Synchronous: human approves architecture + UX + PRD + decisions before Development starts.</td><td style="text-align:left">Asynchronous: Decision Review Package delivered to human reviewer; Development may proceed unless a class-H decision or flagged blocker is open.</td></tr>
+<tr><td style="text-align:left"><strong>G2 — Release approval</strong></td><td style="text-align:left">After Security gate PASS, before Delivery/release.</td><td style="text-align:left">Synchronous human approval.</td><td style="text-align:left">Human reviewer reviews the full Decision Review Package; sign-off is still required before delivery/release.</td></tr>
+</tbody></table></div>
+<h3 id="spec-4-5-switching-modes">4.5 Switching Modes</h3>
+<ul><li>Switching HITL → Autonomous: pending class-M decisions may be delegated to agents; record the switch.</li><li>Switching Autonomous → HITL: any <code>pending_review</code> decisions become blocking until human-resolved.</li><li>Mode and gate records are in <code>state.json</code>; history is append-only.</li></ul>
+<h2 id="spec-5-workflow-state-machine">5. Workflow State Machine</h2>
 <pre class="code"><code>BRIEF
-  └─► PO_MAKE ──► PO_CHECK ──[PASS]─► UX_MAKE ──► UX_CHECK ──[PASS]─► ARCH_MAKE ──► ARCH_CHECK ──[PASS]─►
-        ▲            │                    ▲            │                    ▲             │
-        └─NEEDS_WORK─┘                    └─NEEDS_WORK─┘                    └─NEEDS_WORK─┘
+  └─► PO_MAKE ─► PO_CHECK ─[PASS]─► UX_MAKE ─► UX_CHECK ─[PASS]─► ARCH_MAKE ─► ARCH_CHECK ─[PASS]─► G1
+        ▲ NEEDS_WORK                  ▲ NEEDS_WORK                  ▲ NEEDS_WORK / upstream returns
+        └─────────────────────────────┴─────────────────────────────┘
 
-      DEV_MAKE ──► DEV_CHECK ──[PASS]─► QA_MAKE ──► QA_CHECK ──[PASS]─► SEC_MAKE ──► SEC_CHECK ──[PASS]─► DELIVERY
-        ▲            │                    ▲           │                    ▲            │
-        └─NEEDS_WORK─┘                    └─NEEDS_WORK┘                    └─NEEDS_WORK─┘
-                     │                                    │                             │
-                     └──────────── BLOCKED / MAX ITERATIONS ───────────────────────────┘
-                                              (escalate to human)</code></pre>
-<p>Checker verdicts:</p>
+G1 ─► DEV_MAKE ─► DEV_CHECK ─[PASS]─► QA_MAKE ─► QA_CHECK ─[PASS]─► CONFORMANCE ─[PASS]─► SEC_MAKE ─► SEC_CHECK ─[PASS]─► G2 ─► DELIVERY
+        ▲ NEEDS_WORK          │           ▲ NEEDS_WORK │               │ CONFORMANCE: FAIL      ▲ NEEDS_WORK │
+        └─────────────────────┴───────────┴──────────────┴───────────────┴────────────────────────┴─────────────┘
+                                    (returns to Development, or Architecture/PO/UX when defect is upstream)
+
+BLOCKED / budget exhausted / class-H escalation ──► human reviewer (pause and resolve)</code></pre>
+<p>Verdicts and markers:</p>
 <div class="table-wrap"><table>
 <thead><tr><th style="text-align:left">Verdict</th><th style="text-align:left">Meaning</th><th style="text-align:left">Next step</th></tr></thead><tbody>
-<tr><td style="text-align:left"><code>PASS</code></td><td style="text-align:left">No blocking findings; all mandatory rubric criteria pass.</td><td style="text-align:left">Advance to next stage.</td></tr>
-<tr><td style="text-align:left"><code>NEEDS_WORK</code></td><td style="text-align:left">One or more blocking findings; maker can fix within the stage.</td><td style="text-align:left">Maker revises, new artifact version, re-check (iteration + 1).</td></tr>
-<tr><td style="text-align:left"><code>BLOCKED</code></td><td style="text-align:left">Requires a human decision, missing input, or iteration limit reached.</td><td style="text-align:left">Pause stage; record question/owner; resume on human input.</td></tr>
+<tr><td style="text-align:left"><code>PASS</code></td><td style="text-align:left">No blocking findings; all mandatory criteria pass; evidence attached; artifact hash recorded.</td><td style="text-align:left">Advance (or gate).</td></tr>
+<tr><td style="text-align:left"><code>NEEDS_WORK</code></td><td style="text-align:left">Blocking findings exist.</td><td style="text-align:left">Maker revises; version increments; loop iteration + 1.</td></tr>
+<tr><td style="text-align:left"><code>BLOCKED</code></td><td style="text-align:left">Human decision, missing input, or budget exhausted.</td><td style="text-align:left">Pause; record question/owner; resume on human input.</td></tr>
+<tr><td style="text-align:left"><code>CONFORMANCE: PASS / FAIL</code></td><td style="text-align:left">Implementation conforms (or not) to architecture.</td><td style="text-align:left">FAIL returns to Development (or Architecture).</td></tr>
+<tr><td style="text-align:left">Gate <code>approved / rejected / changes_requested</code></td><td style="text-align:left">Human gate decision.</td><td style="text-align:left"><code>rejected</code>/<code>changes_requested</code> re-opens the owning stage.</td></tr>
 </tbody></table></div>
-<p>Cross-stage returns are allowed: QA or Security can re-open Development or Architecture; Architecture can return the PRD/UX spec to Product/UX. Every re-open is recorded in <code>state.json</code> history. QA and Security may run sequentially (default) or in parallel after Development if the host supports it; sequential is the reference model for state tracking.</p>
-<h2 id="spec-5-stage-contract-template">5. Stage Contract Template</h2>
+<p><strong>Verdict binding rule:</strong> every review report records <code>target_version</code>, <code>target_sha256</code>, and (for code/QA/Security/Conformance) <code>commit_sha</code>. Any edit to the target artifact changes its hash and voids the PASS; the stage re-opens until re-checked.</p>
+<h2 id="spec-6-stage-contract-template">6. Stage Contract Template</h2>
 <p>Each stage contract specifies:</p>
-<ol><li><strong>Objective</strong> — what decision/artifact the stage exists for.</li><li><strong>Inputs</strong> — accepted upstream artifacts and required versions.</li><li><strong>Maker duties</strong> — required artifact sections, ID conventions, self-check expectations.</li><li><strong>Outputs</strong> — file paths and required frontmatter.</li><li><strong>Gate rubric</strong> — criteria IDs defined in <a href="rubrics.md"><code>rubrics.md</code></a>, each marked blocking or advisory.</li><li><strong>Interview focus</strong> — question areas for the checker&#x27;s interrogation.</li><li><strong>Iteration limit</strong> — defaults to 3 unless overridden in <code>state.json</code>.</li><li><strong>Deterministic checks</strong> — commands/scripts the checker must run (Development, QA, Security stages).</li></ol>
-<p>Detailed per-stage contracts and rubrics live in <a href="rubrics.md"><code>rubrics.md</code></a>.</p>
-<h2 id="spec-6-interrogation-protocol">6. Interrogation Protocol</h2>
+<ol><li><strong>Objective</strong> — what decision/artifact the stage exists for.</li><li><strong>Inputs</strong> — accepted upstream artifacts + versions, constitution, decisions.</li><li><strong>Maker duties</strong> — required sections, ID conventions, self-check expectations, clarify pass if needed.</li><li><strong>Outputs</strong> — file paths and required frontmatter (with version/hash fields).</li><li><strong>Lane / write scope</strong> — allowed paths from the Role Capability Matrix.</li><li><strong>Gate rubric</strong> — criteria IDs in <a href="rubrics.md"><code>rubrics.md</code></a>, blocking/advisory, plus universal cross-stage criteria.</li><li><strong>Interview focus</strong> — question areas for the checker&#x27;s interrogation.</li><li><strong>Decision policy</strong> — which decisions may be made under the active operational mode and must be logged as <code>DEC-###</code>.</li><li><strong>Iteration budget</strong> — loop-specific budget from <code>state.json</code>.</li><li><strong>Deterministic checks</strong> — commands/scripts the checker must run and re-run (Development, QA, Conformance, Security).</li></ol>
+<h2 id="spec-7-interrogation-protocol">7. Interrogation Protocol</h2>
 <p>Every check has two layers:</p>
-<h3 id="spec-6-1-gate-review-written-deterministic">6.1 Gate Review (written, deterministic)</h3>
-<ul><li>The checker evaluates every rubric criterion as <code>pass</code>, <code>fail</code>, or <code>n/a</code>, citing evidence (artifact section, line, screenshot, command output).</li><li>Findings are numbered (<code>F1</code>, <code>F2</code>, …) and classified <code>blocking</code> or <code>advisory</code>.</li><li>A single unresolved blocking finding means the verdict cannot be <code>PASS</code>.</li><li>The checker writes the result to <code>reviews/&lt;stage&gt;-review-&lt;nn&gt;.md</code> using the review template.</li></ul>
-<h3 id="spec-6-2-interrogation-interview-interactive-round-based">6.2 Interrogation Interview (interactive, round-based)</h3>
-<p>After the gate review, the checker interviews the artifact&#x27;s author (or human stakeholder) to resolve decisions that cannot be derived from the artifacts or workspace.</p>
-<p>Rules:</p>
-<ul><li><strong>Facts are the checker&#x27;s job.</strong> Look them up in files, docs, or tools before asking. Never ask the author for something derivable from the workspace.</li><li><strong>Decisions are the author&#x27;s/human&#x27;s job.</strong> Put each open decision to them with your recommended answer.</li><li><strong>Rounds.</strong> Batch independent questions into one round; questions that depend on another open answer belong to a later round.</li><li><strong>Format.</strong> Number questions (<code>Q1</code>, <code>Q2</code>), state the question title and body, include options where helpful, and give a recommended answer that &quot;yes&quot; would accept.</li><li><strong>Recording.</strong> Record questions, answers, and resolved decisions in the review report. Answers that change the artifact must trigger a maker revision and re-check.</li><li><strong>Termination.</strong> The interview is done when every open decision is settled or explicitly deferred with an owner and date. Unresolved blocking decisions prevent <code>PASS</code>.</li></ul>
-<p>The protocol intentionally mirrors the <code>grilling</code> skill&#x27;s design-tree/frontier-round format so the existing <code>grill-me</code> skill can be reused for the interview layer.</p>
-<h2 id="spec-7-iteration-and-escalation">7. Iteration and Escalation</h2>
-<ul><li>An <strong>iteration</strong> = one maker revision + one checker review cycle.</li><li>Default maximum: <strong>3 iterations per stage</strong> (<code>config.maxIterationsPerStage</code> in <code>state.json</code>).</li><li>At the limit without <code>PASS</code>, the checker issues <code>BLOCKED</code> with a summary of unresolved findings and questions.</li><li>A human can: grant additional iterations, resolve blocking decisions, waive advisory findings (recorded with rationale), or reopen an upstream stage.</li><li>Advisory findings never block advancement; they are carried into the handoff report as known debts.</li></ul>
-<h2 id="spec-8-artifact-storage-and-schemas">8. Artifact Storage and Schemas</h2>
-<h3 id="spec-8-1-directory-layout">8.1 Directory Layout</h3>
-<pre class="code"><code>sdlc/features/&lt;feature-id&gt;/
-├── brief.md
-├── state.json
-├── product/
-│   ├── prd.md
-│   └── reviews/po-review-01.md
-├── ux/
-│   ├── ux-spec.md
-│   └── reviews/ux-review-01.md
-├── architecture/
-│   ├── architecture.md
-│   └── reviews/arch-review-01.md
-├── development/
-│   ├── dev-report.md
-│   └── reviews/dev-review-01.md
-├── qa/
-│   ├── qa-spec.md
-│   └── reviews/qa-review-01.md
-├── security/
-│   ├── security-report.md
-│   └── reviews/sec-review-01.md
-└── delivery/
-    └── handoff.md</code></pre>
-<p>The root (<code>sdlc/features/</code>) is configurable. Designs can live beside the UX spec or be linked (e.g., Figma URLs); architecture diagrams are checked in as text-based diagrams (Mermaid/PlantUML) or stable image files. Links must be stable and accessible to the next stage.</p>
-<h3 id="spec-8-2-artifact-frontmatter">8.2 Artifact Frontmatter</h3>
-<p>All Markdown artifacts use YAML frontmatter:</p>
+<h3 id="spec-7-1-gate-review-written-deterministic">7.1 Gate Review (written, deterministic)</h3>
+<ul><li>The checker evaluates every rubric criterion as <code>pass</code>, <code>fail</code>, or <code>n/a</code> with evidence citations (artifact section/line, command output, screenshot).</li><li>Findings are numbered (<code>F1</code>, <code>F2</code>, …) and classified <code>blocking</code> or <code>advisory</code>.</li><li>A single unresolved blocking finding prevents <code>PASS</code>.</li><li>The checker writes <code>reviews/&lt;stage&gt;-review-&lt;nn&gt;.md</code>, including <code>required_changes</code> (blocking actions only) and a constitution/decision check.</li><li>The checker re-runs deterministic commands itself and attaches raw output.</li></ul>
+<h3 id="spec-7-2-interrogation-interview-interactive-round-based">7.2 Interrogation Interview (interactive, round-based)</h3>
+<p>After the gate review, the checker interviews the artifact&#x27;s author (or human stakeholder) to resolve decisions that cannot be derived from artifacts or workspace.</p>
+<ul><li><strong>Facts are the checker&#x27;s job.</strong> Look them up in files/docs/tools first.</li><li><strong>Decisions go to the decision owner</strong> per the operational mode: in HITL, class-M/H decisions go to the human; in Autonomous, the author agent answers and logs consequential resolutions as <code>DEC-###</code> (<code>pending_review</code>).</li><li><strong>Rounds.</strong> Batch independent questions; dependent questions go to later rounds.</li><li><strong>Format.</strong> <code>Q1</code>, <code>Q2</code>, with title, body, options, and a recommended answer that &quot;yes&quot; accepts.</li><li><strong>Recording.</strong> Record questions, answers, resolutions in the review report; answers changing the artifact trigger a maker revision and re-check.</li><li><strong>Termination.</strong> Done when every open decision is settled or explicitly deferred with an owner and date.</li></ul>
+<p>The protocol mirrors the <code>grilling</code> skill&#x27;s design-tree/frontier-round format so <code>grill-me</code> can be reused.</p>
+<h2 id="spec-8-iteration-loop-budgets-and-escalation">8. Iteration, Loop Budgets, and Escalation</h2>
+<ul><li>An <strong>iteration</strong> = one maker revision + one checker review cycle.</li><li>Default loop budgets (<code>config.maxLoopIterations</code> in <code>state.json</code>):</li></ul>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Loop</th><th style="text-align:center">Default</th><th style="text-align:left">Trigger</th></tr></thead><tbody>
+<tr><td style="text-align:left"><code>makerChecker</code></td><td style="text-align:center">3</td><td style="text-align:left">NEEDS_WORK on any stage&#x27;s maker/checker loop</td></tr>
+<tr><td style="text-align:left"><code>qaToDev</code></td><td style="text-align:center">3</td><td style="text-align:left">QA defects returned to Development</td></tr>
+<tr><td style="text-align:left"><code>conformanceToDev</code></td><td style="text-align:center">2</td><td style="text-align:left">Architecture conformance FAIL returned to Development/Architecture</td></tr>
+<tr><td style="text-align:left"><code>securityToDev</code></td><td style="text-align:center">2</td><td style="text-align:left">Security findings returned to Development/Architecture</td></tr>
+<tr><td style="text-align:left"><code>checkerToUpstream</code></td><td style="text-align:center">2</td><td style="text-align:left">Checker returns blocking findings to an earlier stage</td></tr>
+</tbody></table></div>
+<ul><li>Only blocking findings and the <code>required_changes</code> list are returned to the maker; advisory findings stay in the report and handoff ledger.</li><li>At budget exhaustion without PASS, the checker issues <code>BLOCKED</code> with unresolved findings/questions and an escalation summary.</li><li>Human actions: grant extra iterations, resolve decisions, waive advisory findings (recorded), override a decision (re-opens affected stage), reopen upstream stage.</li><li>In Autonomous mode, budget exhaustion still escalates to a human; agents cannot self-grant more iterations.</li></ul>
+<h2 id="spec-9-artifact-storage-and-schemas">9. Artifact Storage and Schemas</h2>
+<h3 id="spec-9-1-directory-layout">9.1 Directory Layout</h3>
+<pre class="code"><code>&lt;project root&gt;/
+├── docs/
+│   └── constitution.md                  # project-level standing principles + commands
+└── sdlc/features/&lt;feature-id&gt;/
+    ├── brief.md
+    ├── state.json
+    ├── decisions.md                     # decision register (DEC-###)
+    ├── product/
+    │   ├── prd.md
+    │   └── reviews/po-review-01.md
+    ├── ux/
+    │   ├── ux-spec.md
+    │   └── reviews/ux-review-01.md
+    ├── architecture/
+    │   ├── architecture.md
+    │   └── reviews/
+    │       ├── arch-review-01.md
+    │       └── conformance-review-01.md
+    ├── development/
+    │   ├── dev-report.md
+    │   └── reviews/dev-review-01.md
+    ├── qa/
+    │   ├── qa-spec.md
+    │   └── reviews/qa-review-01.md
+    ├── security/
+    │   ├── security-report.md
+    │   └── reviews/sec-review-01.md
+    └── delivery/
+        └── handoff.md</code></pre>
+<h3 id="spec-9-2-artifact-frontmatter">9.2 Artifact Frontmatter</h3>
 <pre class="code"><code>---
-artifact: prd            # brief | prd | ux-spec | architecture | dev-report | qa-spec | security-report | review | handoff
+artifact: prd   # brief | prd | ux-spec | architecture | dev-report | qa-spec | security-report | conformance-review | review | handoff | decisions | constitution
 feature_id: FEAT-001
-stage: product           # intake | product | ux | architecture | development | qa | security | delivery
-version: 1               # increments on every maker revision
-status: draft            # draft | in_review | accepted | rejected
-author_role: po-maker    # &lt;stage&gt;-maker / &lt;stage&gt;-checker / requester
-inputs:                  # upstream artifacts + versions consumed
+stage: product  # intake | product | ux | architecture | development | qa | conformance | security | delivery | cross-stage
+version: 1      # increments on every maker revision
+status: draft   # draft | in_review | accepted | rejected
+author_role: po-maker
+inputs:
   - path: brief.md
+    version: 1
+  - path: docs/constitution.md
     version: 1
 created: 2026-01-01T00:00:00Z
 updated: 2026-01-01T00:00:00Z
 ---</code></pre>
-<p>Review reports add <code>target</code>, <code>target_version</code>, <code>iteration</code>, <code>verdict</code>, and <code>reviewer_role</code>.</p>
-<h3 id="spec-8-3-state-file-state-json">8.3 State File (<code>state.json</code>)</h3>
-<p>Machine-readable source of truth for progress, versions, verdicts, and history:</p>
+<p>Review reports additionally include <code>target</code>, <code>target_version</code>, <code>target_sha256</code>, <code>commit_sha</code>, <code>iteration</code>, <code>verdict</code>, <code>reviewer_role</code>.</p>
+<h3 id="spec-9-3-state-file-state-json">9.3 State File (<code>state.json</code>)</h3>
 <pre class="code"><code>{
-  &quot;schemaVersion&quot;: 1,
+  &quot;schemaVersion&quot;: 2,
   &quot;featureId&quot;: &quot;FEAT-001&quot;,
   &quot;title&quot;: &quot;Example feature&quot;,
-  &quot;config&quot;: { &quot;maxIterationsPerStage&quot;: 3 },
-  &quot;currentStage&quot;: &quot;architecture&quot;,
-  &quot;stages&quot;: {
-    &quot;product&quot;: {
-      &quot;status&quot;: &quot;accepted&quot;,
-      &quot;iteration&quot;: 1,
-      &quot;artifact&quot;: &quot;product/prd.md&quot;,
-      &quot;artifactVersion&quot;: 1,
-      &quot;lastReview&quot;: &quot;product/reviews/po-review-01.md&quot;,
-      &quot;verdict&quot;: &quot;PASS&quot;
+  &quot;operationalMode&quot;: &quot;hitl&quot;,
+  &quot;config&quot;: {
+    &quot;maxIterationsPerStage&quot;: 3,
+    &quot;maxLoopIterations&quot;: {
+      &quot;makerChecker&quot;: 3,
+      &quot;qaToDev&quot;: 3,
+      &quot;conformanceToDev&quot;: 2,
+      &quot;securityToDev&quot;: 2,
+      &quot;checkerToUpstream&quot;: 2
     },
-    &quot;architecture&quot;: {
-      &quot;status&quot;: &quot;in_review&quot;,
-      &quot;iteration&quot;: 1,
-      &quot;artifact&quot;: &quot;architecture/architecture.md&quot;,
-      &quot;artifactVersion&quot;: 1,
-      &quot;lastReview&quot;: &quot;architecture/reviews/arch-review-01.md&quot;,
-      &quot;verdict&quot;: null
-    }
+    &quot;artifactRoot&quot;: &quot;sdlc/features&quot;
   },
+  &quot;constitution&quot;: { &quot;path&quot;: &quot;docs/constitution.md&quot;, &quot;version&quot;: 1, &quot;sha256&quot;: null },
+  &quot;decisions&quot;: { &quot;path&quot;: &quot;decisions.md&quot;, &quot;pendingReview&quot;: 0 },
+  &quot;humanGates&quot;: {
+    &quot;G1&quot;: { &quot;status&quot;: &quot;pending&quot;, &quot;reviewedBy&quot;: null, &quot;reviewedAt&quot;: null },
+    &quot;G2&quot;: { &quot;status&quot;: &quot;pending&quot;, &quot;reviewedBy&quot;: null, &quot;reviewedAt&quot;: null }
+  },
+  &quot;currentStage&quot;: &quot;product&quot;,
+  &quot;stages&quot;: { &quot;...&quot;: &quot;see docs/templates/state.json for the full example&quot; },
   &quot;history&quot;: [
-    { &quot;at&quot;: &quot;2026-01-01T00:00:00Z&quot;, &quot;event&quot;: &quot;stage_started&quot;, &quot;stage&quot;: &quot;product&quot; }
+    { &quot;at&quot;: &quot;2026-01-01T00:00:00Z&quot;, &quot;event&quot;: &quot;feature_created&quot;, &quot;stage&quot;: &quot;product&quot; }
   ]
 }</code></pre>
-<p>Stage statuses: <code>pending | in_progress | in_review | needs_work | accepted | skipped | blocked</code>. The full schema and example live in <a href="templates/state.json"><code>templates/state.json</code></a>.</p>
-<h3 id="spec-8-4-id-and-traceability-conventions">8.4 ID and Traceability Conventions</h3>
-<ul><li>Functional requirements: <code>FR-001</code>, <code>FR-002</code>, … (stable, never renumbered).</li><li>Acceptance criteria: <code>AC-001</code>, <code>AC-002</code>, … scoped under each FR.</li><li>UX flows: <code>UF-001</code>; screens: <code>SCR-001</code>; components: <code>CMP-001</code>; states referenced by name per screen.</li><li>Architectural blocks: <code>BLK-001</code>; contracts (API/event/schema): <code>CON-001</code>; architecture decisions: <code>ADR-001</code>.</li><li>Engineering tasks: <code>TASK-001</code>; automated tests: <code>TEST-001</code>.</li><li>QA defects: <code>DEF-001</code>; security threats: <code>THR-001</code>; vulnerabilities: <code>VUL-001</code>.</li><li>Traceability rules:</li><li>Every <code>FR-###</code> must have ≥ 1 testable <code>AC-###</code>.</li><li>Every <code>FR-###</code>/<code>AC-###</code> must map to ≥ 1 UX flow/screen (unless UX skipped).</li><li>Every UX screen/flow must map to ≥ 1 <code>FR-###</code> or be explicitly marked as supporting/brand.</li><li>Every <code>FR-###</code>, <code>AC-###</code>, and UX element must map to ≥ 1 architecture block (<code>BLK-###</code>) and, where interface-crossing, ≥ 1 contract (<code>CON-###</code>).</li><li>Every <code>FR-###</code> and architecture contract must map to ≥ 1 development task (<code>TASK-###</code>) and ≥ 1 automated test (<code>TEST-###</code>).</li><li>Every <code>AC-###</code> must map to QA verification evidence (test id + execution result) or an approved waiver.</li><li>Every threat (<code>THR-###</code>) must have a mitigation mapped to a block/control or an accepted risk; every vulnerability (<code>VUL-###</code>) must have severity, owner, and status.</li><li>Orphan IDs fail the relevant gate.</li></ul>
-<h2 id="spec-9-skill-packaging-next-deliverable">9. Skill Packaging (Next Deliverable)</h2>
+<p>Stage entries carry <code>status</code>, <code>iteration</code>, <code>artifact</code>, <code>artifactVersion</code>, <code>artifactHash</code>, <code>lastReview</code>, <code>verdict</code>, and loop counters where relevant. <code>conformance</code> is a stage entry with <code>targetCommit</code> and verdict. Stage statuses: <code>pending | in_progress | in_review | needs_work | accepted | skipped | blocked</code>. Gate statuses: <code>pending | approved | rejected | changes_requested</code>. Full example: <a href="templates/state.json"><code>templates/state.json</code></a>.</p>
+<h3 id="spec-9-4-id-and-traceability-conventions">9.4 ID and Traceability Conventions</h3>
+<ul><li>Requirements: <code>FR-001</code>; acceptance criteria: <code>AC-001</code>.</li><li>UX: flows <code>UF-001</code>, screens <code>SCR-001</code>, components <code>CMP-001</code>.</li><li>Architecture: blocks <code>BLK-001</code>, contracts <code>CON-001</code>, decisions <code>ADR-001</code>.</li><li>Engineering: tasks <code>TASK-001</code>, tests <code>TEST-001</code>.</li><li>QA defects: <code>DEF-001</code>; threats: <code>THR-001</code>; vulnerabilities: <code>VUL-001</code>; cross-stage decisions: <code>DEC-001</code>.</li><li>Traceability rules:</li><li>Every <code>FR-###</code> has ≥ 1 testable <code>AC-###</code>.</li><li>Every <code>FR-###</code>/<code>AC-###</code> maps to UX flow/screen unless UX skipped.</li><li>Every UX screen/flow maps to ≥ 1 <code>FR-###</code> or is explicitly supporting/brand.</li><li>Every <code>FR-###</code>, <code>AC-###</code>, and UX element maps to ≥ 1 block and contract where applicable.</li><li>Every <code>FR-###</code> and contract maps to ≥ 1 task and ≥ 1 automated test.</li><li>Every <code>AC-###</code> maps to QA execution evidence or approved waiver.</li><li>Every threat has mitigation mapped to a block/control or accepted risk; every vulnerability has severity/owner/status.</li><li>Every consequential decision has a <code>DEC-###</code> linked to affected artifacts; every deviation from constitution/architecture has a decision record.</li><li>Orphan IDs fail the relevant gate.</li></ul>
+<h3 id="spec-9-5-gate-binding-and-invalidation">9.5 Gate Binding and Invalidation</h3>
+<ul><li><code>artifactHash</code> is SHA-256 of the artifact file (or canonical artifact bundle) recorded at review time; <code>commit_sha</code> is recorded for implementation/QA/Conformance/Security.</li><li>A checker must confirm the hash matches the current artifact before recording a verdict.</li><li>Editing an accepted artifact bumps <code>version</code>, changes the hash, and re-opens its stage (status <code>in_progress</code>), invalidating downstream passes that depended on it.</li><li>Human override of a decision triggers the same invalidation for affected stages.</li></ul>
+<h2 id="spec-10-skill-packaging-next-deliverable">10. Skill Packaging (Next Deliverable)</h2>
 <p>Target format: Agent Skills (<code>SKILL.md</code> directory), portable across Pi, Claude Code, and other Agent Skills hosts.</p>
-<p>Proposed package layout:</p>
+<p>Proposed layout:</p>
 <pre class="code"><code>skills/sdlc-harness/
-├── SKILL.md                      # entry/router: explains workflow, chooses stage &amp; role
+├── SKILL.md                      # entry/router: mode selection, stage &amp; role, next step
 ├── references/
+│   ├── operational-modes.md
+│   ├── decision-governance.md
 │   ├── stages/product.md
 │   ├── stages/ux.md
 │   ├── stages/architecture.md
 │   ├── stages/development.md
 │   ├── stages/qa.md
+│   ├── stages/conformance.md
 │   ├── stages/security.md
 │   ├── interrogation.md
 │   ├── rubrics.md
 │   └── state-and-artifacts.md
 └── templates/
+    ├── constitution.md
+    ├── decisions.md
     ├── brief.md
     ├── prd.md
     ├── ux-spec.md
@@ -244,30 +314,49 @@ updated: 2026-01-01T00:00:00Z
     ├── dev-report.md
     ├── qa-spec.md
     ├── security-report.md
+    ├── conformance-review.md
     ├── review-report.md
     ├── handoff.md
     └── state.json</code></pre>
-<p>Design choice: a <strong>single entry skill with on-demand reference files</strong>, rather than many separate skills, so the model only loads the stage/rubric it needs. Role prompts (maker vs checker) are selected by the entry skill. Confirm in validation before implementation.</p>
-<h2 id="spec-10-validating-the-harness-itself">10. Validating the Harness Itself</h2>
+<p>Packaging rules:</p>
+<ul><li>Single entry skill with on-demand references so only the active stage/rubric loads.</li><li>Context budget: each role loads its contract, rubric, templates, <code>constitution.md</code>, <code>decisions.md</code> (filtered to its stage), and only the upstream artifacts it needs. Project commands live once in <code>constitution.md</code>.</li><li>Role lanes and mode rules are stated in each role prompt; host-level hooks/permissions enforce them where available and are documented as a host capability.</li><li>Mode selection is part of the entry skill: ask/config <code>hitl</code> or <code>autonomous</code>, record in <code>state.json</code>, apply decision classes and gates.</li></ul>
+<h2 id="spec-11-validating-the-harness-itself">11. Validating the Harness Itself</h2>
 <p>Pilot with 1–2 real features and track:</p>
-<ul><li><strong>First-pass gate rate</strong> per stage (how often maker output passes the rubric on iteration 1).</li><li><strong>Iterations per stage</strong> and which findings recur (rubric/template improvement signals).</li><li><strong>Escaped defects</strong> — issues caught by a later stage that an earlier gate should have caught.</li><li><strong>Handoff rework</strong> — questions the next role must ask after handoff.</li><li><strong>Cycle time per stage</strong>.</li></ul>
-<p>No benchmark/scorecard platform is in scope for this version; the previous evaluation-harness ideas are deferred until the workflow skill is validated.</p>
-<h2 id="spec-11-open-decisions">11. Open Decisions</h2>
+<ul><li><strong>First-pass gate rate</strong> per stage (iteration 1 pass rate).</li><li><strong>Iterations per loop</strong> and recurring findings (rubric/template improvement signals).</li><li><strong>Escaped defects</strong> caught by later stages that an earlier gate should have caught.</li><li><strong>Conformance/security return rate</strong> and rework loops.</li><li><strong>Decision override rate</strong> and pending human-review decisions (mode effectiveness).</li><li><strong>Gate invalidation rate</strong> (edits after PASS).</li><li><strong>Handoff rework</strong> and cycle time per stage.</li></ul>
+<p>No benchmark/scorecard platform is in scope; evaluation-harness ideas remain deferred until the workflow skill is validated.</p>
+<h2 id="spec-12-open-decisions">12. Open Decisions</h2>
 <div class="table-wrap"><table>
 <thead><tr><th style="text-align:left">#</th><th style="text-align:left">Decision</th><th style="text-align:left">Default / recommendation</th><th style="text-align:left">Status</th></tr></thead><tbody>
 <tr><td style="text-align:left">O1</td><td style="text-align:left">UX stage required for non-UI features?</td><td style="text-align:left">Skippable with recorded rationale + human approval</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O2</td><td style="text-align:left">Engineering structure</td><td style="text-align:left">Four sequential maker/checker roles: Architecture → Development → QA → Security</td><td style="text-align:left">Accepted by v0.2 direction; confirm ordering</td></tr>
-<tr><td style="text-align:left">O3</td><td style="text-align:left">Are interviews always human-in-the-loop, or maker-as-author?</td><td style="text-align:left">Checker interviews artifact author; human joins for product/scope decisions and escalations</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O2</td><td style="text-align:left">Engineering structure</td><td style="text-align:left">Sequential maker/checker roles: Architecture → Development → QA → Conformance → Security</td><td style="text-align:left">Implemented in v0.3; confirm</td></tr>
+<tr><td style="text-align:left">O3</td><td style="text-align:left">Interview participant</td><td style="text-align:left">Checker interviews artifact author; HITL routes class-M/H to human; Autonomous logs decisions for later review</td><td style="text-align:left">Updated in v0.3</td></tr>
 <tr><td style="text-align:left">O4</td><td style="text-align:left">Artifact root location</td><td style="text-align:left"><code>sdlc/features/</code> in the host project, configurable</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O5</td><td style="text-align:left">Packaging: one entry skill + references vs multiple skills</td><td style="text-align:left">Single entry skill + references</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O6</td><td style="text-align:left">Do makers and checkers use the same agent identity?</td><td style="text-align:left">Must be different contexts (fresh context for checker); model may differ</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O7</td><td style="text-align:left">QA and Security sequencing</td><td style="text-align:left">Sequential: Development → QA → Security; parallel allowed if host supports it</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O8</td><td style="text-align:left">Architect upstream verification authority</td><td style="text-align:left">Architect may return PRD/UX artifacts with blocking findings before architecture begins</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O5</td><td style="text-align:left">Packaging</td><td style="text-align:left">Single entry skill + on-demand references</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O6</td><td style="text-align:left">Maker/checker identity</td><td style="text-align:left">Different contexts; checker fresh context; model may differ</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O7</td><td style="text-align:left">Conformance placement</td><td style="text-align:left">After QA and before Security</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O8</td><td style="text-align:left">Architect upstream verification authority</td><td style="text-align:left">Architect may return PRD/UX artifacts with blocking findings</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O9</td><td style="text-align:left">Default operational mode</td><td style="text-align:left"><code>hitl</code>; <code>autonomous</code> opt-in per feature</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O10</td><td style="text-align:left">Per-loop budgets</td><td style="text-align:left">Defaults in §8; configurable per feature</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O11</td><td style="text-align:left">G2 in Autonomous mode</td><td style="text-align:left">Human sign-off still required before delivery/release</td><td style="text-align:left">Proposed</td></tr>
 </tbody></table></div>
     </section>
     <section class="block" id="rubrics">
       <h1 id="rub-stage-rubrics-and-interrogation-banks">Stage Rubrics and Interrogation Banks</h1>
 <p>Each gate criterion is marked <strong>Blocking</strong> (B) or <strong>Advisory</strong> (A). A <code>PASS</code> verdict requires every blocking criterion to be <code>pass</code> or justified <code>n/a</code>. Every result must cite evidence from the artifact or command output.</p>
+<hr>
+<h2 id="rub-0-universal-cross-stage-criteria">0. Universal Cross-Stage Criteria</h2>
+<p>Applied to every stage checker in addition to the stage-specific rubric. A failure on any universal criterion is blocking.</p>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">ID</th><th style="text-align:left">Criterion</th><th style="text-align:center">Blocking</th><th style="text-align:left">Evidence</th></tr></thead><tbody>
+<tr><td style="text-align:left">UNIV-01</td><td style="text-align:left"><strong>Constitution conformance:</strong> the artifact conforms to <code>docs/constitution.md</code>; any deviation is recorded as a <code>DEC-###</code>/ADR with rationale.</td><td style="text-align:center">B</td><td style="text-align:left">Constitution check in review report</td></tr>
+<tr><td style="text-align:left">UNIV-02</td><td style="text-align:left"><strong>Decision recording:</strong> every consequential decision or assumption made in this stage has a <code>DEC-###</code> entry with options, decision, rationale, evidence, risk, owner, and status. No silent decisions.</td><td style="text-align:center">B</td><td style="text-align:left"><code>decisions.md</code> filter</td></tr>
+<tr><td style="text-align:left">UNIV-03</td><td style="text-align:left"><strong>Evidence-or-fail:</strong> every criterion result cites artifact lines or raw command output; the checker re-runs deterministic commands itself and attaches its own output. Missing evidence is <code>fail</code>, not <code>n/a</code>.</td><td style="text-align:center">B</td><td style="text-align:left">Review report evidence</td></tr>
+<tr><td style="text-align:left">UNIV-04</td><td style="text-align:left"><strong>Lane compliance:</strong> maker changed only paths allowed by the Role Capability Matrix; checker wrote only its review report.</td><td style="text-align:center">B</td><td style="text-align:left">Diff / changed-files check</td></tr>
+<tr><td style="text-align:left">UNIV-05</td><td style="text-align:left"><strong>Version/hash binding:</strong> review records <code>target_version</code>, <code>target_sha256</code> (and <code>commit_sha</code> for code stages); hash matches the artifact reviewed.</td><td style="text-align:center">B</td><td style="text-align:left">Review frontmatter</td></tr>
+<tr><td style="text-align:left">UNIV-06</td><td style="text-align:left"><strong>Required changes:</strong> blocking findings are summarized in <code>required_changes</code>; the maker resolves each or defers with an approved <code>DEC-###</code>.</td><td style="text-align:center">B</td><td style="text-align:left">Review report + next version</td></tr>
+<tr><td style="text-align:left">UNIV-07</td><td style="text-align:left"><strong>Traceability integrity:</strong> every upstream <code>FR-###</code>/<code>AC-###</code>/UX/architecture element relevant to this stage is mapped; no orphan IDs.</td><td style="text-align:center">B</td><td style="text-align:left">Traceability matrix</td></tr>
+<tr><td style="text-align:left">UNIV-08</td><td style="text-align:left"><strong>Mode compliance:</strong> decisions respect <code>operationalMode</code> — HITL: class-M/H human-approved before dependent work; Autonomous: class-M logged <code>pending_review</code>, class-H human-approved (or pre-authorized); checkers independent in both.</td><td style="text-align:center">B</td><td style="text-align:left"><code>decisions.md</code>, <code>state.json</code></td></tr>
+</tbody></table></div>
 <hr>
 <h2 id="rub-1-product-stage-po-maker-po-checker">1. Product Stage (PO Maker → PO Checker)</h2>
 <p><strong>Artifact:</strong> <code>product/prd.md</code></p>
@@ -349,9 +438,11 @@ updated: 2026-01-01T00:00:00Z
 <tr><td style="text-align:left">DEV-09</td><td style="text-align:left">Developer report lists tasks, changed files, commands with evidence, and open questions.</td><td style="text-align:center">B</td><td style="text-align:left">Dev report</td></tr>
 <tr><td style="text-align:left">DEV-10</td><td style="text-align:left">Test coverage meets the project threshold or uncovered areas are justified.</td><td style="text-align:center">A</td><td style="text-align:left">Coverage report</td></tr>
 <tr><td style="text-align:left">DEV-11</td><td style="text-align:left">Documentation/type definitions are updated alongside the code.</td><td style="text-align:center">A</td><td style="text-align:left">Diff review</td></tr>
+<tr><td style="text-align:left">DEV-12</td><td style="text-align:left"><strong>Test-first evidence:</strong> each new/changed acceptance test was run before the implementing code and failed on an assertion (RED output attached), then passed (GREEN); tests that only fail on parse/import/compile errors do not count.</td><td style="text-align:center">B</td><td style="text-align:left">RED/GREEN evidence table in dev-report</td></tr>
+<tr><td style="text-align:left">DEV-13</td><td style="text-align:left">Commit SHA, changed files, and deterministic check output correspond to the current diff.</td><td style="text-align:center">B</td><td style="text-align:left">Dev report + commit</td></tr>
 </tbody></table></div>
 <h3 id="rub-4-2-interrogation-focus">4.2 Interrogation Focus</h3>
-<ul><li><strong>Traceability:</strong> Which <code>AC-###</code> has no automated test, or whose test would still pass if the behavior regressed?</li><li><strong>Conformance:</strong> Which architectural contract or block boundary was bent, and why?</li><li><strong>Failure modes:</strong> What happens on timeout, malformed response, unauthorized access, or retry?</li><li><strong>Tests:</strong> Which new tests are deterministic and which depend on clocks, networks, or shared state?</li><li><strong>Scope:</strong> Which changed lines serve no <code>TASK-###</code>? What debug code or artifacts remain?</li><li><strong>Evidence:</strong> Was the attached check output produced from the current diff?</li></ul>
+<ul><li><strong>Traceability:</strong> Which <code>AC-###</code> has no automated test, or whose test would still pass if the behavior regressed?</li><li><strong>Conformance:</strong> Which architectural contract or block boundary was bent, and why?</li><li><strong>Failure modes:</strong> What happens on timeout, malformed response, unauthorized access, or retry?</li><li><strong>Tests:</strong> Which new tests are deterministic and which depend on clocks, networks, or shared state?</li><li><strong>Scope:</strong> Which changed lines serve no <code>TASK-###</code>? What debug code or artifacts remain?</li><li><strong>Evidence:</strong> Was the attached check output produced from the current diff? Does the RED log show an assertion failure before GREEN?</li></ul>
 <hr>
 <h2 id="rub-5-qa-stage-qa-maker-qa-checker">5. QA Stage (QA Maker → QA Checker)</h2>
 <p><strong>Artifact:</strong> <code>qa/qa-spec.md</code>, integration/e2e tests, execution evidence</p>
@@ -395,8 +486,36 @@ updated: 2026-01-01T00:00:00Z
 <h3 id="rub-6-2-interrogation-focus">6.2 Interrogation Focus</h3>
 <ul><li><strong>Threats:</strong> Which new trust boundary or data flow lacks a threat and mitigation?</li><li><strong>Authorization:</strong> Where is authorization enforced, and what happens if a user tampers with IDs or roles?</li><li><strong>Inputs:</strong> Which endpoint or file upload accepts untrusted input, and how is it validated/encoded?</li><li><strong>Secrets:</strong> How is each credential delivered and rotated? What would a secret scan find in the diff?</li><li><strong>Dependencies:</strong> Which newly added dependency is unmaintained or has known CVEs? Who triages it?</li><li><strong>Data:</strong> Where is sensitive data stored, logged, or sent to third parties? How is it deleted?</li><li><strong>Findings:</strong> Which finding is marked accepted risk, by whom, and with what compensating control?</li><li><strong>Verification:</strong> Were scans run on the current commit/artifact? Are outputs attached?</li></ul>
 <hr>
-<h2 id="rub-7-cross-stage-checker-rules">7. Cross-Stage Checker Rules</h2>
-<ul><li>Checker roles must run in a <strong>fresh context</strong> from the maker.</li><li>The checker must not modify artifacts or implementation; it only writes review reports.</li><li>Findings format: <code>F&lt;n&gt; [blocking|advisory] &lt;rubric-id or question ref&gt; — &lt;finding&gt; — &lt;required action&gt;</code>.</li><li><code>n/a</code> results require a one-line rationale.</li><li>Every interview round records questions, recommended answers, author responses, and resolved/deferred status.</li><li>A <code>PASS</code> verdict asserts: all blocking criteria pass, no unresolved blocking interviews, and evidence is attached.</li><li>Development, QA, and Security checkers must run the declared deterministic commands themselves and attach their own output (not only trust maker-provided logs).</li><li>QA and Security may return findings to Development or Architecture; the affected stage is re-opened and re-checked.</li></ul>
+<h2 id="rub-7-architecture-conformance-check-architect-checker-after-qa">7. Architecture Conformance Check (Architect Checker, after QA)</h2>
+<p><strong>Artifact:</strong> <code>architecture/reviews/conformance-review-01.md</code> (target: implementation at <code>commit_sha</code>)</p>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">ID</th><th style="text-align:left">Criterion</th><th style="text-align:center">Blocking</th><th style="text-align:left">Evidence</th></tr></thead><tbody>
+<tr><td style="text-align:left">ACONF-01</td><td style="text-align:left">Implementation matches architecture blocks (<code>BLK-###</code>) and contracts (<code>CON-###</code>); deviations are recorded as ADR/DEC with rationale.</td><td style="text-align:center">B</td><td style="text-align:left">Conformance matrix</td></tr>
+<tr><td style="text-align:left">ACONF-02</td><td style="text-align:left">Runtime flows/sequence behavior matches the architecture diagrams and contracts; verified by tracing tests/code.</td><td style="text-align:center">B</td><td style="text-align:left">Code + test tracing</td></tr>
+<tr><td style="text-align:left">ACONF-03</td><td style="text-align:left">Data model, storage, migrations, and retention match the architecture (or deviation recorded).</td><td style="text-align:center">B</td><td style="text-align:left">Migration/code review</td></tr>
+<tr><td style="text-align:left">ACONF-04</td><td style="text-align:left">NFR mechanisms (performance, availability, observability) are implemented as designed.</td><td style="text-align:center">B</td><td style="text-align:left">Code/config evidence</td></tr>
+<tr><td style="text-align:left">ACONF-05</td><td style="text-align:left">Security baseline controls from the architecture are implemented or explicitly handed to Security with open items.</td><td style="text-align:center">B</td><td style="text-align:left">Code + handoff list</td></tr>
+<tr><td style="text-align:left">ACONF-06</td><td style="text-align:left">Rollout, feature flag, migration, and rollback mechanisms exist as specified.</td><td style="text-align:center">B</td><td style="text-align:left">Config/code evidence</td></tr>
+<tr><td style="text-align:left">ACONF-07</td><td style="text-align:left">No unapproved architectural drift: changed dependencies, cross-block calls, or schema changes have an ADR/DEC.</td><td style="text-align:center">B</td><td style="text-align:left">Diff + ADR list</td></tr>
+<tr><td style="text-align:left">ACONF-08</td><td style="text-align:left">Verdict recorded with <code>commit_sha</code> and hash-bound review metadata: <code>CONFORMANCE: PASS</code> or <code>FAIL</code>.</td><td style="text-align:center">B</td><td style="text-align:left">Review report</td></tr>
+</tbody></table></div>
+<p><strong>Interrogation focus:</strong> Which block/contract was implemented differently and why? Which diagram no longer matches runtime behavior? Which deviation has no ADR/DEC? Which NFR mechanism was deferred?</p>
+<hr>
+<h2 id="rub-8-decision-register-governance-all-stages">8. Decision Register Governance (all stages)</h2>
+<p>Applies to the <code>decisions.md</code> register and the operational mode in <code>state.json</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">ID</th><th style="text-align:left">Criterion</th><th style="text-align:center">Blocking</th><th style="text-align:left">Evidence</th></tr></thead><tbody>
+<tr><td style="text-align:left">DEC-01</td><td style="text-align:left">Every consequential decision/assumption raised in a review or interview has a <code>DEC-###</code> record.</td><td style="text-align:center">B</td><td style="text-align:left"><code>decisions.md</code></td></tr>
+<tr><td style="text-align:left">DEC-02</td><td style="text-align:left">Each record includes: stage, question/decision, options considered, chosen decision, rationale, evidence, risk class (L/M/H), reversibility, deciding role, status.</td><td style="text-align:center">B</td><td style="text-align:left"><code>decisions.md</code></td></tr>
+<tr><td style="text-align:left">DEC-03</td><td style="text-align:left">HITL: class-M/H decisions show human approval before dependent work proceeded; no agent-only approval.</td><td style="text-align:center">B</td><td style="text-align:left"><code>decisions.md</code> + state history</td></tr>
+<tr><td style="text-align:left">DEC-04</td><td style="text-align:left">Autonomous: class-M decisions are logged and remain <code>pending_review</code> until human review; class-H decisions have explicit human approval or recorded pre-authorization in <code>constitution.md</code>.</td><td style="text-align:center">B</td><td style="text-align:left"><code>decisions.md</code> + gates</td></tr>
+<tr><td style="text-align:left">DEC-05</td><td style="text-align:left">Decisions are consistent with the constitution and upstream accepted criteria; contradictions are flagged and routed upstream.</td><td style="text-align:center">B</td><td style="text-align:left">Cross-check</td></tr>
+<tr><td style="text-align:left">DEC-06</td><td style="text-align:left">Human overrides are recorded and trigger re-opening of affected stages with version bump and PASS invalidation.</td><td style="text-align:center">B</td><td style="text-align:left">State history</td></tr>
+<tr><td style="text-align:left">DEC-07</td><td style="text-align:left">The Decision Review Package at G1/G2 includes all pending/medium/high-risk decisions, open questions, evidence, and unresolved escalations.</td><td style="text-align:center">B</td><td style="text-align:left">Gate package</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id="rub-9-cross-stage-checker-rules">9. Cross-Stage Checker Rules</h2>
+<ul><li>Checker roles must run in a <strong>fresh context</strong> from the maker.</li><li>The checker must not modify artifacts or implementation; it only writes review reports (checkers have read-only lanes; see Role Capability Matrix).</li><li>Findings format: <code>F&lt;n&gt; [blocking|advisory] &lt;rubric-id or question ref&gt; — &lt;finding&gt; — &lt;required action&gt;</code>.</li><li><code>n/a</code> results require a one-line rationale.</li><li>Every review includes a <code>required_changes</code> list of blocking actions only; the maker consumes only that list plus blocking findings.</li><li>Every interview round records questions, recommended answers, author responses, and resolved/deferred status; decisions go to the decision owner per operational mode.</li><li>A <code>PASS</code> verdict asserts: all blocking criteria (including universal criteria) pass, no unresolved blocking interviews, and evidence is attached.</li><li>Development, QA, Conformance, and Security checkers must run the declared deterministic commands themselves and attach their own output (not only trust maker-provided logs).</li><li>QA, Conformance, and Security may return findings to Development or Architecture; the affected stage is re-opened and re-checked. Verdicts are bound to the artifact hash/commit SHA; edits invalidate prior PASS.</li><li>No verdict may be recorded if the reviewed artifact&#x27;s hash does not match the current file.</li><li>Human gates G1 and G2 are required as specified in the operational mode; in Autonomous mode G2 release sign-off remains mandatory.</li></ul>
     </section>
     <section class="block" id="research"><h1 id="research-research-personas-roles-and-flows-in-popular-agentic-sdlc-repositories">Research: Personas, Roles, and Flows in Popular Agentic SDLC Repositories</h1>
 <p><strong>Date:</strong> 2026-12-26 <strong>Purpose:</strong> Survey popular GitHub repos implementing multi-agent / persona-based software delivery to identify patterns worth borrowing into <code>sdlc-harness</code> (v0.2 design). <strong>Method:</strong> GitHub API star counts and README/docs fetched directly. Star counts are a snapshot and change over time. A few small repos are included because their *patterns* are unusually relevant, even though they are not popular.</p>
@@ -547,6 +666,8 @@ version: 1
 status: draft
 author_role: architect-maker
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: product/prd.md
     version: 1
   - path: ux/ux-spec.md
@@ -693,6 +814,193 @@ updated: 2026-01-01T00:00:00Z
 - &lt;Question&gt; — Owner: &lt;...&gt;
 </code></pre>
     </section>
+    <section class="template" id="tpl-conformance-review.md">
+      <h3>conformance-review.md</h3>
+      <div class="filepath">docs/templates/conformance-review.md</div>
+      <pre class="code template-code"><code>---
+artifact: conformance-review
+feature_id: FEAT-001
+stage: conformance
+version: 1
+status: final
+author_role: architect-checker
+target: architecture/architecture.md
+target_version: 1
+target_commit_sha: &lt;commit sha&gt;
+iteration: 1
+verdict: fail
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# Architecture Conformance Review — &lt;Feature Title&gt;
+
+**Target implementation:** commit `&lt;sha&gt;`
+**Architecture version:** `&lt;n&gt;`
+**Operational mode:** `hitl | autonomous`
+**Verdict:** `CONFORMANCE: PASS | FAIL`
+
+## 1. Block &amp; Contract Conformance
+| Block / Contract | Expected behavior (architecture) | Implemented at | Status (conform / deviate / n/a) | Evidence (file:line / test) | ADR/DEC for deviation |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| BLK-001 / CON-001 | | | | | |
+
+## 2. Runtime Flow Conformance
+| Flow (UF/FR) | Diagram reference | Observed behavior / test | Status | Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| | | | | |
+
+## 3. Data Model, NFR Mechanisms, Security Baseline, Rollout
+| Area | Expected | Actual | Status | Evidence / DEC |
+| :--- | :--- | :--- | :--- | :--- |
+| Data model / migrations | | | | |
+| NFR mechanisms | | | | |
+| Security baseline controls | | | | |
+| Rollout / rollback | | | | |
+
+## 4. Findings
+### F1 [blocking] ACONF-01 — &lt;title&gt;
+- **Where:** &lt;file / block&gt;
+- **Finding:** &lt;...&gt;
+- **Required action:** &lt;...&gt;
+
+## 5. Required Changes (blocking only)
+1. &lt;action&gt;
+
+## 6. Universal Checks
+| Criterion | Result | Evidence |
+| :--- | :--- | :--- |
+| UNIV-01 Constitution conformance | | |
+| UNIV-02 Decision recording | | |
+| UNIV-03 Evidence-or-fail | | |
+| UNIV-04 Lane compliance | | |
+| UNIV-05 Version/hash binding | | |
+| UNIV-07 Traceability integrity | | |
+| UNIV-08 Mode compliance | | |
+
+## 7. Summary
+- Blocking findings: &lt;n&gt;
+- Advisory findings: &lt;n&gt;
+- Deviations without ADR/DEC: &lt;n&gt;
+- Next step: `advance to Security` / `return to Development` / `return to Architecture`
+</code></pre>
+    </section>
+    <section class="template" id="tpl-constitution.md">
+      <h3>constitution.md</h3>
+      <div class="filepath">docs/templates/constitution.md</div>
+      <pre class="code template-code"><code>---
+artifact: constitution
+feature_id: project
+stage: cross-stage
+version: 1
+status: approved
+author_role: project-owner
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# Project Constitution
+
+&gt; Standing principles that every SDLC Harness stage and checker is evaluated against.
+&gt; Amendments require human approval, a version bump, and invalidate prior PASS verifications.
+
+## 1. Engineering Principles
+- &lt;e.g., Tests are written first and must fail on an assertion before implementation.&gt;
+- &lt;e.g., Prefer simple solutions; no new dependencies without a recorded DEC/ADR.&gt;
+- &lt;e.g., All public APIs require contract schemas and backward-compatibility review.&gt;
+
+## 2. Stack &amp; Architecture Constraints
+- Languages / frameworks / versions: &lt;...&gt;
+- Approved data stores: &lt;...&gt;
+- Forbidden patterns / technologies: &lt;...&gt;
+
+## 3. Commands (project adapter)
+| Action | Command |
+| :--- | :--- |
+| setup | |
+| lint | |
+| typecheck | |
+| unit/component tests | |
+| integration tests | |
+| e2e tests | |
+| build | |
+| security scans | |
+
+## 4. Standards &amp; Conventions
+- Code style / formatting: &lt;...&gt;
+- Error handling: &lt;...&gt;
+- Observability: &lt;...&gt;
+- Accessibility: &lt;...&gt;
+- Documentation: &lt;...&gt;
+
+## 5. Definition of Ready / Done
+- **Ready:** &lt;...&gt;
+- **Done:** &lt;...&gt;
+
+## 6. Decision Pre-Authorization (Autonomous mode only)
+Only list class-H actions explicitly pre-authorized for agents, with scope and limits.
+
+| Action | Scope / limits | Approved by | Date |
+| :--- | :--- | :--- | :--- |
+| &lt;none by default&gt; | | | |
+
+## 7. Amendment Log
+| Version | Date | Author | Change |
+| :--- | :--- | :--- | :--- |
+| 1 | | | Initial constitution |
+</code></pre>
+    </section>
+    <section class="template" id="tpl-decisions.md">
+      <h3>decisions.md</h3>
+      <div class="filepath">docs/templates/decisions.md</div>
+      <pre class="code template-code"><code>---
+artifact: decisions
+feature_id: FEAT-001
+stage: cross-stage
+version: 1
+status: draft
+author_role: workflow
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# Decision Register — &lt;Feature Title&gt;
+
+**Operational mode:** `hitl | autonomous`
+
+## How to use this register
+
+- Record every consequential decision or assumption as `DEC-###`.
+- **Risk class:**
+  - `L` — low impact, reversible, derivable from accepted artifacts/constitution.
+  - `M` — consequential: scope interpretation, design approach, UX behavior, architecture option, priority, test strategy.
+  - `H` — high impact / irreversible: production deploy, destructive ops, spend, legal/compliance/privacy risk, security exception, breaking public API, data deletion, constitution change.
+- **Mode rules:**
+  - `hitl`: class M and H require human approval before dependent work proceeds.
+  - `autonomous`: agents may decide class L and M; class M stays `pending_review` until human review. Class H requires human approval unless pre-authorized in `constitution.md`.
+- Statuses: `pending_review | accepted | overridden | superseded`.
+- Overrides re-open affected stages and invalidate prior PASS hashes.
+
+## Decision log
+
+| ID | Stage | Class | Decision / question | Options considered | Decision | Rationale &amp; evidence | Reversibility | Decided by | Status | Human review |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DEC-001 | architecture | M | &lt;question&gt; | &lt;A / B / C&gt; | &lt;chosen&gt; | &lt;why + links&gt; | reversible | architect-maker (autonomous) | pending_review | |
+| DEC-002 | product | H | &lt;question&gt; | &lt;A / B&gt; | &lt;chosen&gt; | &lt;why + links&gt; | irreversible | human: &lt;name&gt; | accepted | approved &lt;date&gt; |
+
+## Human review annotations
+
+| Date | Reviewer | Decision ID | Action (accept / override / reopen) | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| | | | | |
+
+## Deferred / open decisions
+
+| Decision ID | Question | Owner | Due | Blocking? |
+| :--- | :--- | :--- | :--- | :---: |
+| | | | | |
+</code></pre>
+    </section>
     <section class="template" id="tpl-dev-report.md">
       <h3>dev-report.md</h3>
       <div class="filepath">docs/templates/dev-report.md</div>
@@ -703,8 +1011,13 @@ stage: development
 version: 1
 status: draft
 author_role: developer-maker
+commit_sha: &lt;commit sha&gt;
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: architecture/architecture.md
+    version: 1
+  - path: decisions.md
     version: 1
 created: 2026-01-01T00:00:00Z
 updated: 2026-01-01T00:00:00Z
@@ -725,7 +1038,14 @@ updated: 2026-01-01T00:00:00Z
 | :--- | :--- | :--- | :--- | :--- |
 | TEST-001 | | AC-001 | | pass |
 
-## 4. Deterministic Verification Evidence
+## 4. Test-First Evidence (RED → GREEN)
+| Test ID | Covers AC | RED command / assertion output (before implementation) | GREEN command / output (after implementation) |
+| :--- | :--- | :--- | :--- |
+| TEST-001 | AC-001 | | |
+
+&gt; Tests that only failed on parse/import/compile errors do not count as RED evidence.
+
+## 5. Deterministic Verification Evidence
 | Check | Command | Result | Notes |
 | :--- | :--- | :--- | :--- |
 | lint | | | |
@@ -733,21 +1053,30 @@ updated: 2026-01-01T00:00:00Z
 | unit/component tests | | | |
 | build | | | |
 
-## 5. Deviations from Architecture
-| ADR / Deviation | Rationale | Approved by |
-| :--- | :--- | :--- |
+## 6. Deviations from Architecture
+| ADR / DEC | Rationale | Risk class | Approved by |
+| :--- | :--- | :---: | :--- |
+| | | | |
 
-## 6. Error Handling &amp; Observability
+## 7. Error Handling &amp; Observability
 &lt;How failures are handled; logs/metrics/traces added.&gt;
 
-## 7. Security Controls Implemented
+## 8. Security Controls Implemented
 &lt;Input validation, server-side authorization, secret handling, dependency changes.&gt;
 
-## 8. Open Questions &amp; Assumptions
+## 9. Lane Compliance
+&lt;Changed paths list; confirm no edits outside role lane.&gt;
+
+## 10. Decisions Made
+| DEC ID | Class | Decision | Status (pending_review / accepted) |
+| :--- | :---: | :--- | :--- |
+| | | | |
+
+## 11. Open Questions &amp; Assumptions
 | ID | Question/Assumption | Owner | Status |
 | :--- | :--- | :--- | :--- |
 
-## 9. Change Log
+## 12. Change Log
 | Version | Date | Author | Change |
 | :--- | :--- | :--- | :--- |
 | 1 | | developer-maker | Initial implementation |
@@ -764,6 +1093,8 @@ version: 1
 status: draft
 author_role: engineering-delivery
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: product/prd.md
     version: 1
   - path: ux/ux-spec.md
@@ -774,7 +1105,11 @@ inputs:
     version: 1
   - path: qa/qa-spec.md
     version: 1
+  - path: architecture/reviews/conformance-review-01.md
+    version: 1
   - path: security/security-report.md
+    version: 1
+  - path: decisions.md
     version: 1
 created: 2026-01-01T00:00:00Z
 updated: 2026-01-01T00:00:00Z
@@ -782,20 +1117,30 @@ updated: 2026-01-01T00:00:00Z
 
 # Delivery Handoff — &lt;Feature Title&gt;
 
+**Operational mode:** `hitl | autonomous`
+**Commit SHA:** `&lt;sha&gt;`
+
 ## 1. Summary
 &lt;What was delivered and the accepted stage versions.&gt;
 
-## 2. Artifacts
-| Stage | Artifact | Version | Verdict | Review |
+## 2. Human Gates
+| Gate | Status | Reviewer | Date | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| Product | product/prd.md | | | |
-| UX | ux/ux-spec.md | | | |
-| Architecture | architecture/architecture.md | | | |
-| Development | development/dev-report.md | | | |
-| QA | qa/qa-spec.md | | | |
-| Security | security/security-report.md | | | |
+| G1 — Design approval | | | | |
+| G2 — Release approval | | | | |
 
-## 3. Verification Evidence
+## 3. Accepted Artifacts
+| Stage | Artifact | Version | SHA-256 | Verdict | Review |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Product | product/prd.md | | | | |
+| UX | ux/ux-spec.md | | | | |
+| Architecture | architecture/architecture.md | | | | |
+| Development | development/dev-report.md | | | | |
+| QA | qa/qa-spec.md | | | | |
+| Conformance | architecture/reviews/conformance-review-01.md | | | CONFORMANCE: PASS | |
+| Security | security/security-report.md | | | | |
+
+## 4. Verification Evidence
 | Check | Command | Result |
 | :--- | :--- | :--- |
 | lint | | |
@@ -806,18 +1151,23 @@ updated: 2026-01-01T00:00:00Z
 | build | | |
 | security scans (SAST/SCA/secrets) | | |
 
-## 4. Traceability Summary
-| FR / AC | UX | Block / Contract | Tasks | Tests | QA | Security |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+## 5. Traceability Summary
+| FR / AC | UX | Block / Contract | Tasks | Tests | QA | Conformance | Security |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
-## 5. Known Debts / Waived Advisory Findings
+## 6. Decisions Pending Human Review / Overrides
+| DEC ID | Class | Stage | Decision | Status | Reviewer action |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| | | | | | |
+
+## 7. Known Debts / Waived Advisory Findings
 &lt;list with rationale&gt;
 
-## 6. Open Items / Follow-ups
+## 8. Open Items / Follow-ups
 | Item | Owner | Due |
 | :--- | :--- | :--- |
 
-## 7. Change Log
+## 9. Change Log
 | Version | Date | Author | Change |
 | :--- | :--- | :--- | :--- |
 | 1 | | engineering-delivery | Initial handoff |
@@ -835,6 +1185,8 @@ status: draft
 author_role: po-maker
 inputs:
   - path: brief.md
+    version: 1
+  - path: docs/constitution.md
     version: 1
 created: 2026-01-01T00:00:00Z
 updated: 2026-01-01T00:00:00Z
@@ -910,7 +1262,10 @@ stage: qa
 version: 1
 status: draft
 author_role: qa-maker
+commit_sha: &lt;commit sha&gt;
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: product/prd.md
     version: 1
   - path: ux/ux-spec.md
@@ -918,6 +1273,8 @@ inputs:
   - path: architecture/architecture.md
     version: 1
   - path: development/dev-report.md
+    version: 1
+  - path: decisions.md
     version: 1
 created: 2026-01-01T00:00:00Z
 updated: 2026-01-01T00:00:00Z
@@ -993,6 +1350,8 @@ status: final
 author_role: po-checker
 target: product/prd.md
 target_version: 1
+target_sha256: &lt;sha256 of target artifact&gt;
+commit_sha: &lt;commit sha, required for code/QA/conformance/security&gt;
 iteration: 1
 verdict: needs_work
 created: 2026-01-01T00:00:00Z
@@ -1001,15 +1360,27 @@ updated: 2026-01-01T00:00:00Z
 
 # Checker Review — &lt;Stage&gt; — Iteration &lt;n&gt;
 
-**Target:** `&lt;path&gt;` (version &lt;n&gt;)
+**Target:** `&lt;path&gt;` (version `&lt;n&gt;`, sha256 `&lt;hash&gt;`)
+**Operational mode:** `hitl | autonomous`
 **Verdict:** `PASS | NEEDS_WORK | BLOCKED`
 
-## 1. Gate Results
+## 1. Universal Checks
+| Criterion | Result | Evidence |
+| :--- | :--- | :--- |
+| UNIV-01 Constitution conformance | pass / fail / n/a | |
+| UNIV-02 Decision recording | | |
+| UNIV-03 Evidence-or-fail (deterministic commands re-run) | | |
+| UNIV-04 Lane compliance | | |
+| UNIV-05 Version/hash binding | | |
+| UNIV-07 Traceability integrity | | |
+| UNIV-08 Mode compliance | | |
+
+## 2. Gate Results
 | Criterion | Result | Evidence | Note |
 | :--- | :--- | :--- | :--- |
 | PO-01 | pass | §1 | |
 
-## 2. Findings
+## 3. Findings
 ### F1 [blocking] PO-03 — &lt;title&gt;
 - **Where:** &lt;section / line&gt;
 - **Finding:** &lt;what is wrong&gt;
@@ -1020,7 +1391,11 @@ updated: 2026-01-01T00:00:00Z
 - **Finding:** &lt;...&gt;
 - **Suggested action:** &lt;...&gt;
 
-## 3. Interrogation Interview
+## 4. Required Changes (blocking only)
+1. &lt;action&gt;
+2. &lt;action&gt;
+
+## 5. Interrogation Interview
 ### Round 1
 #### Q1 — &lt;Question title&gt;
 &lt;Question body with options.&gt;
@@ -1028,12 +1403,18 @@ updated: 2026-01-01T00:00:00Z
 **Recommended answer:** &lt;...&gt;
 
 **Author response:** &lt;...&gt;
-**Resolution:** resolved / deferred (owner, date) / blocking
+**Resolution:** resolved / deferred (owner, date) / blocking / recorded as DEC-XXX
 
-## 4. Summary
+## 6. Deterministic Evidence (re-run by checker)
+| Command | Exit code | Output summary / path |
+| :--- | :--- | :--- |
+| | | |
+
+## 7. Summary
 - Blocking findings: &lt;n&gt;
 - Advisory findings: &lt;n&gt;
 - Unresolved interview decisions: &lt;n&gt;
+- Required changes count: &lt;n&gt;
 - Next step: &lt;advance / return to maker / escalate to human&gt;
 </code></pre>
     </section>
@@ -1047,12 +1428,17 @@ stage: security
 version: 1
 status: draft
 author_role: security-maker
+commit_sha: &lt;commit sha&gt;
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: architecture/architecture.md
     version: 1
   - path: development/dev-report.md
     version: 1
   - path: qa/qa-spec.md
+    version: 1
+  - path: decisions.md
     version: 1
 created: 2026-01-01T00:00:00Z
 updated: 2026-01-01T00:00:00Z
@@ -1118,12 +1504,43 @@ updated: 2026-01-01T00:00:00Z
       <h3>state.json</h3>
       <div class="filepath">docs/templates/state.json</div>
       <pre class="code template-code"><code>{
-  &quot;schemaVersion&quot;: 1,
+  &quot;schemaVersion&quot;: 2,
   &quot;featureId&quot;: &quot;FEAT-001&quot;,
   &quot;title&quot;: &quot;Example feature&quot;,
+  &quot;operationalMode&quot;: &quot;hitl&quot;,
   &quot;config&quot;: {
     &quot;maxIterationsPerStage&quot;: 3,
+    &quot;maxLoopIterations&quot;: {
+      &quot;makerChecker&quot;: 3,
+      &quot;qaToDev&quot;: 3,
+      &quot;conformanceToDev&quot;: 2,
+      &quot;securityToDev&quot;: 2,
+      &quot;checkerToUpstream&quot;: 2
+    },
     &quot;artifactRoot&quot;: &quot;sdlc/features&quot;
+  },
+  &quot;constitution&quot;: {
+    &quot;path&quot;: &quot;docs/constitution.md&quot;,
+    &quot;version&quot;: 1,
+    &quot;sha256&quot;: null
+  },
+  &quot;decisions&quot;: {
+    &quot;path&quot;: &quot;decisions.md&quot;,
+    &quot;pendingReview&quot;: 0
+  },
+  &quot;humanGates&quot;: {
+    &quot;G1&quot;: {
+      &quot;status&quot;: &quot;pending&quot;,
+      &quot;reviewedBy&quot;: null,
+      &quot;reviewedAt&quot;: null,
+      &quot;notes&quot;: null
+    },
+    &quot;G2&quot;: {
+      &quot;status&quot;: &quot;pending&quot;,
+      &quot;reviewedBy&quot;: null,
+      &quot;reviewedAt&quot;: null,
+      &quot;notes&quot;: null
+    }
   },
   &quot;currentStage&quot;: &quot;product&quot;,
   &quot;stages&quot;: {
@@ -1132,6 +1549,7 @@ updated: 2026-01-01T00:00:00Z
       &quot;iteration&quot;: 0,
       &quot;artifact&quot;: &quot;product/prd.md&quot;,
       &quot;artifactVersion&quot;: 0,
+      &quot;artifactHash&quot;: null,
       &quot;lastReview&quot;: null,
       &quot;verdict&quot;: null
     },
@@ -1140,6 +1558,7 @@ updated: 2026-01-01T00:00:00Z
       &quot;iteration&quot;: 0,
       &quot;artifact&quot;: &quot;ux/ux-spec.md&quot;,
       &quot;artifactVersion&quot;: 0,
+      &quot;artifactHash&quot;: null,
       &quot;lastReview&quot;: null,
       &quot;verdict&quot;: null
     },
@@ -1148,6 +1567,7 @@ updated: 2026-01-01T00:00:00Z
       &quot;iteration&quot;: 0,
       &quot;artifact&quot;: &quot;architecture/architecture.md&quot;,
       &quot;artifactVersion&quot;: 0,
+      &quot;artifactHash&quot;: null,
       &quot;lastReview&quot;: null,
       &quot;verdict&quot;: null
     },
@@ -1156,6 +1576,8 @@ updated: 2026-01-01T00:00:00Z
       &quot;iteration&quot;: 0,
       &quot;artifact&quot;: &quot;development/dev-report.md&quot;,
       &quot;artifactVersion&quot;: 0,
+      &quot;artifactHash&quot;: null,
+      &quot;commitSha&quot;: null,
       &quot;lastReview&quot;: null,
       &quot;verdict&quot;: null
     },
@@ -1164,6 +1586,16 @@ updated: 2026-01-01T00:00:00Z
       &quot;iteration&quot;: 0,
       &quot;artifact&quot;: &quot;qa/qa-spec.md&quot;,
       &quot;artifactVersion&quot;: 0,
+      &quot;artifactHash&quot;: null,
+      &quot;commitSha&quot;: null,
+      &quot;lastReview&quot;: null,
+      &quot;verdict&quot;: null
+    },
+    &quot;conformance&quot;: {
+      &quot;status&quot;: &quot;pending&quot;,
+      &quot;iteration&quot;: 0,
+      &quot;artifact&quot;: &quot;architecture/reviews/conformance-review-01.md&quot;,
+      &quot;targetCommitSha&quot;: null,
       &quot;lastReview&quot;: null,
       &quot;verdict&quot;: null
     },
@@ -1172,6 +1604,8 @@ updated: 2026-01-01T00:00:00Z
       &quot;iteration&quot;: 0,
       &quot;artifact&quot;: &quot;security/security-report.md&quot;,
       &quot;artifactVersion&quot;: 0,
+      &quot;artifactHash&quot;: null,
+      &quot;commitSha&quot;: null,
       &quot;lastReview&quot;: null,
       &quot;verdict&quot;: null
     },
@@ -1180,15 +1614,24 @@ updated: 2026-01-01T00:00:00Z
       &quot;iteration&quot;: 0,
       &quot;artifact&quot;: &quot;delivery/handoff.md&quot;,
       &quot;artifactVersion&quot;: 0,
+      &quot;artifactHash&quot;: null,
       &quot;lastReview&quot;: null,
       &quot;verdict&quot;: null
     }
+  },
+  &quot;loops&quot;: {
+    &quot;makerChecker&quot;: 0,
+    &quot;qaToDev&quot;: 0,
+    &quot;conformanceToDev&quot;: 0,
+    &quot;securityToDev&quot;: 0,
+    &quot;checkerToUpstream&quot;: 0
   },
   &quot;history&quot;: [
     {
       &quot;at&quot;: &quot;2026-01-01T00:00:00Z&quot;,
       &quot;event&quot;: &quot;feature_created&quot;,
-      &quot;stage&quot;: &quot;product&quot;
+      &quot;stage&quot;: &quot;product&quot;,
+      &quot;mode&quot;: &quot;hitl&quot;
     }
   ]
 }
@@ -1205,6 +1648,8 @@ version: 1
 status: draft
 author_role: ux-maker
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: product/prd.md
     version: 1
 created: 2026-01-01T00:00:00Z

@@ -6,6 +6,8 @@ version: 1
 status: draft
 author_role: ux-maker
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: product/prd.md
     version: 1
 created: 2026-01-01T00:00:00Z

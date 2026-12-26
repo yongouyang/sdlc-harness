@@ -5,7 +5,10 @@ stage: qa
 version: 1
 status: draft
 author_role: qa-maker
+commit_sha: <commit sha>
 inputs:
+  - path: docs/constitution.md
+    version: 1
   - path: product/prd.md
     version: 1
   - path: ux/ux-spec.md
@@ -13,6 +16,8 @@ inputs:
   - path: architecture/architecture.md
     version: 1
   - path: development/dev-report.md
+    version: 1
+  - path: decisions.md
     version: 1
 created: 2026-01-01T00:00:00Z
 updated: 2026-01-01T00:00:00Z
