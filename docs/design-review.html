@@ -82,7 +82,7 @@
     <header class="hero">
       <h1>SDLC Harness — Design Review (v0.5)</h1>
       <p>PO → UX → Architecture → Development (QA + Security embedded) → PR Reviewer (separate worktree, risk-rated PR approval) → Delivery, with HITL / Autonomous modes and evidence-bound gates.</p>
-      <div class="meta">Generated 2026-12-27 00:14 · Sources: docs/design-spec.md · docs/rubrics.md · docs/templates/*</div>
+      <div class="meta">Generated 2026-12-27 00:16 · Sources: docs/design-spec.md · docs/rubrics.md · docs/templates/*</div>
     </header>
     <div class="note">
       <strong>Status:</strong> all design decisions O1–O13 are recorded in Design Spec §12 (default mode <code>autonomous</code>; artifact root <code>./docs/artifacts</code>). Next step: build the reusable skill package.
@@ -289,9 +289,9 @@ Full example: [`templates/state.json`](templates/state.json).
 
 Target format: Agent Skills (`SKILL.md` directory), portable across Pi, Claude Code, and other Agent Skills hosts.
 
-Proposed layout:
+Implemented layout (package v0.1.0):
 </code></pre>
-<p>skills/sdlc-harness/ ├── SKILL.md                      # entry/router: mode selection, stage &amp; role, next step ├── references/ │   ├── operational-modes.md │   ├── decision-governance.md │   ├── pr-review-policy.md │   ├── stages/product.md │   ├── stages/ux.md │   ├── stages/architecture.md │   ├── stages/development.md │   ├── stages/pr-review.md │   ├── interrogation.md │   ├── rubrics.md │   └── state-and-artifacts.md └── templates/ ├── constitution.md ├── decisions.md ├── brief.md ├── prd.md ├── ux-spec.md ├── architecture.md ├── dev-report.md ├── pr-review.md ├── review-report.md ├── handoff.md └── state.json</p>
+<p>skills/sdlc-harness/ ├── SKILL.md                      # entry/router: mode selection, stage &amp; role, next step ├── README.md ├── CHANGELOG.md ├── references/ │   ├── operational-modes.md │   ├── decision-governance.md │   ├── pr-review-policy.md │   ├── stages/product.md │   ├── stages/ux.md │   ├── stages/architecture.md │   ├── stages/development.md │   ├── stages/pr-review.md │   ├── stages/delivery.md │   ├── interrogation.md │   ├── rubrics.md │   └── state-and-artifacts.md └── templates/ ├── constitution.md ├── decisions.md ├── brief.md ├── prd.md ├── ux-spec.md ├── architecture.md ├── dev-report.md ├── pr-review.md ├── review-report.md ├── handoff.md └── state.json</p>
 <pre class="code"><code>
 Packaging rules:
 

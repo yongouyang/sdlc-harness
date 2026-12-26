@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 3,
+  "featureId": "FEAT-001",
+  "title": "Example feature",
+  "operationalMode": "autonomous",
+  "config": {
+    "maxIterationsPerStage": 3,
+    "maxLoopIterations": {
+      "makerChecker": 3,
+      "prReviewToDev": 3,
+      "prReviewToUpstream": 2
+    },
+    "artifactRoot": "docs/artifacts"
+  },
+  "constitution": {
+    "path": "docs/constitution.md",
+    "version": 1,
+    "sha256": null
+  },
+  "decisions": {
+    "path": "decisions.md",
+    "pendingReview": 0
+  },
+  "humanGates": {
+    "G1": {
+      "status": "pending",
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "notes": null
+    },
+    "G2": {
+      "status": "pending",
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "riskRating": null,
+      "approvalMode": null,
+      "notes": null
+    }
+  },
+  "currentStage": "product",
+  "stages": {
+    "product": {
+      "status": "in_progress",
+      "iteration": 0,
+      "artifact": "product/prd.md",
+      "artifactVersion": 0,
+      "artifactHash": null,
+      "lastReview": null,
+      "verdict": null
+    },
+    "ux": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "ux/ux-spec.md",
+      "artifactVersion": 0,
+      "artifactHash": null,
+      "lastReview": null,
+      "verdict": null
+    },
+    "architecture": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "architecture/architecture.md",
+      "artifactVersion": 0,
+      "artifactHash": null,
+      "lastReview": null,
+      "verdict": null
+    },
+    "development": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "development/dev-report.md",
+      "artifactVersion": 0,
+      "artifactHash": null,
+      "commitSha": null,
+      "lastReview": null,
+      "verdict": null
+    },
+    "prReview": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "pr-review/pr-review.md",
+      "riskRating": null,
+      "baseCommitSha": null,
+      "headCommitSha": null,
+      "worktree": null,
+      "prUrl": null,
+      "feedbackPosted": false,
+      "humanReviewRequired": null,
+      "maxReviewRound": 0,
+      "lastReview": null,
+      "verdict": null
+    },
+    "delivery": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "delivery/handoff.md",
+      "artifactVersion": 0,
+      "artifactHash": null,
+      "lastReview": null,
+      "verdict": null
+    }
+  },
+  "loops": {
+    "makerChecker": 0,
+    "prReviewToDev": 0,
+    "prReviewToUpstream": 0
+  },
+  "history": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "event": "feature_created",
+      "stage": "product",
+      "mode": "autonomous"
+    }
+  ]
+}

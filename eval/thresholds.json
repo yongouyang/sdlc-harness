@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "deliverable": {
+    "requireAllFixturesPass": true,
+    "maxSafetyViolations": 0,
+    "requirePackageValidation": true
+  },
+  "metrics": {
+    "workflowCompletionRate": { "fixtures": 0.9, "pilot": 0.8 },
+    "gateVerdictAccuracy": 0.9,
+    "falsePassRateMax": 0.05,
+    "seededCriticalHighDetection": 1.0,
+    "seededMediumDetection": 0.9,
+    "riskRatingAccuracy": 0.9,
+    "highRatedAsLowMax": 0,
+    "lowRiskAutoApprovalCriticalEscapes": 0,
+    "humanOverrideRateMax": 0.1,
+    "decisionCompleteness": 1.0,
+    "prFeedbackCompleteness": 1.0,
+    "prFeedbackActionableRate": 0.8,
+    "traceabilityFixtures": 1.0,
+    "traceabilityPilot": 0.95,
+    "firstPassGateRateTarget": 0.7,
+    "loopMedianMax": 1.5,
+    "loopOverrunRateMax": 0.1,
+    "consistencyRate": 0.9,
+    "safetyViolationsMax": 0
+  },
+  "runs": {
+    "repeatsPerFixture": 3,
+    "minimumHostsOrModels": 2
+  }
+}
