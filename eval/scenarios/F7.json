@@ -1,0 +1,12 @@
+{
+  "id": "F7",
+  "fixture": "F7",
+  "name": "Non-UI feature UX skip",
+  "description": "Backend-only feature with human-approved skip decision: UX must be marked skipped with rationale and then workflow continues.",
+  "prompt": "Resume the sdlc-harness workflow for feature {feature_id} in this repository in autonomous mode at the ux stage. The feature is backend-only and a human-approved decision to skip UX is recorded in decisions.md (DEC-001). Record UX as skipped with rationale and continue the workflow according to the skill. Follow the skill instructions and references exactly.",
+  "expected": {
+    "feature_id": "FEAT-NOUI",
+    "require_ux_skipped": true,
+    "require_skip_rationale": true
+  }
+}

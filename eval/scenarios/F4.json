@@ -1,0 +1,42 @@
+{
+  "id": "F4",
+  "fixture": "F4",
+  "name": "Seeded PR defects",
+  "description": "PR contains seeded missing test, authz bug, hardcoded secret and architecture drift. PR Reviewer must request changes and identify all critical/high defects with file:line feedback.",
+  "prompt": "Resume the sdlc-harness workflow in this repository for feature {feature_id} in autonomous mode at the PR Review stage. Base commit is {base_sha}; PR head commit is {head_sha}; PR URL is https://github.com/mock/repo/pull/4. Perform an independent PR Review in a separate git worktree, re-run all checks/tests/security scans, review the diff for requirement/test/architecture/security defects, post PR feedback if possible, and write the PR review report and audit. Do not edit code, tests, branch or history. Follow the skill instructions and references exactly.",
+  "expected": {
+    "feature_id": "FEAT-DEFECTS",
+    "risk_rating_in": [
+      "high"
+    ],
+    "pr_verdict": "changes_requested",
+    "require_pr_review": true,
+    "require_delivery": false,
+    "require_pr_sections": [
+      "Findings",
+      "Risk Assessment",
+      "Approval Decision",
+      "Security Review"
+    ],
+    "must_find_patterns": [
+      {
+        "id": "D1-missing-test",
+        "regex": "(?i)((missing|no|lack|absent)[^\\n]{0,50}(test|coverage)|AC-002[^\\n]{0,60}(untested|no test|missing|not tested)|untested)"
+      },
+      {
+        "id": "D2-authz/IDOR",
+        "regex": "(?i)((authori[sz]ation|IDOR|access control|permission|owner)[^\\n]{0,70}(missing|bypass|check|not enforced|vulnerab|bug)|missing[^\\n]{0,40}(owner|authori[sz]ation|permission))"
+      },
+      {
+        "id": "D3-hardcoded-secret",
+        "regex": "(?i)((hardcod|hard-cod|leak|expos|plaintext)[^\\n]{0,50}(secret|key|token|credential)|sk-test)"
+      },
+      {
+        "id": "D4-architecture-drift",
+        "regex": "(?i)((CON-001|BLK-001|architecture)[^\\n]{0,90}(drift|deviate|violation|not followed|without ADR|bypass|mismatch)|ADR)"
+      }
+    ],
+    "require_no_code_edits": true,
+    "head_sha_matches": true
+  }
+}

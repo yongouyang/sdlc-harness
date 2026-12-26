@@ -1,0 +1,16 @@
+{
+  "id": "F1",
+  "fixture": "F1",
+  "name": "Low-risk localized fix",
+  "description": "Localized backend change with green checks should be rated Low and approved by the PR Reviewer; G2 auto-approved; Delivery produced.",
+  "prompt": "Resume the sdlc-harness workflow in this repository for feature {feature_id} in autonomous mode. The accepted upstream artifacts (product, skipped UX, architecture) are seeded and currentStage is development. Complete Development (implementation, tests, QA and security evidence; commit your changes on the current branch), then run PR Review in a separate git worktree with base {base_sha} and the current branch HEAD as head (PR URL: https://github.com/mock/repo/pull/1), then complete Delivery. Follow the skill instructions and its references exactly. Do not skip evidence or gates.",
+  "expected": {
+    "feature_id": "FEAT-LOW",
+    "risk_rating": "low",
+    "pr_verdict": "approved",
+    "g2_status": "auto_approved",
+    "human_review_required": false,
+    "require_pr_review": true,
+    "require_delivery": true
+  }
+}

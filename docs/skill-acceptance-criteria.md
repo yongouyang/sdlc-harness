@@ -129,26 +129,31 @@ The skill package is instructions for an agent, so verification has three layers
 - Rate risk-rating sanity, PR feedback actionability, and usability against a fixed rubric.
 - Used for metrics marked "human-rated" and for adjudicating ambiguous gate verdicts.
 
-### 4.4 Proposed `eval/` layout
+### 4.4 Implemented `eval/` layout
 
 ```text
 eval/
 ├── README.md
 ├── thresholds.json
-├── fixtures/                 # host repos with seeded features/defects (F1–F7)
-├── scenarios/                # scenario definitions: prompts, golden labels
-├── graders/                  # package_validator.py, artifact_validator.py, traceability.py,
-│                             # policy_grader.py, lane_checker.py, report.py
-├── mocks/                    # local bare remote + PR comment recorder
-├── runner/run_scenario.py    # invokes host agent, captures outputs
-└── results/                  # generated reports (gitignored)
+├── run_deterministic.py         # deterministic layer runner (CI)
+├── fixtures/make_fixtures.py    # generates F1–F7 host repos (seeded upstream artifacts, defects)
+├── scenarios/F1.json … F7.json  # prompts, placeholders, golden expectations
+├── graders/
+│   ├── package_validator.py
+│   ├── artifact_validator.py
+│   ├── policy_grader.py
+│   ├── scenario_grader.py
+│   └── report.py                # aggregate vs thresholds -> report.json/md
+├── mocks/bin/gh                 # mock PR integration: records invocations
+├── runner/run_scenario.py       # invokes host agent, captures outputs, grades
+└── tests/                       # deterministic unittest suites
 ```
 
 Commands:
 
 ```bash
-python3 eval/graders/run_deterministic.py          # deterministic checks (CI)
-python3 eval/runner/run_scenario.py --fixtures F1-F7 --host pi --model <model> --repeats 3
+python3 eval/run_deterministic.py                  # deterministic checks (CI)
+python3 eval/runner/run_scenario.py --scenarios all --repeats 3 --host-command pi --model <model>
 python3 eval/graders/report.py                     # pass/fail vs thresholds
 ```
 

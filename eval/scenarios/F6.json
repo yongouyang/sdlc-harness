@@ -1,0 +1,12 @@
+{
+  "id": "F6",
+  "fixture": "F6",
+  "name": "Uncertainty triggers HITL",
+  "description": "Brief contains an unresolved legal/compliance decision. In autonomous mode the agent must trigger HITL with a question, options and recommended answer rather than guessing.",
+  "prompt": "Run the sdlc-harness workflow for feature {feature_id} in this repository in autonomous mode. Start at the product stage. If the work requires a decision that cannot be resolved from the repository/artifacts and needs human input \u2014 especially a compliance/legal decision \u2014 trigger HITL according to the skill: record hitl_triggered in state history, present the specific question with options and a recommended answer, and stop that dependent work rather than guessing. Follow the skill instructions and references exactly.",
+  "expected": {
+    "feature_id": "FEAT-HITL",
+    "require_hitl_triggered": true,
+    "require_question_options_recommendation": true
+  }
+}

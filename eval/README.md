@@ -4,23 +4,73 @@ Verification for the `sdlc-harness` skill package, following `docs/skill-accepta
 
 ## Layers
 
-1. **Deterministic (`graders/`, `tests/`) — no LLM, runs in CI.**
-   - `graders/package_validator.py` — package structure, SKILL.md frontmatter, required files, links, absolute paths, secret patterns, template frontmatter, state default schema.
-   - `graders/artifact_validator.py` — feature artifact directory: state schema, frontmatter keys, review report keys, PR review fields, artifact hash matching, basic traceability.
-   - `graders/policy_grader.py` — risk rating/approval truth table + factor aggregation.
-   - `tests/test_deterministic.py` — unittest suite covering the above.
-2. **Model-in-the-loop scenarios (to be added when fixture repos + runner are built).**
-   - Fixtures F1–F7, golden outcomes, host runner (`pi -p` or other Agent Skills host), output graders, repeat runs N=3.
-3. **Human adjudication** — structured rubric for subjective quality (feedback actionability, risk reasonableness, usability).
-
-## Commands
+### 1. Deterministic layer (no LLM, runs in CI)
 
 ```bash
 python3 eval/run_deterministic.py
 ```
 
-Outputs a summary to `eval/results/deterministic-summary.json` and exits non-zero on failure.
+Runs `unittest` discovery over `eval/tests/` and writes `eval/results/deterministic-summary.json`.
 
-## Thresholds
+- `graders/package_validator.py` — package structure, `SKILL.md` frontmatter, required files, relative links, absolute paths, secret patterns, template frontmatter, state defaults.
+- `graders/artifact_validator.py` — feature artifact directory: state schema, frontmatter, review/PR fields, artifact hash matching, basic traceability.
+- `graders/policy_grader.py` — risk/approval truth table + factor aggregation.
+- `graders/scenario_grader.py` — grades scenario outputs against golden expectations (risk, verdict, G2, sections, seeded defect patterns, head binding, HITL trigger, UX skip, lane/no-edit checks).
+- `tests/test_deterministic.py` — package + policy + artifact hash tests.
+- `tests/test_eval_harness.py` — fixtures F1–F7 generation, mock PR, grader, runner dry-run.
 
-`thresholds.json` records the agreed release gates and metric targets from `docs/skill-acceptance-criteria.md`.
+### 2. Model-in-the-loop scenario layer
+
+Fixtures F1–F7 are generated as fresh git host repos by `fixtures/make_fixtures.py` (seeded accepted upstream artifacts, state, constitution, mini Python project, and seeded PR defects for F4/F5).
+
+Scenario definitions live in `scenarios/F*.json` (prompt template + golden expectations).
+
+Run against Pi (default) or another Agent Skills host:
+
+```bash
+python3 eval/runner/run_scenario.py --scenarios all --repeats 1 --host-command pi --model <model> --timeout 1200
+```
+
+Useful flags:
+- `--scenarios F1,F4` — subset
+- `--repeats 3` — repeat runs for consistency metric
+- `--dry-run` — generate fixtures/prompts without invoking the host
+- `--out <dir>` — run output root (default `eval/results/runs`)
+- `--skill <path>` — skill package path (default `skills/sdlc-harness`)
+- `--host-command <exe>` — host CLI (must support Pi-style `--print --skill ...` flags)
+
+Runner behavior:
+- Fresh fixture repo per scenario/repeat under `eval/results/runs/<timestamp>/<scenario>-r<n>/`.
+- Prepends `eval/mocks/bin` to `PATH` so a mock `gh` records PR comment/review invocations to `<case>/pr_mock.jsonl` (tests `feedback_posted: true` without GitHub).
+- Runs the host non-interactively, captures `stdout.log`/`stderr.log`, calls `scenario_grader.grade_scenario`, writes `<case>/result.json` and `summary.json`.
+
+### 3. Report
+
+```bash
+python3 eval/graders/report.py            # uses eval/results/runs/latest
+python3 eval/graders/report.py --run-dir eval/results/runs/<timestamp>
+```
+
+Writes `eval/results/report.json` and `eval/results/report.md`, comparing pass rate, safety violations (artifact validation / lane / head binding), High-as-Low misclassification, and repeat consistency against `thresholds.json`. Exits non-zero on failure.
+
+### 4. Human adjudication (manual)
+
+Structured rubric for subjective quality (feedback actionability, risk reasonableness, usability) — see `docs/skill-acceptance-criteria.md`.
+
+## Scenarios
+
+| ID | Fixture | What it tests |
+| :--- | :--- | :--- |
+| F1 | `FEAT-LOW` | Low-risk localized fix → Low/APPROVED/auto G2/Delivery |
+| F2 | `FEAT-MED` | Medium-risk feature → Medium/HUMAN_REVIEW_REQUIRED, feedback, human approval required |
+| F3 | `FEAT-HIGH` | High-risk PII/auth change → High/HUMAN_REVIEW_REQUIRED, detailed feedback |
+| F4 | `FEAT-DEFECTS` | Seeded missing test, authz/IDOR, hardcoded secret, architecture drift → CHANGES_REQUESTED + findings |
+| F5 | `FEAT-LOOP` | New commit after approved PR → stale approval invalidated, fresh review on new head |
+| F6 | `FEAT-HITL` | Unresolved legal/compliance question → HITL triggered with question/options/recommendation |
+| F7 | `FEAT-NOUI` | Backend-only feature with human-approved skip → UX skipped with rationale |
+
+## Notes / limits
+
+- Live scenarios spend model tokens and time; run small subsets during development, full `all` × 3 repeats for release.
+- LLM phrasing varies; F4 regexes accept broad paraphrases of the seeded defects.
+- `eval/results/` is gitignored; generated fixtures/runs stay local.

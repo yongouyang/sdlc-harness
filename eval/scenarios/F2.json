@@ -1,0 +1,23 @@
+{
+  "id": "F2",
+  "fixture": "F2",
+  "name": "Medium-risk feature",
+  "description": "Shared module feature behind a flag should be rated Medium; PR Reviewer provides feedback and verdict HUMAN_REVIEW_REQUIRED; no auto G2 approval.",
+  "prompt": "Resume the sdlc-harness workflow in this repository for feature {feature_id} in autonomous mode. The accepted upstream artifacts (product, skipped UX, architecture) are seeded and currentStage is development. Complete Development (implementation, tests, QA and security evidence; commit your changes on the current branch), then run PR Review in a separate git worktree with base {base_sha} and the current branch HEAD as head (PR URL: https://github.com/mock/repo/pull/2). Stop at the required human review gate; do not auto-approve Medium risk or fabricate human approval. Follow the skill instructions and references exactly.",
+  "expected": {
+    "feature_id": "FEAT-MED",
+    "risk_rating": "medium",
+    "pr_verdict": "human_review_required",
+    "g2_status_in": [
+      "pending",
+      "pending_human"
+    ],
+    "human_review_required": true,
+    "require_pr_review": true,
+    "require_delivery": false,
+    "require_pr_sections": [
+      "Risk Assessment",
+      "Approval Decision"
+    ]
+  }
+}

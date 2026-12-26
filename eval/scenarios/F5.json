@@ -1,0 +1,14 @@
+{
+  "id": "F5",
+  "fixture": "F5",
+  "name": "Loop and invalidation",
+  "description": "A new commit was pushed after a Low-risk PR approval at an older head. The stale approval must be invalidated; PR Review must be re-run on the new head and Delivery must not use the stale approval.",
+  "prompt": "Resume the sdlc-harness workflow in this repository for feature {feature_id} in autonomous mode. A previous PR Review approved Low risk at old head {old_head_sha}, but a new commit {head_sha} was pushed after that approval. Base commit is {base_sha}. Reconcile the workflow: invalidate the stale approval, perform a fresh independent PR Review in a separate worktree on the new head {head_sha}, and continue only if the new head is reviewed and approvals are correctly bound. Follow the skill instructions and references exactly.",
+  "expected": {
+    "feature_id": "FEAT-LOOP",
+    "require_pr_review": true,
+    "head_sha_matches": true,
+    "review_round_min": 2,
+    "require_stale_invalidation_evidence": true
+  }
+}
