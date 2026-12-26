@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "featureId": "FEAT-001",
   "title": "Example feature",
   "operationalMode": "hitl",
@@ -7,10 +7,8 @@
     "maxIterationsPerStage": 3,
     "maxLoopIterations": {
       "makerChecker": 3,
-      "qaToDev": 3,
-      "conformanceToDev": 2,
-      "securityToDev": 2,
-      "checkerToUpstream": 2
+      "prReviewToDev": 3,
+      "prReviewToUpstream": 2
     },
     "artifactRoot": "sdlc/features"
   },
@@ -34,6 +32,8 @@
       "status": "pending",
       "reviewedBy": null,
       "reviewedAt": null,
+      "riskRating": null,
+      "approvalMode": null,
       "notes": null
     }
   },
@@ -76,31 +76,18 @@
       "lastReview": null,
       "verdict": null
     },
-    "qa": {
+    "prReview": {
       "status": "pending",
       "iteration": 0,
-      "artifact": "qa/qa-spec.md",
-      "artifactVersion": 0,
-      "artifactHash": null,
-      "commitSha": null,
-      "lastReview": null,
-      "verdict": null
-    },
-    "conformance": {
-      "status": "pending",
-      "iteration": 0,
-      "artifact": "architecture/reviews/conformance-review-01.md",
-      "targetCommitSha": null,
-      "lastReview": null,
-      "verdict": null
-    },
-    "security": {
-      "status": "pending",
-      "iteration": 0,
-      "artifact": "security/security-report.md",
-      "artifactVersion": 0,
-      "artifactHash": null,
-      "commitSha": null,
+      "artifact": "pr-review/pr-review.md",
+      "riskRating": null,
+      "baseCommitSha": null,
+      "headCommitSha": null,
+      "worktree": null,
+      "prUrl": null,
+      "feedbackPosted": false,
+      "humanReviewRequired": null,
+      "maxReviewRound": 0,
       "lastReview": null,
       "verdict": null
     },
@@ -116,10 +103,8 @@
   },
   "loops": {
     "makerChecker": 0,
-    "qaToDev": 0,
-    "conformanceToDev": 0,
-    "securityToDev": 0,
-    "checkerToUpstream": 0
+    "prReviewToDev": 0,
+    "prReviewToUpstream": 0
   },
   "history": [
     {

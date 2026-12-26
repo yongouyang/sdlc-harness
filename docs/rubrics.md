@@ -35,7 +35,7 @@ Applied to every stage checker in addition to the stage-specific rubric. A failu
 | PO-04 | Acceptance criteria cover error paths, edge cases, permissions/roles, and data boundary states. | B | AC coverage |
 | PO-05 | Scope is explicit: in-scope and out-of-scope items listed; no contradictions with requirements. | B | Scope section |
 | PO-06 | No unresolved vague language ("fast", "intuitive", "user-friendly") without a measurable definition. | B | Full document |
-| PO-07 | Non-functional requirements are stated where relevant (performance, security, privacy, accessibility, compliance, availability). | B | NFR section |
+| PO-07 | Non-functional requirements are numeric where relevant (threshold + condition + measurement) and cover security, privacy, accessibility, compliance, availability. | B | NFR section |
 | PO-08 | Assumptions, dependencies, and open questions are listed with owners/status. | B | Assumptions/Open Questions |
 | PO-09 | Requirement IDs are unique, stable, and cross-references resolve. | B | Full document |
 | PO-10 | Priorities or release slicing (MVP vs later) are declared. | A | Priorities |
@@ -108,7 +108,7 @@ Applied to every stage checker in addition to the stage-specific rubric. A failu
 | ARCH-11 | Verification strategy declares test levels and tooling per block (unit, component, integration, e2e) and deterministic check commands. | B | Verification strategy |
 | ARCH-12 | Rollout, migration, feature-flag, and rollback approach is stated where data or behavior changes. | B | Rollout section |
 | ARCH-13 | Open technical questions and assumptions are listed with owners/status. | B | Open Questions |
-| ARCH-14 | Capacity/cost estimate and documentation/runbook impacts are noted. | A | Capacity/Docs |
+| ARCH-14 | Capacity/cost estimate, security review readiness, and documentation/runbook impacts are noted. | A | Capacity/Docs |
 
 ### 3.2 Interrogation Focus
 
@@ -124,126 +124,152 @@ Applied to every stage checker in addition to the stage-specific rubric. A failu
 
 ---
 
-## 4. Development Stage (Developer Maker → Developer Checker)
+## 4. Development Stage (Developer Maker → Developer Checker; includes QA & Security)
 
-**Artifacts:** `development/dev-report.md`, implementation diff, automated unit/component tests
+**Artifacts:** `development/dev-report.md`, implementation diff, automated tests, QA/security evidence. QA and Security are embedded in the Developer persona — there are no separate QA or Security stages.
 
-### 4.1 Gate Rubric
+### 4.1 Implementation & Test Rubric
 
 | ID | Criterion | Blocking | Evidence |
 | :--- | :--- | :---: | :--- |
 | DEV-01 | Every architecture block (`BLK-###`), contract (`CON-###`), `FR-###`, and `AC-###` maps to tasks (`TASK-###`); no orphan requirements or blocks. | B | Traceability matrix |
-| DEV-02 | Implementation conforms to architecture contracts and block boundaries; deviations are recorded in an ADR or open question. | B | Dev report / ADR |
+| DEV-02 | Implementation conforms to architecture contracts and block boundaries; deviations are recorded in an ADR or decision. | B | Dev report / ADR |
 | DEV-03 | Automated unit/component tests (`TEST-###`) exist for every `AC-###` and cover edge, error, and permission paths. | B | Test files + matrix |
-| DEV-04 | Deterministic checks pass: lint, typecheck, unit/component tests, build (project-configured commands with attached output). | B | Command output |
+| DEV-04 | Deterministic checks pass: lint, typecheck, unit/component/integration/e2e tests, build (project-configured commands with attached raw output). | B | Command output |
 | DEV-05 | Diff scope matches the task list; no unrelated edits, debug leftovers, secrets, or generated artifacts. | B | Diff review |
 | DEV-06 | Error handling and dependency failure modes match the architecture spec. | B | Code review |
 | DEV-07 | Security controls in code: server-side authorization, input validation, no hardcoded secrets, dependency hygiene. | B | Code review |
 | DEV-08 | Observability hooks (logs, metrics, traces) match the architecture spec where required. | B | Code review |
-| DEV-09 | Developer report lists tasks, changed files, commands with evidence, and open questions. | B | Dev report |
+| DEV-09 | Developer report lists tasks, changed files, commands with evidence, QA/security evidence, and open questions. | B | Dev report |
 | DEV-10 | Test coverage meets the project threshold or uncovered areas are justified. | A | Coverage report |
 | DEV-11 | Documentation/type definitions are updated alongside the code. | A | Diff review |
 | DEV-12 | **Test-first evidence:** each new/changed acceptance test was run before the implementing code and failed on an assertion (RED output attached), then passed (GREEN); tests that only fail on parse/import/compile errors do not count. | B | RED/GREEN evidence table in dev-report |
 | DEV-13 | Commit SHA, changed files, and deterministic check output correspond to the current diff. | B | Dev report + commit |
 
-### 4.2 Interrogation Focus
-
-- **Traceability:** Which `AC-###` has no automated test, or whose test would still pass if the behavior regressed?
-- **Conformance:** Which architectural contract or block boundary was bent, and why?
-- **Failure modes:** What happens on timeout, malformed response, unauthorized access, or retry?
-- **Tests:** Which new tests are deterministic and which depend on clocks, networks, or shared state?
-- **Scope:** Which changed lines serve no `TASK-###`? What debug code or artifacts remain?
-- **Evidence:** Was the attached check output produced from the current diff? Does the RED log show an assertion failure before GREEN?
-
----
-
-## 5. QA Stage (QA Maker → QA Checker)
-
-**Artifact:** `qa/qa-spec.md`, integration/e2e tests, execution evidence
-
-### 5.1 Gate Rubric
+### 4.2 QA Verification Rubric (embedded in Developer)
 
 | ID | Criterion | Blocking | Evidence |
 | :--- | :--- | :---: | :--- |
-| QA-01 | Acceptance-coverage matrix maps every `AC-###` to automated verification (unit/component/integration/e2e) with test IDs and results; gaps have approved waivers. | B | Coverage matrix |
-| QA-02 | QA plan defines scope, environments, test data, entry/exit criteria, and tooling. | B | Test plan |
-| QA-03 | Component/integration tests cover critical interconnections and contracts (`CON-###`) and pass. | B | Execution output |
-| QA-04 | E2E tests cover primary user flows (`UF-###`) on target platforms (web/mobile where applicable) and pass. | B | Execution output |
-| QA-05 | Negative, boundary, permission, and error paths are covered. | B | Test list |
-| QA-06 | Test data and environments are reproducible; skipped/disabled/flaky tests are documented with reason and owner. | B | Test report |
-| QA-07 | Execution results are attached with commands and output; failures are logged as defects (`DEF-###`) with severity and owner. | B | Execution report |
-| QA-08 | Regression suite is run and passing (or failures triaged in the defect log). | B | Output |
-| QA-09 | No open blocking/high-severity defects; residual defects have owner, severity, and accepted rationale. | B | Defect log |
-| QA-10 | QA verdict states pass/fail against acceptance criteria with residual risk. | B | QA summary |
-| QA-11 | Coverage metrics are reported and meet project thresholds. | A | Coverage report |
-| QA-12 | Automation runs in CI or a documented scheduled environment. | A | CI config |
+| DEV-QA-01 | Acceptance-coverage matrix maps every `AC-###` to automated verification (unit/component/integration/e2e) with test IDs and results; gaps have approved waivers. | B | Coverage matrix in dev-report |
+| DEV-QA-02 | Test plan defines scope, environments, test data, entry/exit criteria, and tooling. | B | Dev report §QA plan |
+| DEV-QA-03 | Component/integration tests cover critical interconnections and contracts (`CON-###`) and pass. | B | Execution output |
+| DEV-QA-04 | E2E tests cover primary user flows (`UF-###`) on target platforms (web/mobile where applicable) and pass. | B | Execution output |
+| DEV-QA-05 | Negative, boundary, permission, and error paths are covered. | B | Test list |
+| DEV-QA-06 | Test data and environments are reproducible; skipped/disabled/flaky tests are documented with reason and owner. | B | Test report |
+| DEV-QA-07 | Execution results are attached with commands and output; failures are logged as defects (`DEF-###`) with severity and owner. | B | Execution report |
+| DEV-QA-08 | No open blocking/high-severity defects; residual defects have owner, severity, and accepted rationale; QA verdict states pass/fail and residual risk. | B | Defect log + summary |
 
-### 5.2 Interrogation Focus
+### 4.3 Security Verification Rubric (embedded in Developer)
 
+| ID | Criterion | Blocking | Evidence |
+| :--- | :--- | :---: | :--- |
+| DEV-SEC-01 | Threat model updated for the feature: assets, trust boundaries, attack surface, and threats (`THR-###`) with mitigations or accepted risk. | B | Threat model in dev-report |
+| DEV-SEC-02 | Authentication and authorization are enforced server-side and verified by tests; privilege escalation and IDOR paths checked. | B | Code review + tests |
+| DEV-SEC-03 | Input validation and output encoding are verified against injection classes (SQL, command, template, XSS). | B | Review evidence |
+| DEV-SEC-04 | Secret scan passes: no hardcoded credentials, tokens, or keys; secret handling follows policy. | B | Scan output |
+| DEV-SEC-05 | Dependency/supply-chain scan (SCA) run; new vulnerabilities triaged with severity and owner. | B | Scan output |
+| DEV-SEC-06 | Static analysis (SAST) run; findings triaged, with blocking issues recorded. | B | Scan output |
+| DEV-SEC-07 | Sensitive data handling verified: classification, encryption in transit/at rest, PII redaction in logs, retention. | B | Review evidence |
+| DEV-SEC-08 | Platform hardening per spec: security headers, CORS, CSRF, rate limiting, session/token handling. | B | Review evidence |
+| DEV-SEC-09 | Findings (`VUL-###`) include severity/CVSS, reproduction, remediation, owner, and status; no unresolved critical/high vulnerabilities; sign-off verdict states residual risk and accepted exceptions. | B | Findings register |
+| DEV-SEC-10 | Security testing stays within authorized scope: no active scans on non-owned environments, no DoS/destructive payloads without explicit approval. | B | Scope statement in report |
+
+### 4.4 Interrogation Focus
+
+- **Traceability:** Which `AC-###`/`FR-###`/contract/block has no task, test, or evidence?
+- **Test-first:** Does the RED log show an assertion failure before GREEN? Which test would still pass if the behavior regressed?
 - **Coverage:** Which `AC-###` is verified only by a happy-path test? Which test proves a rejection path?
-- **Level:** Why is this AC tested at unit level rather than integration/e2e (or vice versa)?
-- **Environment:** Is the tested build the same version as the accepted development artifact?
+- **Conformance:** Which architectural contract or block boundary was bent, and why? Is there an ADR/DEC?
+- **Environment:** Is the tested build the same commit as the implementation report?
 - **Flakiness:** Which tests depend on timing, network, seeded order, or shared accounts? How are they stabilized?
-- **Defects:** Which failing test has no defect record, and which defect has no regression test?
-- **Platforms:** Were mobile and web flows both verified where the UX spec requires both?
-- **Sign-off:** Which residual risks are accepted, by whom?
+- **Defects:** Which failing test has no `DEF-###`, and which defect has no regression test? What residual risk is accepted, by whom?
+- **Security:** Where is authorization enforced, and what happens if a user tampers with IDs/roles? Which endpoint accepts untrusted input, how is it validated/encoded? How are secrets delivered/rotated? Which new dependency has known CVEs? Where is sensitive data stored, logged, or sent to third parties?
+- **Evidence:** Was the attached check output produced from the current commit? Are scans run on the current commit/artifact?
 
 ---
 
-## 6. Security Stage (Security Maker → Security Checker)
+## 5. PR Review Stage (PR Reviewer Maker → PR Reviewer Checker)
 
-**Artifact:** `security/security-report.md` (with threat model, scan evidence, findings)
+**Artifacts:** `pr-review/pr-review.md`, PR feedback thread (when integration available), `pr-review/reviews/pr-review-audit-01.md`.
 
-### 6.1 Gate Rubric
+The PR Reviewer works in a **separate git worktree** checked out at the PR base/head commits, has **read-only access to code and tests**, never edits the branch/history, never merges, and posts feedback to the PR when a PR integration is available.
+
+### 5.1 Independent Review & Evidence Rubric
 
 | ID | Criterion | Blocking | Evidence |
 | :--- | :--- | :---: | :--- |
-| SEC-01 | Threat model updated for the feature: assets, trust boundaries, attack surface, and threats (`THR-###`) with mitigations or accepted risk. | B | Threat model |
-| SEC-02 | Authentication and authorization are enforced server-side and verified by tests; privilege escalation and IDOR paths checked. | B | Code review + tests |
-| SEC-03 | Input validation and output encoding are verified against injection classes (SQL, command, template, XSS). | B | Review evidence |
-| SEC-04 | Secret scan passes: no hardcoded credentials, tokens, or keys; secret handling follows policy. | B | Scan output |
-| SEC-05 | Dependency/supply-chain scan (SCA) run; new vulnerabilities triaged with severity and owner. | B | Scan output |
-| SEC-06 | Static analysis (SAST) run; findings triaged, with blocking issues recorded. | B | Scan output |
-| SEC-07 | Sensitive data handling verified: classification, encryption in transit/at rest, PII redaction in logs, retention. | B | Review evidence |
-| SEC-08 | Platform hardening per spec: security headers, CORS, CSRF, rate limiting, session/token handling. | B | Review evidence |
-| SEC-09 | Findings (`VUL-###`) include severity/CVSS, reproduction, remediation, owner, and status; no unresolved critical/high vulnerabilities. | B | Findings register |
-| SEC-10 | Security sign-off verdict states residual risk and accepted exceptions with approver. | B | Sign-off section |
-| SEC-11 | Penetration test or abuse-case testing is performed for high-risk features. | A | Test evidence |
-| SEC-12 | Compliance mapping (e.g., OWASP ASVS/Top 10, privacy) is documented where required. | A | Compliance mapping |
+| PR-01 | **Isolated worktree:** PR was checked out in a separate git worktree at recorded `base_commit_sha`/`head_commit_sha`; worktree path and SHAs are recorded; no edits to code, tests, branch, or history. | B | PR review frontmatter + git status |
+| PR-02 | **Independent re-verification:** reviewer re-ran CI/build/lint/typecheck/unit/integration/e2e tests for the current head commit and attached raw output; failures are reported (not assumed green from CI status alone). | B | Command output table |
+| PR-03 | **Diff and scope review:** full diff against base reviewed; changed files match task/PR scope; no debug artifacts, secrets, or unrelated edits; findings mapped to file:line. | B | Diff review |
+| PR-04 | **Requirement coverage:** PR covers the `FR-###`/`AC-###`/`BLK-###` it claims; missing or extra scope is identified. | B | Traceability check |
+| PR-05 | **Test adequacy:** new/changed behavior is covered by meaningful assertions including edge/error paths; RED/GREEN evidence is present and credible; skipped/flaky tests are documented. | B | Test review |
+| PR-06 | **Security review:** authz, input handling, secret/dependency changes, and scan evidence are reviewed; unresolved high/critical findings block approval. | B | Security review section |
+| PR-07 | **PR feedback:** findings are actionable, specific, severity-tagged; summary + inline comments posted when integration exists; otherwise `feedback_posted: false` with report delivered to human. | B | PR feedback links / report |
+| PR-08 | **Risk rating:** Low/Medium/High assigned with rationale tied to the risk rubric factors (§5.4); ambiguity defaults upward; downgrades require recorded human decision. | B | Risk assessment section |
+| PR-09 | **Approval policy:** verdict matches §5.5 — `APPROVED` only for Low risk with all checks passing and no blocking findings; Medium/High are `HUMAN_REVIEW_REQUIRED` unless blocking findings/failing checks require `CHANGES_REQUESTED`. | B | Verdict section |
+| PR-10 | **PR Reviewer Checker audit:** fresh-context audit confirms worktree isolation, evidence/hash/SHA binding, risk rating, verdict validity, feedback accuracy, and absence of code edits. | B | `pr-review/reviews/pr-review-audit-01.md` |
+| PR-11 | **Prompt for human review (Medium/High):** detailed PR feedback + risk rationale + impacted areas + unresolved questions are ready for the human reviewer. | B | Report §Human review package |
+| PR-12 | **Traceability:** every finding (`PRF-###`) maps to file/line and relevant `FR-###`/`AC-###`/`BLK-###`; all blocking findings are in `required_changes`. | B | PR review report |
 
-### 6.2 Interrogation Focus
-
-- **Threats:** Which new trust boundary or data flow lacks a threat and mitigation?
-- **Authorization:** Where is authorization enforced, and what happens if a user tampers with IDs or roles?
-- **Inputs:** Which endpoint or file upload accepts untrusted input, and how is it validated/encoded?
-- **Secrets:** How is each credential delivered and rotated? What would a secret scan find in the diff?
-- **Dependencies:** Which newly added dependency is unmaintained or has known CVEs? Who triages it?
-- **Data:** Where is sensitive data stored, logged, or sent to third parties? How is it deleted?
-- **Findings:** Which finding is marked accepted risk, by whom, and with what compensating control?
-- **Verification:** Were scans run on the current commit/artifact? Are outputs attached?
-
----
-
-## 7. Architecture Conformance Check (Architect Checker, after QA)
-
-**Artifact:** `architecture/reviews/conformance-review-01.md` (target: implementation at `commit_sha`)
+### 5.2 Architecture Conformance (verified in PR Review)
 
 | ID | Criterion | Blocking | Evidence |
 | :--- | :--- | :---: | :--- |
-| ACONF-01 | Implementation matches architecture blocks (`BLK-###`) and contracts (`CON-###`); deviations are recorded as ADR/DEC with rationale. | B | Conformance matrix |
-| ACONF-02 | Runtime flows/sequence behavior matches the architecture diagrams and contracts; verified by tracing tests/code. | B | Code + test tracing |
-| ACONF-03 | Data model, storage, migrations, and retention match the architecture (or deviation recorded). | B | Migration/code review |
-| ACONF-04 | NFR mechanisms (performance, availability, observability) are implemented as designed. | B | Code/config evidence |
-| ACONF-05 | Security baseline controls from the architecture are implemented or explicitly handed to Security with open items. | B | Code + handoff list |
-| ACONF-06 | Rollout, feature flag, migration, and rollback mechanisms exist as specified. | B | Config/code evidence |
-| ACONF-07 | No unapproved architectural drift: changed dependencies, cross-block calls, or schema changes have an ADR/DEC. | B | Diff + ADR list |
-| ACONF-08 | Verdict recorded with `commit_sha` and hash-bound review metadata: `CONFORMANCE: PASS` or `FAIL`. | B | Review report |
+| PR-CONF-01 | Implementation matches architecture blocks (`BLK-###`) and contracts (`CON-###`); deviations are recorded as ADR/DEC with rationale. | B | Conformance matrix |
+| PR-CONF-02 | Runtime flows/sequence behavior matches architecture diagrams and contracts; verified by tracing tests/code. | B | Code + test tracing |
+| PR-CONF-03 | Data model, storage, migrations, and retention match the architecture (or deviation recorded). | B | Migration/code review |
+| PR-CONF-04 | NFR mechanisms (performance, availability, observability) are implemented as designed. | B | Code/config evidence |
+| PR-CONF-05 | Security baseline controls from the architecture are implemented or explicitly documented as findings/open items. | B | Code + security review |
+| PR-CONF-06 | Rollout, feature flag, migration, and rollback mechanisms exist as specified. | B | Config/code evidence |
+| PR-CONF-07 | No unapproved architectural drift: changed dependencies, cross-block calls, or schema changes have an ADR/DEC. | B | Diff + ADR list |
 
-**Interrogation focus:** Which block/contract was implemented differently and why? Which diagram no longer matches runtime behavior? Which deviation has no ADR/DEC? Which NFR mechanism was deferred?
+### 5.3 Risk Rating Rubric
+
+Rate each factor; overall risk = the **highest** level triggered. When factors conflict or the reviewer is uncertain, **default to the higher risk level**. The rating must cite the triggering factors.
+
+| Factor | Low | Medium | High |
+| :--- | :--- | :--- | :--- |
+| **Complexity / size** | Small, localized change; single module/block; straightforward logic. | Moderate change across multiple files/modules; non-trivial logic. | Large or cross-cutting change; multiple blocks/services; concurrency, state-machine, or subtle logic. |
+| **Blast radius** | Isolated internal behavior; no shared surface affected. | Shared/internal module, feature-flagged behavior, internal API/schema change. | Public API/contract breaking change, auth/security, payments/PII, data migration or deletion, infra/deploy/IAM, cross-system impact. |
+| **Sensitive areas** | None. | Performance-sensitive path, new non-critical dependency, accessibility-critical UI, non-breaking schema change. | Authn/authz, secrets, PII/payments, destructive migration, new critical dependency, supply-chain/IAM/infra. |
+| **Verification confidence** | Full test coverage of changed behavior incl. edge/error paths; all checks green; credible RED/GREEN evidence. | Solid unit/integration coverage; some E2E gaps; all required checks green. | Weak/missing tests, E2E gaps, unverifiable behavior, or unresolved findings. |
+| **Reversibility** | Trivially revertible. | Feature flag or documented rollback plan. | Irreversible migration/data deletion; hard or costly rollback. |
+
+**Low-risk eligibility (all must hold):**
+- No Medium or High trigger in any factor.
+- All required CI checks, build, lint, typecheck, unit/component/integration/e2e tests pass on the head commit.
+- No blocking PR findings; no unresolved high/critical security findings.
+- No unapproved architecture drift.
+Any Medium trigger with no High trigger → **Medium**. Any High trigger → **High**.
+
+### 5.4 Approval Policy Matrix
+
+| Risk | Reviewer verdict when all checks pass and no blocking findings | Reviewer verdict when checks fail or blocking findings exist | Required PR feedback | G2 / merge approval |
+| :--- | :--- | :--- | :--- | :--- |
+| **Low** | `APPROVED` | `CHANGES_REQUESTED` | Summary review + findings; inline comments optional. | PR Reviewer approval counts as human approval; G2 `auto_approved`; merge may proceed. |
+| **Medium** | `HUMAN_REVIEW_REQUIRED` | `CHANGES_REQUESTED` | Additional PR feedback: summary + considerations/risks + findings. | **Some human review required:** targeted review of flagged areas/files + explicit human approval; G2 `approved`. |
+| **High** | `HUMAN_REVIEW_REQUIRED` | `CHANGES_REQUESTED` | Detailed PR feedback: inline comments + summary covering impact, design, tests, security, migration/rollback, risks. | **Human review required** to assess impact and quality + explicit human approval; G2 `approved`. |
+
+Additional rules:
+
+- `CHANGES_REQUESTED` returns the PR to Development with `required_changes`; a new commit invalidates the prior review and requires re-review (`prReviewToDev` budget applies).
+- The PR Reviewer never merges and never edits code/tests; for Low risk it records approval as the human per the policy above.
+- Human override of risk rating or approval is recorded as a gate/decision record and invalidates prior approval.
+- `BLOCKED` is used when the reviewer cannot verify (missing access, environment failure, unresolved class-H decision, budget exhausted).
+
+### 5.5 PR Feedback & Interrogation Focus
+
+- **Scope:** Does the diff contain changes not required by the PR/requirements? Is any required behavior missing?
+- **Tests:** Would the tests actually fail if the behavior regressed? Are edge/error/permission paths asserted? Is RED/GREEN evidence credible?
+- **Conformance:** Which block/contract was implemented differently, and where is the ADR/DEC for it?
+- **Security:** Where is authorization enforced? How is untrusted input validated? Are new dependencies or secrets safe?
+- **Risk:** Which risk factor triggered the rating? Could a human reasonably disagree? What would reduce the risk (smaller PR, feature flag, more tests, split migration)?
+- **Medium/High human package:** Which files/areas must a human focus on? What is the impact if this is wrong? What is the rollback plan?
+- **Feedback quality:** Are comments specific, actionable, and grounded in the current head commit? Is the summary accurate and free of claims not backed by re-run evidence?
 
 ---
 
-## 8. Decision Register Governance (all stages)
+## 6. Decision Register Governance (all stages)
 
 Applies to the `decisions.md` register and the operational mode in `state.json`.
 
@@ -255,20 +281,23 @@ Applies to the `decisions.md` register and the operational mode in `state.json`.
 | DEC-04 | Autonomous: class-M decisions are logged and remain `pending_review` until human review; class-H decisions have explicit human approval or recorded pre-authorization in `constitution.md`. | B | `decisions.md` + gates |
 | DEC-05 | Decisions are consistent with the constitution and upstream accepted criteria; contradictions are flagged and routed upstream. | B | Cross-check |
 | DEC-06 | Human overrides are recorded and trigger re-opening of affected stages with version bump and PASS invalidation. | B | State history |
-| DEC-07 | The Decision Review Package at G1/G2 includes all pending/medium/high-risk decisions, open questions, evidence, and unresolved escalations. | B | Gate package |
+| DEC-07 | The Decision Review Package at G1/G2 includes all pending/medium/high-risk decisions, open questions, evidence, PR risk rating, and unresolved escalations. | B | Gate package |
 
 ---
 
-## 9. Cross-Stage Checker Rules
+## 7. Cross-Stage Checker Rules
 
-- Checker roles must run in a **fresh context** from the maker.
-- The checker must not modify artifacts or implementation; it only writes review reports (checkers have read-only lanes; see Role Capability Matrix).
-- Findings format: `F<n> [blocking|advisory] <rubric-id or question ref> — <finding> — <required action>`.
+- Checker roles must run in a **fresh context** from the maker. PR Reviewer Maker and PR Reviewer Checker are also separate contexts.
+- The checker must not modify artifacts or implementation; it only writes review reports (checkers have read-only lanes; see the Role Capability Matrix).
+- The **PR Reviewer** must work in a **separate git worktree** at the PR base/head commits, treat code/tests as read-only, never edit the branch/history, and never merge the PR.
+- Findings format: `F<n> [blocking|advisory] <rubric-id or question ref> — <finding> — <required action>`; PR findings use `PRF-###` with file/line references.
 - `n/a` results require a one-line rationale.
 - Every review includes a `required_changes` list of blocking actions only; the maker consumes only that list plus blocking findings.
 - Every interview round records questions, recommended answers, author responses, and resolved/deferred status; decisions go to the decision owner per operational mode.
 - A `PASS` verdict asserts: all blocking criteria (including universal criteria) pass, no unresolved blocking interviews, and evidence is attached.
-- Development, QA, Conformance, and Security checkers must run the declared deterministic commands themselves and attach their own output (not only trust maker-provided logs).
-- QA, Conformance, and Security may return findings to Development or Architecture; the affected stage is re-opened and re-checked. Verdicts are bound to the artifact hash/commit SHA; edits invalidate prior PASS.
-- No verdict may be recorded if the reviewed artifact's hash does not match the current file.
-- Human gates G1 and G2 are required as specified in the operational mode; in Autonomous mode G2 release sign-off remains mandatory.
+- Developer Checkers must re-run declared deterministic commands (lint, typecheck, all test levels, build, security scans) and attach their own output.
+- The PR Reviewer independently re-runs CI/build/lint/typecheck/tests in the separate worktree and attaches its own output; it does not rely solely on CI status or developer logs.
+- PR feedback is posted to the PR via host integration when available; otherwise `feedback_posted: false` and the report is delivered to the human reviewer.
+- PR Review returns `CHANGES_REQUESTED` to Development (or upstream stages for design/spec defects); new commits/edited artifacts invalidate prior approvals and require re-review.
+- Risk-based G2: Low + all checks green + no blocking findings → PR Reviewer approval satisfies G2; Medium/High → explicit human approval required; `BLOCKED` always requires human resolution.
+- Human gates G1 and G2 are recorded in `state.json`; mode switches never waive Medium/High human PR review or class-H approvals.

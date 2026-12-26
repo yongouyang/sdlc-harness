@@ -16,11 +16,7 @@ inputs:
     version: 1
   - path: development/dev-report.md
     version: 1
-  - path: qa/qa-spec.md
-    version: 1
-  - path: architecture/reviews/conformance-review-01.md
-    version: 1
-  - path: security/security-report.md
+  - path: pr-review/pr-review.md
     version: 1
   - path: decisions.md
     version: 1
@@ -31,16 +27,19 @@ updated: 2026-01-01T00:00:00Z
 # Delivery Handoff — <Feature Title>
 
 **Operational mode:** `hitl | autonomous`
-**Commit SHA:** `<sha>`
+**Commit SHA (head):** `<sha>`
+**PR:** `<url>`
+**PR risk rating:** `Low | Medium | High`
+**PR review verdict:** `APPROVED | HUMAN_REVIEW_REQUIRED (human approved) | ...`
 
 ## 1. Summary
 <What was delivered and the accepted stage versions.>
 
 ## 2. Human Gates
-| Gate | Status | Reviewer | Date | Notes |
+| Gate | Status | Reviewer | Date | Risk / notes |
 | :--- | :--- | :--- | :--- | :--- |
 | G1 — Design approval | | | | |
-| G2 — Release approval | | | | |
+| G2 — PR merge / release approval | | | | |
 
 ## 3. Accepted Artifacts
 | Stage | Artifact | Version | SHA-256 | Verdict | Review |
@@ -49,9 +48,8 @@ updated: 2026-01-01T00:00:00Z
 | UX | ux/ux-spec.md | | | | |
 | Architecture | architecture/architecture.md | | | | |
 | Development | development/dev-report.md | | | | |
-| QA | qa/qa-spec.md | | | | |
-| Conformance | architecture/reviews/conformance-review-01.md | | | CONFORMANCE: PASS | |
-| Security | security/security-report.md | | | | |
+| PR Review | pr-review/pr-review.md | | | | |
+| PR Review Audit | pr-review/reviews/pr-review-audit-01.md | | | | |
 
 ## 4. Verification Evidence
 | Check | Command | Result |
@@ -64,9 +62,11 @@ updated: 2026-01-01T00:00:00Z
 | build | | |
 | security scans (SAST/SCA/secrets) | | |
 
+PR Reviewer independent re-run evidence: see `pr-review/pr-review.md` §2.
+
 ## 5. Traceability Summary
-| FR / AC | UX | Block / Contract | Tasks | Tests | QA | Conformance | Security |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| FR / AC | UX | Block / Contract | Tasks | Tests | QA / Security evidence | PR review |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
 ## 6. Decisions Pending Human Review / Overrides
 | DEC ID | Class | Stage | Decision | Status | Reviewer action |

@@ -19,6 +19,10 @@ updated: 2026-01-01T00:00:00Z
 
 # Development Report — <Feature Title>
 
+> The Developer persona owns implementation, QA verification, and security verification.
+> QA and Security are embedded here; there are no separate QA/Security stages.
+> The PR Reviewer independently re-verifies the PR in a separate worktree.
+
 ## 1. Summary
 <What was implemented and any deviations from the architecture.>
 
@@ -28,7 +32,7 @@ updated: 2026-01-01T00:00:00Z
 | TASK-001 | | BLK-001 | FR-001 / AC-001 | | done |
 
 ## 3. Automated Tests
-| Test ID | Level (unit/component) | Covers AC | File | Result |
+| Test ID | Level (unit/component/integration/e2e) | Covers AC | File | Result |
 | :--- | :--- | :--- | :--- | :--- |
 | TEST-001 | | AC-001 | | pass |
 
@@ -39,38 +43,92 @@ updated: 2026-01-01T00:00:00Z
 
 > Tests that only failed on parse/import/compile errors do not count as RED evidence.
 
-## 5. Deterministic Verification Evidence
+## 5. QA Plan & Acceptance Coverage
+- Scope: <...>
+- Environments / test data: <...>
+- Entry / exit criteria: <...>
+- Tooling / commands: <...>
+
+| AC ID | Verification level | Test ID(s) | Platform | Result | Waiver (if gap) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| AC-001 | unit / component / integration / e2e | TEST-001 | Web | pass | |
+
+## 6. QA Execution Evidence
+| Suite | Command | Environment / build | Output summary |
+| :--- | :--- | :--- | :--- |
+| unit/component | | | |
+| integration | | | |
+| e2e | | | |
+| regression | | | |
+
+## 7. Defects & Test Anomalies
+| Defect ID | Severity | Title | Linked AC | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| DEF-001 | | | | | |
+
+Skipped / flaky tests:
+| Test | Reason | Owner | Stabilization plan |
+| :--- | :--- | :--- | :--- |
+
+**QA verdict:** `pass | fail` — residual risk: <...>
+
+## 8. Deterministic Verification Evidence
 | Check | Command | Result | Notes |
 | :--- | :--- | :--- | :--- |
 | lint | | | |
 | typecheck | | | |
 | unit/component tests | | | |
+| integration tests | | | |
+| e2e tests | | | |
 | build | | | |
 
-## 6. Deviations from Architecture
+## 9. Security Verification
+- Threat model (`THR-###`):
+
+| Threat ID | Threat / abuse case | Boundary / surface | Mitigation / control | Block/Contract | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| THR-001 | | | | | |
+
+- Authn/authz checks: <...>
+- Input validation / injection review: <...>
+- Sensitive data & hardening: <...>
+
+Security scans:
+| Scan | Command / tool | Version / commit | Output path | Result |
+| :--- | :--- | :--- | :--- | :--- |
+| Secret scan | | | | |
+| SCA / dependency scan | | | | |
+| SAST | | | | |
+
+Findings register:
+| Vuln ID | Severity / CVSS | Title | Reproduction | Remediation | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| VUL-001 | | | | | | |
+
+- Authorized scope statement: <environments owned/allowed; no DoS/destructive payloads>
+- Security sign-off: `pass | fail` — unresolved critical/high: <...> — residual risk: <...>
+
+## 10. Deviations from Architecture
 | ADR / DEC | Rationale | Risk class | Approved by |
 | :--- | :--- | :---: | :--- |
 | | | | |
 
-## 7. Error Handling & Observability
+## 11. Error Handling & Observability
 <How failures are handled; logs/metrics/traces added.>
 
-## 8. Security Controls Implemented
-<Input validation, server-side authorization, secret handling, dependency changes.>
-
-## 9. Lane Compliance
+## 12. Lane Compliance
 <Changed paths list; confirm no edits outside role lane.>
 
-## 10. Decisions Made
+## 13. Decisions Made
 | DEC ID | Class | Decision | Status (pending_review / accepted) |
 | :--- | :---: | :--- | :--- |
 | | | | |
 
-## 11. Open Questions & Assumptions
+## 14. Open Questions & Assumptions
 | ID | Question/Assumption | Owner | Status |
 | :--- | :--- | :--- | :--- |
 
-## 12. Change Log
+## 15. Change Log
 | Version | Date | Author | Change |
 | :--- | :--- | :--- | :--- |
-| 1 | | developer-maker | Initial implementation |
+| 1 | | developer-maker | Initial implementation, QA, and security evidence |
