@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDLC Harness — Design Review</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1c2430; --muted: #5c6b7f;
+    --accent: #2f5fd0; --accent-soft: #eaf0ff; --border: #dfe4ea;
+    --code-bg: #0f172a; --code-ink: #e6edf7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.6; }
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 100vh; }
+  nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; background: var(--panel);
+         border-right: 1px solid var(--border); padding: 22px 18px; }
+  nav h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+  nav .nav-title { font-size: 18px; font-weight: 700; margin: 0 0 18px; }
+  nav a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 13.5px; }
+  nav a:hover { background: var(--accent-soft); color: var(--accent); }
+  nav a.toc-l1 { font-weight: 700; margin-top: 12px; }
+  nav a.toc-l2 { padding-left: 16px; color: var(--muted); }
+  nav a.toc-l3 { padding-left: 28px; color: var(--muted); font-size: 12.5px; }
+  nav .group-sep { height: 1px; background: var(--border); margin: 14px 0; }
+  main { padding: 34px 46px 80px; max-width: 1120px; }
+  header.hero { background: linear-gradient(135deg, #1e3a8a, #2f5fd0); color: #fff; border-radius: 14px;
+                 padding: 28px 32px; margin-bottom: 28px; }
+  header.hero h1 { margin: 0 0 6px; font-size: 28px; }
+  header.hero p { margin: 0; opacity: .92; }
+  header.hero .meta { margin-top: 14px; font-size: 13px; opacity: .85; }
+  section.block { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+                   padding: 30px 38px; margin-bottom: 26px; }
+  section.block > h1 { margin-top: 0; font-size: 26px; border-bottom: 2px solid var(--accent-soft); padding-bottom: 10px; }
+  h2 { font-size: 21px; margin-top: 30px; }
+  h3 { font-size: 17px; margin-top: 24px; }
+  p, li { font-size: 15px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 87%;
+          background: #eef1f5; padding: 2px 6px; border-radius: 5px; }
+  pre.code { background: var(--code-bg); color: var(--code-ink); padding: 16px 18px; border-radius: 10px;
+              overflow-x: auto; line-height: 1.45; }
+  pre.code code { background: transparent; padding: 0; color: inherit; font-size: 13px; }
+  pre.template-code { max-height: 520px; }
+  .table-wrap { overflow-x: auto; margin: 14px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; vertical-align: top; }
+  th { background: #f0f3f8; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  blockquote { border-left: 4px solid var(--accent); margin: 12px 0; padding: 6px 16px; background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+  .frontmatter { background: #f8fafc; border: 1px dashed var(--border); border-radius: 10px; padding: 10px 14px; margin: 12px 0 18px; }
+  .fm-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+  .frontmatter pre { margin: 0; white-space: pre-wrap; }
+  .frontmatter code { background: transparent; padding: 0; }
+  .filepath { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+  .note { background: #fff8e6; border: 1px solid #f0dca4; border-radius: 10px; padding: 12px 16px; margin-bottom: 22px; font-size: 14px; }
+  a { color: var(--accent); }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { position: static; height: auto; } main { padding: 20px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav>
+    <div class="nav-title">SDLC Harness</div>
+    <h2>Design Review</h2>
+    <a class="toc-l1" href="#design-spec">Design Spec</a>
+    <a class="toc-l1" href="#spec-sdlc-harness-design-specification">SDLC Harness — Design Specification</a><a class="toc-l2" href="#spec-1-purpose">1. Purpose</a><a class="toc-l2" href="#spec-2-core-principles">2. Core Principles</a><a class="toc-l2" href="#spec-3-roles-and-stages">3. Roles and Stages</a><a class="toc-l2" href="#spec-4-workflow-state-machine">4. Workflow State Machine</a><a class="toc-l2" href="#spec-5-stage-contract-template">5. Stage Contract Template</a><a class="toc-l2" href="#spec-6-interrogation-protocol">6. Interrogation Protocol</a><a class="toc-l3" href="#spec-6-1-gate-review-written-deterministic">6.1 Gate Review (written, deterministic)</a><a class="toc-l3" href="#spec-6-2-interrogation-interview-interactive-round-based">6.2 Interrogation Interview (interactive, round-based)</a><a class="toc-l2" href="#spec-7-iteration-and-escalation">7. Iteration and Escalation</a><a class="toc-l2" href="#spec-8-artifact-storage-and-schemas">8. Artifact Storage and Schemas</a><a class="toc-l3" href="#spec-8-1-directory-layout">8.1 Directory Layout</a><a class="toc-l3" href="#spec-8-2-artifact-frontmatter">8.2 Artifact Frontmatter</a><a class="toc-l3" href="#spec-8-3-state-file-state-json">8.3 State File (state.json)</a><a class="toc-l3" href="#spec-8-4-id-and-traceability-conventions">8.4 ID and Traceability Conventions</a><a class="toc-l2" href="#spec-9-skill-packaging-next-deliverable">9. Skill Packaging (Next Deliverable)</a><a class="toc-l2" href="#spec-10-validating-the-harness-itself">10. Validating the Harness Itself</a><a class="toc-l2" href="#spec-11-open-decisions">11. Open Decisions</a>
+    <div class="group-sep"></div>
+    <a class="toc-l1" href="#rubrics">Rubrics &amp; Interrogation</a>
+    <a class="toc-l1" href="#rub-stage-rubrics-and-interrogation-banks">Stage Rubrics and Interrogation Banks</a><a class="toc-l2" href="#rub-1-product-stage-po-maker-po-checker">1. Product Stage (PO Maker → PO Checker)</a><a class="toc-l3" href="#rub-1-1-gate-rubric">1.1 Gate Rubric</a><a class="toc-l3" href="#rub-1-2-interrogation-focus">1.2 Interrogation Focus</a><a class="toc-l2" href="#rub-2-ux-stage-ux-maker-ux-checker">2. UX Stage (UX Maker → UX Checker)</a><a class="toc-l3" href="#rub-2-1-gate-rubric">2.1 Gate Rubric</a><a class="toc-l3" href="#rub-2-2-interrogation-focus">2.2 Interrogation Focus</a><a class="toc-l2" href="#rub-3-architecture-stage-architect-maker-architect-checker">3. Architecture Stage (Architect Maker → Architect Checker)</a><a class="toc-l3" href="#rub-3-1-gate-rubric">3.1 Gate Rubric</a><a class="toc-l3" href="#rub-3-2-interrogation-focus">3.2 Interrogation Focus</a><a class="toc-l2" href="#rub-4-development-stage-developer-maker-developer-checker">4. Development Stage (Developer Maker → Developer Checker)</a><a class="toc-l3" href="#rub-4-1-gate-rubric">4.1 Gate Rubric</a><a class="toc-l3" href="#rub-4-2-interrogation-focus">4.2 Interrogation Focus</a><a class="toc-l2" href="#rub-5-qa-stage-qa-maker-qa-checker">5. QA Stage (QA Maker → QA Checker)</a><a class="toc-l3" href="#rub-5-1-gate-rubric">5.1 Gate Rubric</a><a class="toc-l3" href="#rub-5-2-interrogation-focus">5.2 Interrogation Focus</a><a class="toc-l2" href="#rub-6-security-stage-security-maker-security-checker">6. Security Stage (Security Maker → Security Checker)</a><a class="toc-l3" href="#rub-6-1-gate-rubric">6.1 Gate Rubric</a><a class="toc-l3" href="#rub-6-2-interrogation-focus">6.2 Interrogation Focus</a><a class="toc-l2" href="#rub-7-cross-stage-checker-rules">7. Cross-Stage Checker Rules</a>
+    <div class="group-sep"></div>
+    <a class="toc-l1" href="#research">Research</a>
+    <a class="toc-l1" href="#research-research-personas-roles-and-flows-in-popular-agentic-sdlc-repositories">Research: Personas, Roles, and Flows in Popular Agentic SDLC Repositories</a><a class="toc-l2" href="#research-1-repositories-reviewed">1. Repositories Reviewed</a><a class="toc-l3" href="#research-1-1-large-widely-adopted-projects">1.1 Large, widely adopted projects</a><a class="toc-l3" href="#research-1-2-smaller-repos-with-notable-patterns">1.2 Smaller repos with notable patterns</a><a class="toc-l2" href="#research-2-borrowable-patterns-grouped-by-theme">2. Borrowable Patterns, Grouped by Theme</a><a class="toc-l3" href="#research-2-1-process-and-workflow-structure">2.1 Process and workflow structure</a><a class="toc-l3" href="#research-2-2-roles-checkers-and-authority">2.2 Roles, checkers, and authority</a><a class="toc-l3" href="#research-2-3-artifacts-rubrics-and-evidence">2.3 Artifacts, rubrics, and evidence</a><a class="toc-l3" href="#research-2-4-governance-safety-cost-and-packaging">2.4 Governance, safety, cost, and packaging</a><a class="toc-l2" href="#research-3-recommended-changes-to-sdlc-harness-prioritized">3. Recommended Changes to sdlc-harness (Prioritized)</a><a class="toc-l3" href="#research-p0-incorporate-before-building-the-skill">P0 — incorporate before building the skill</a><a class="toc-l3" href="#research-p1-high-value-next-revision">P1 — high value, next revision</a><a class="toc-l3" href="#research-p2-scaling-and-ecosystem">P2 — scaling and ecosystem</a><a class="toc-l2" href="#research-4-cautions-things-not-to-copy-blindly">4. Cautions / Things Not to Copy Blindly</a><a class="toc-l2" href="#research-5-sources">5. Sources</a>
+    <div class="group-sep"></div>
+    <a class="toc-l1" href="#templates">Templates</a>
+    <a class="toc-l2" href="#tpl-architecture.md">architecture.md</a><a class="toc-l2" href="#tpl-brief.md">brief.md</a><a class="toc-l2" href="#tpl-dev-report.md">dev-report.md</a><a class="toc-l2" href="#tpl-handoff.md">handoff.md</a><a class="toc-l2" href="#tpl-prd.md">prd.md</a><a class="toc-l2" href="#tpl-qa-spec.md">qa-spec.md</a><a class="toc-l2" href="#tpl-review-report.md">review-report.md</a><a class="toc-l2" href="#tpl-security-report.md">security-report.md</a><a class="toc-l2" href="#tpl-state.json">state.json</a><a class="toc-l2" href="#tpl-ux-spec.md">ux-spec.md</a>
+  </nav>
+  <main>
+    <header class="hero">
+      <h1>SDLC Harness — Design Review (v0.2)</h1>
+      <p>PO → UX → Architecture → Development → QA → Security, each with independent Maker/Checker, gate rubrics, and interrogation rounds.</p>
+      <div class="meta">Generated 2026-12-26 22:53 · Sources: docs/design-spec.md · docs/rubrics.md · docs/templates/*</div>
+    </header>
+    <div class="note">
+      <strong>Review focus:</strong> confirm open decisions in Design Spec §11 — especially O2 (engineering role order), O7 (QA/Security sequencing), and O8 (architect upstream verification authority) — before the skill package is built.
+    </div>
+    <section class="block" id="design-spec">
+      <h1 id="spec-sdlc-harness-design-specification">SDLC Harness — Design Specification</h1>
+<p><strong>Status:</strong> Draft v0.2 (design stage) <strong>Scope:</strong> Design spec only. The reusable skill package is the next deliverable.</p>
+<h2 id="spec-1-purpose">1. Purpose</h2>
+<p><code>sdlc-harness</code> is a reusable, agent- and model-agnostic workflow pattern for moving a feature from idea to delivery through explicit persona stages:</p>
+<ol><li><strong>Product Owner (PO)</strong> — turns a feature brief into functional specifications.</li><li><strong>UX Designer</strong> — turns the functional specs into web and mobile designs, flows, and interaction specifications.</li><li><strong>Engineering &amp; Delivery</strong> — expands into four specialized personas:</li></ol>
+<ul><li><strong>Architect</strong> — verifies the PO and UX artifacts for feasibility and consistency, defines the system architecture, flow diagrams, contracts, and building blocks.</li><li><strong>Developer</strong> — implements the building blocks according to the architecture and writes automated unit/component tests mapped to acceptance criteria.</li><li><strong>QA</strong> — verifies the feature by inspecting and running automated component/integration/e2e tests against acceptance criteria.</li><li><strong>Security Expert</strong> — verifies the cybersecurity posture of the architecture and implementation, including vulnerabilities introduced by the changes.</li></ul>
+<p>Every persona role has a <strong>Maker</strong> (produces the artifact or verification) and an independent <strong>Checker</strong> (verifies the work against acceptance criteria), with:</p>
+<ul><li>explicit stage contracts (inputs, outputs, acceptance criteria),</li><li>a deterministic <strong>gate review</strong> against a rubric,</li><li>an <strong>interrogation interview</strong> that stress-tests assumptions and surfaces missing decisions,</li><li>bounded maker → checker <strong>iteration loops</strong>,</li><li>structured handoff artifacts so the next persona can begin without tribal knowledge.</li></ul>
+<p>The pattern is packaged as a reusable Agent Skill so any team can adopt it with their own tools.</p>
+<h2 id="spec-2-core-principles">2. Core Principles</h2>
+<ul><li><strong>Explicit stage contracts.</strong> Every stage declares its inputs, outputs, rubric, and exit criteria.</li><li><strong>Maker/Checker separation.</strong> The checker never edits the artifact and never accepts the maker&#x27;s self-report. The checker works from a fresh context and produces evidence-backed findings.</li><li><strong>Deterministic gates first, judgement second.</strong> Rubrics use observable pass/fail criteria with evidence citations. The interview handles ambiguity the rubric cannot.</li><li><strong>Bounded iteration.</strong> Each stage allows a configurable number of maker/checker iterations (default 3), after which the stage escalates to a human.</li><li><strong>Traceable artifacts.</strong> Requirements, UX elements, architectural blocks/contracts, tasks, tests, and security findings share IDs across stages so coverage is auditable.</li><li><strong>Human owns decisions; agents own facts.</strong> Checkers retrieve facts from the workspace/tools themselves. Decisions and trade-offs belong to the artifact author or human stakeholder.</li><li><strong>Verification is independent and layered.</strong> Developer tests prove code behavior; QA independently runs component/integration/e2e verification; Security independently checks threats and vulnerabilities.</li><li><strong>Portable.</strong> Artifacts are plain Markdown with YAML frontmatter plus a small JSON state file. No tool, agent, or model is assumed.</li></ul>
+<h2 id="spec-3-roles-and-stages">3. Roles and Stages</h2>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Stage</th><th style="text-align:left">Maker</th><th style="text-align:left">Checker</th><th style="text-align:left">Primary Artifact</th></tr></thead><tbody>
+<tr><td style="text-align:left">Intake</td><td style="text-align:left">Requester / PO Maker</td><td style="text-align:left">—</td><td style="text-align:left"><code>brief.md</code> (optional; PO Maker drafts it from the request if absent)</td></tr>
+<tr><td style="text-align:left">Product (<code>product</code>)</td><td style="text-align:left">PO Maker</td><td style="text-align:left">PO Checker</td><td style="text-align:left"><code>product/prd.md</code></td></tr>
+<tr><td style="text-align:left">UX (<code>ux</code>)</td><td style="text-align:left">UX Maker</td><td style="text-align:left">UX Checker</td><td style="text-align:left"><code>ux/ux-spec.md</code> (+ linked designs)</td></tr>
+<tr><td style="text-align:left">Architecture (<code>architecture</code>)</td><td style="text-align:left">Architect Maker</td><td style="text-align:left">Architect Checker</td><td style="text-align:left"><code>architecture/architecture.md</code></td></tr>
+<tr><td style="text-align:left">Development (<code>development</code>)</td><td style="text-align:left">Developer Maker</td><td style="text-align:left">Developer Checker</td><td style="text-align:left"><code>development/dev-report.md</code> + implementation diff + unit/component tests</td></tr>
+<tr><td style="text-align:left">QA (<code>qa</code>)</td><td style="text-align:left">QA Maker</td><td style="text-align:left">QA Checker</td><td style="text-align:left"><code>qa/qa-spec.md</code> + integration/e2e tests + execution evidence</td></tr>
+<tr><td style="text-align:left">Security (<code>security</code>)</td><td style="text-align:left">Security Maker</td><td style="text-align:left">Security Checker</td><td style="text-align:left"><code>security/security-report.md</code></td></tr>
+<tr><td style="text-align:left">Delivery (<code>delivery</code>)</td><td style="text-align:left">Engineering (Architect or Developer)</td><td style="text-align:left">Human / release owner</td><td style="text-align:left"><code>delivery/handoff.md</code></td></tr>
+</tbody></table></div>
+<p>Stage-specific rules:</p>
+<ul><li><strong>Product Stage</strong> produces the PRD: problem, goals, personas, functional requirements (<code>FR-###</code>) each with testable acceptance criteria (<code>AC-###</code>), non-functional requirements, scope, assumptions, risks, open questions.</li><li><strong>UX Stage</strong> consumes the accepted PRD and produces the UX spec for <strong>web and mobile</strong>: flows, screen specs, all interaction states, responsive rules, accessibility requirements, microcopy, component/token usage, and a traceability matrix to <code>FR-###</code> / <code>AC-###</code>.</li><li><strong>Architecture Stage</strong> begins with an explicit <strong>upstream verification</strong> of the accepted PRD and UX spec (feasibility, contradictions, unstated constraints, platform/tech risks). It then produces the architecture: system context and boundaries, architecture/component diagrams, runtime flow diagrams, building blocks (<code>BLK-###</code>), interface and API/event contracts (<code>CON-###</code>), data model, technology choices/ADRs, NFR strategy, verification strategy, and rollout/rollback approach. Blocking upstream defects are raised back to PO/UX before design proceeds.</li><li><strong>Development Stage</strong> implements the architecture: code changes, unit and component tests (<code>TEST-###</code>) mapped to <code>AC-###</code>, and a developer report with deterministic evidence (lint, typecheck, unit/component tests, build) plus traceability to tasks (<code>TASK-###</code>) and architectural blocks.</li><li><strong>QA Stage</strong> independently verifies the feature: produces the QA plan and acceptance-coverage matrix, authors/extends component, integration, and e2e tests where needed, runs them, records execution evidence, and logs defects with severity. QA sign-off requires every <code>AC-###</code> to have mapped passing verification or an approved waiver.</li><li><strong>Security Stage</strong> verifies cybersecurity: threat model (<code>THR-###</code>), architecture security review, authn/authz and data-flow checks, SAST/SCA/secret scans, vulnerability findings (<code>VUL-###</code>) with severity and remediation, and a sign-off verdict with residual risk. Blocking findings return to Development or Architecture.</li><li><strong>Delivery</strong> assembles the handoff package with accepted versions, verification evidence, traceability summary, and known debts.</li></ul>
+<p>If a feature has no UI surface, the UX stage may be marked <code>skipped</code> in <code>state.json</code> with a recorded rationale and human approval. QA and Security are mandatory for every feature unless explicitly waived by a human with rationale.</p>
+<h2 id="spec-4-workflow-state-machine">4. Workflow State Machine</h2>
+<pre class="code"><code>BRIEF
+  └─► PO_MAKE ──► PO_CHECK ──[PASS]─► UX_MAKE ──► UX_CHECK ──[PASS]─► ARCH_MAKE ──► ARCH_CHECK ──[PASS]─►
+        ▲            │                    ▲            │                    ▲             │
+        └─NEEDS_WORK─┘                    └─NEEDS_WORK─┘                    └─NEEDS_WORK─┘
+
+      DEV_MAKE ──► DEV_CHECK ──[PASS]─► QA_MAKE ──► QA_CHECK ──[PASS]─► SEC_MAKE ──► SEC_CHECK ──[PASS]─► DELIVERY
+        ▲            │                    ▲           │                    ▲            │
+        └─NEEDS_WORK─┘                    └─NEEDS_WORK┘                    └─NEEDS_WORK─┘
+                     │                                    │                             │
+                     └──────────── BLOCKED / MAX ITERATIONS ───────────────────────────┘
+                                              (escalate to human)</code></pre>
+<p>Checker verdicts:</p>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Verdict</th><th style="text-align:left">Meaning</th><th style="text-align:left">Next step</th></tr></thead><tbody>
+<tr><td style="text-align:left"><code>PASS</code></td><td style="text-align:left">No blocking findings; all mandatory rubric criteria pass.</td><td style="text-align:left">Advance to next stage.</td></tr>
+<tr><td style="text-align:left"><code>NEEDS_WORK</code></td><td style="text-align:left">One or more blocking findings; maker can fix within the stage.</td><td style="text-align:left">Maker revises, new artifact version, re-check (iteration + 1).</td></tr>
+<tr><td style="text-align:left"><code>BLOCKED</code></td><td style="text-align:left">Requires a human decision, missing input, or iteration limit reached.</td><td style="text-align:left">Pause stage; record question/owner; resume on human input.</td></tr>
+</tbody></table></div>
+<p>Cross-stage returns are allowed: QA or Security can re-open Development or Architecture; Architecture can return the PRD/UX spec to Product/UX. Every re-open is recorded in <code>state.json</code> history. QA and Security may run sequentially (default) or in parallel after Development if the host supports it; sequential is the reference model for state tracking.</p>
+<h2 id="spec-5-stage-contract-template">5. Stage Contract Template</h2>
+<p>Each stage contract specifies:</p>
+<ol><li><strong>Objective</strong> — what decision/artifact the stage exists for.</li><li><strong>Inputs</strong> — accepted upstream artifacts and required versions.</li><li><strong>Maker duties</strong> — required artifact sections, ID conventions, self-check expectations.</li><li><strong>Outputs</strong> — file paths and required frontmatter.</li><li><strong>Gate rubric</strong> — criteria IDs defined in <a href="rubrics.md"><code>rubrics.md</code></a>, each marked blocking or advisory.</li><li><strong>Interview focus</strong> — question areas for the checker&#x27;s interrogation.</li><li><strong>Iteration limit</strong> — defaults to 3 unless overridden in <code>state.json</code>.</li><li><strong>Deterministic checks</strong> — commands/scripts the checker must run (Development, QA, Security stages).</li></ol>
+<p>Detailed per-stage contracts and rubrics live in <a href="rubrics.md"><code>rubrics.md</code></a>.</p>
+<h2 id="spec-6-interrogation-protocol">6. Interrogation Protocol</h2>
+<p>Every check has two layers:</p>
+<h3 id="spec-6-1-gate-review-written-deterministic">6.1 Gate Review (written, deterministic)</h3>
+<ul><li>The checker evaluates every rubric criterion as <code>pass</code>, <code>fail</code>, or <code>n/a</code>, citing evidence (artifact section, line, screenshot, command output).</li><li>Findings are numbered (<code>F1</code>, <code>F2</code>, …) and classified <code>blocking</code> or <code>advisory</code>.</li><li>A single unresolved blocking finding means the verdict cannot be <code>PASS</code>.</li><li>The checker writes the result to <code>reviews/&lt;stage&gt;-review-&lt;nn&gt;.md</code> using the review template.</li></ul>
+<h3 id="spec-6-2-interrogation-interview-interactive-round-based">6.2 Interrogation Interview (interactive, round-based)</h3>
+<p>After the gate review, the checker interviews the artifact&#x27;s author (or human stakeholder) to resolve decisions that cannot be derived from the artifacts or workspace.</p>
+<p>Rules:</p>
+<ul><li><strong>Facts are the checker&#x27;s job.</strong> Look them up in files, docs, or tools before asking. Never ask the author for something derivable from the workspace.</li><li><strong>Decisions are the author&#x27;s/human&#x27;s job.</strong> Put each open decision to them with your recommended answer.</li><li><strong>Rounds.</strong> Batch independent questions into one round; questions that depend on another open answer belong to a later round.</li><li><strong>Format.</strong> Number questions (<code>Q1</code>, <code>Q2</code>), state the question title and body, include options where helpful, and give a recommended answer that &quot;yes&quot; would accept.</li><li><strong>Recording.</strong> Record questions, answers, and resolved decisions in the review report. Answers that change the artifact must trigger a maker revision and re-check.</li><li><strong>Termination.</strong> The interview is done when every open decision is settled or explicitly deferred with an owner and date. Unresolved blocking decisions prevent <code>PASS</code>.</li></ul>
+<p>The protocol intentionally mirrors the <code>grilling</code> skill&#x27;s design-tree/frontier-round format so the existing <code>grill-me</code> skill can be reused for the interview layer.</p>
+<h2 id="spec-7-iteration-and-escalation">7. Iteration and Escalation</h2>
+<ul><li>An <strong>iteration</strong> = one maker revision + one checker review cycle.</li><li>Default maximum: <strong>3 iterations per stage</strong> (<code>config.maxIterationsPerStage</code> in <code>state.json</code>).</li><li>At the limit without <code>PASS</code>, the checker issues <code>BLOCKED</code> with a summary of unresolved findings and questions.</li><li>A human can: grant additional iterations, resolve blocking decisions, waive advisory findings (recorded with rationale), or reopen an upstream stage.</li><li>Advisory findings never block advancement; they are carried into the handoff report as known debts.</li></ul>
+<h2 id="spec-8-artifact-storage-and-schemas">8. Artifact Storage and Schemas</h2>
+<h3 id="spec-8-1-directory-layout">8.1 Directory Layout</h3>
+<pre class="code"><code>sdlc/features/&lt;feature-id&gt;/
+├── brief.md
+├── state.json
+├── product/
+│   ├── prd.md
+│   └── reviews/po-review-01.md
+├── ux/
+│   ├── ux-spec.md
+│   └── reviews/ux-review-01.md
+├── architecture/
+│   ├── architecture.md
+│   └── reviews/arch-review-01.md
+├── development/
+│   ├── dev-report.md
+│   └── reviews/dev-review-01.md
+├── qa/
+│   ├── qa-spec.md
+│   └── reviews/qa-review-01.md
+├── security/
+│   ├── security-report.md
+│   └── reviews/sec-review-01.md
+└── delivery/
+    └── handoff.md</code></pre>
+<p>The root (<code>sdlc/features/</code>) is configurable. Designs can live beside the UX spec or be linked (e.g., Figma URLs); architecture diagrams are checked in as text-based diagrams (Mermaid/PlantUML) or stable image files. Links must be stable and accessible to the next stage.</p>
+<h3 id="spec-8-2-artifact-frontmatter">8.2 Artifact Frontmatter</h3>
+<p>All Markdown artifacts use YAML frontmatter:</p>
+<pre class="code"><code>---
+artifact: prd            # brief | prd | ux-spec | architecture | dev-report | qa-spec | security-report | review | handoff
+feature_id: FEAT-001
+stage: product           # intake | product | ux | architecture | development | qa | security | delivery
+version: 1               # increments on every maker revision
+status: draft            # draft | in_review | accepted | rejected
+author_role: po-maker    # &lt;stage&gt;-maker / &lt;stage&gt;-checker / requester
+inputs:                  # upstream artifacts + versions consumed
+  - path: brief.md
+    version: 1
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---</code></pre>
+<p>Review reports add <code>target</code>, <code>target_version</code>, <code>iteration</code>, <code>verdict</code>, and <code>reviewer_role</code>.</p>
+<h3 id="spec-8-3-state-file-state-json">8.3 State File (<code>state.json</code>)</h3>
+<p>Machine-readable source of truth for progress, versions, verdicts, and history:</p>
+<pre class="code"><code>{
+  &quot;schemaVersion&quot;: 1,
+  &quot;featureId&quot;: &quot;FEAT-001&quot;,
+  &quot;title&quot;: &quot;Example feature&quot;,
+  &quot;config&quot;: { &quot;maxIterationsPerStage&quot;: 3 },
+  &quot;currentStage&quot;: &quot;architecture&quot;,
+  &quot;stages&quot;: {
+    &quot;product&quot;: {
+      &quot;status&quot;: &quot;accepted&quot;,
+      &quot;iteration&quot;: 1,
+      &quot;artifact&quot;: &quot;product/prd.md&quot;,
+      &quot;artifactVersion&quot;: 1,
+      &quot;lastReview&quot;: &quot;product/reviews/po-review-01.md&quot;,
+      &quot;verdict&quot;: &quot;PASS&quot;
+    },
+    &quot;architecture&quot;: {
+      &quot;status&quot;: &quot;in_review&quot;,
+      &quot;iteration&quot;: 1,
+      &quot;artifact&quot;: &quot;architecture/architecture.md&quot;,
+      &quot;artifactVersion&quot;: 1,
+      &quot;lastReview&quot;: &quot;architecture/reviews/arch-review-01.md&quot;,
+      &quot;verdict&quot;: null
+    }
+  },
+  &quot;history&quot;: [
+    { &quot;at&quot;: &quot;2026-01-01T00:00:00Z&quot;, &quot;event&quot;: &quot;stage_started&quot;, &quot;stage&quot;: &quot;product&quot; }
+  ]
+}</code></pre>
+<p>Stage statuses: <code>pending | in_progress | in_review | needs_work | accepted | skipped | blocked</code>. The full schema and example live in <a href="templates/state.json"><code>templates/state.json</code></a>.</p>
+<h3 id="spec-8-4-id-and-traceability-conventions">8.4 ID and Traceability Conventions</h3>
+<ul><li>Functional requirements: <code>FR-001</code>, <code>FR-002</code>, … (stable, never renumbered).</li><li>Acceptance criteria: <code>AC-001</code>, <code>AC-002</code>, … scoped under each FR.</li><li>UX flows: <code>UF-001</code>; screens: <code>SCR-001</code>; components: <code>CMP-001</code>; states referenced by name per screen.</li><li>Architectural blocks: <code>BLK-001</code>; contracts (API/event/schema): <code>CON-001</code>; architecture decisions: <code>ADR-001</code>.</li><li>Engineering tasks: <code>TASK-001</code>; automated tests: <code>TEST-001</code>.</li><li>QA defects: <code>DEF-001</code>; security threats: <code>THR-001</code>; vulnerabilities: <code>VUL-001</code>.</li><li>Traceability rules:</li><li>Every <code>FR-###</code> must have ≥ 1 testable <code>AC-###</code>.</li><li>Every <code>FR-###</code>/<code>AC-###</code> must map to ≥ 1 UX flow/screen (unless UX skipped).</li><li>Every UX screen/flow must map to ≥ 1 <code>FR-###</code> or be explicitly marked as supporting/brand.</li><li>Every <code>FR-###</code>, <code>AC-###</code>, and UX element must map to ≥ 1 architecture block (<code>BLK-###</code>) and, where interface-crossing, ≥ 1 contract (<code>CON-###</code>).</li><li>Every <code>FR-###</code> and architecture contract must map to ≥ 1 development task (<code>TASK-###</code>) and ≥ 1 automated test (<code>TEST-###</code>).</li><li>Every <code>AC-###</code> must map to QA verification evidence (test id + execution result) or an approved waiver.</li><li>Every threat (<code>THR-###</code>) must have a mitigation mapped to a block/control or an accepted risk; every vulnerability (<code>VUL-###</code>) must have severity, owner, and status.</li><li>Orphan IDs fail the relevant gate.</li></ul>
+<h2 id="spec-9-skill-packaging-next-deliverable">9. Skill Packaging (Next Deliverable)</h2>
+<p>Target format: Agent Skills (<code>SKILL.md</code> directory), portable across Pi, Claude Code, and other Agent Skills hosts.</p>
+<p>Proposed package layout:</p>
+<pre class="code"><code>skills/sdlc-harness/
+├── SKILL.md                      # entry/router: explains workflow, chooses stage &amp; role
+├── references/
+│   ├── stages/product.md
+│   ├── stages/ux.md
+│   ├── stages/architecture.md
+│   ├── stages/development.md
+│   ├── stages/qa.md
+│   ├── stages/security.md
+│   ├── interrogation.md
+│   ├── rubrics.md
+│   └── state-and-artifacts.md
+└── templates/
+    ├── brief.md
+    ├── prd.md
+    ├── ux-spec.md
+    ├── architecture.md
+    ├── dev-report.md
+    ├── qa-spec.md
+    ├── security-report.md
+    ├── review-report.md
+    ├── handoff.md
+    └── state.json</code></pre>
+<p>Design choice: a <strong>single entry skill with on-demand reference files</strong>, rather than many separate skills, so the model only loads the stage/rubric it needs. Role prompts (maker vs checker) are selected by the entry skill. Confirm in validation before implementation.</p>
+<h2 id="spec-10-validating-the-harness-itself">10. Validating the Harness Itself</h2>
+<p>Pilot with 1–2 real features and track:</p>
+<ul><li><strong>First-pass gate rate</strong> per stage (how often maker output passes the rubric on iteration 1).</li><li><strong>Iterations per stage</strong> and which findings recur (rubric/template improvement signals).</li><li><strong>Escaped defects</strong> — issues caught by a later stage that an earlier gate should have caught.</li><li><strong>Handoff rework</strong> — questions the next role must ask after handoff.</li><li><strong>Cycle time per stage</strong>.</li></ul>
+<p>No benchmark/scorecard platform is in scope for this version; the previous evaluation-harness ideas are deferred until the workflow skill is validated.</p>
+<h2 id="spec-11-open-decisions">11. Open Decisions</h2>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">#</th><th style="text-align:left">Decision</th><th style="text-align:left">Default / recommendation</th><th style="text-align:left">Status</th></tr></thead><tbody>
+<tr><td style="text-align:left">O1</td><td style="text-align:left">UX stage required for non-UI features?</td><td style="text-align:left">Skippable with recorded rationale + human approval</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O2</td><td style="text-align:left">Engineering structure</td><td style="text-align:left">Four sequential maker/checker roles: Architecture → Development → QA → Security</td><td style="text-align:left">Accepted by v0.2 direction; confirm ordering</td></tr>
+<tr><td style="text-align:left">O3</td><td style="text-align:left">Are interviews always human-in-the-loop, or maker-as-author?</td><td style="text-align:left">Checker interviews artifact author; human joins for product/scope decisions and escalations</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O4</td><td style="text-align:left">Artifact root location</td><td style="text-align:left"><code>sdlc/features/</code> in the host project, configurable</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O5</td><td style="text-align:left">Packaging: one entry skill + references vs multiple skills</td><td style="text-align:left">Single entry skill + references</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O6</td><td style="text-align:left">Do makers and checkers use the same agent identity?</td><td style="text-align:left">Must be different contexts (fresh context for checker); model may differ</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O7</td><td style="text-align:left">QA and Security sequencing</td><td style="text-align:left">Sequential: Development → QA → Security; parallel allowed if host supports it</td><td style="text-align:left">Proposed</td></tr>
+<tr><td style="text-align:left">O8</td><td style="text-align:left">Architect upstream verification authority</td><td style="text-align:left">Architect may return PRD/UX artifacts with blocking findings before architecture begins</td><td style="text-align:left">Proposed</td></tr>
+</tbody></table></div>
+    </section>
+    <section class="block" id="rubrics">
+      <h1 id="rub-stage-rubrics-and-interrogation-banks">Stage Rubrics and Interrogation Banks</h1>
+<p>Each gate criterion is marked <strong>Blocking</strong> (B) or <strong>Advisory</strong> (A). A <code>PASS</code> verdict requires every blocking criterion to be <code>pass</code> or justified <code>n/a</code>. Every result must cite evidence from the artifact or command output.</p>
+<hr>
+<h2 id="rub-1-product-stage-po-maker-po-checker">1. Product Stage (PO Maker → PO Checker)</h2>
+<p><strong>Artifact:</strong> <code>product/prd.md</code></p>
+<h3 id="rub-1-1-gate-rubric">1.1 Gate Rubric</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">ID</th><th style="text-align:left">Criterion</th><th style="text-align:center">Blocking</th><th style="text-align:left">Evidence</th></tr></thead><tbody>
+<tr><td style="text-align:left">PO-01</td><td style="text-align:left">Problem statement and target users are stated, with the business/user outcome and success metrics.</td><td style="text-align:center">B</td><td style="text-align:left">Problem, Goals sections</td></tr>
+<tr><td style="text-align:left">PO-02</td><td style="text-align:left">Every functional requirement (<code>FR-###</code>) is traceable to a stated goal or user problem.</td><td style="text-align:center">B</td><td style="text-align:left">FR → Goal mapping</td></tr>
+<tr><td style="text-align:left">PO-03</td><td style="text-align:left">Every <code>FR-###</code> has at least one observable, binary acceptance criterion (<code>AC-###</code>) in Given/When/Then or equivalent form.</td><td style="text-align:center">B</td><td style="text-align:left">FR/AC sections</td></tr>
+<tr><td style="text-align:left">PO-04</td><td style="text-align:left">Acceptance criteria cover error paths, edge cases, permissions/roles, and data boundary states.</td><td style="text-align:center">B</td><td style="text-align:left">AC coverage</td></tr>
+<tr><td style="text-align:left">PO-05</td><td style="text-align:left">Scope is explicit: in-scope and out-of-scope items listed; no contradictions with requirements.</td><td style="text-align:center">B</td><td style="text-align:left">Scope section</td></tr>
+<tr><td style="text-align:left">PO-06</td><td style="text-align:left">No unresolved vague language (&quot;fast&quot;, &quot;intuitive&quot;, &quot;user-friendly&quot;) without a measurable definition.</td><td style="text-align:center">B</td><td style="text-align:left">Full document</td></tr>
+<tr><td style="text-align:left">PO-07</td><td style="text-align:left">Non-functional requirements are stated where relevant (performance, security, privacy, accessibility, compliance, availability).</td><td style="text-align:center">B</td><td style="text-align:left">NFR section</td></tr>
+<tr><td style="text-align:left">PO-08</td><td style="text-align:left">Assumptions, dependencies, and open questions are listed with owners/status.</td><td style="text-align:center">B</td><td style="text-align:left">Assumptions/Open Questions</td></tr>
+<tr><td style="text-align:left">PO-09</td><td style="text-align:left">Requirement IDs are unique, stable, and cross-references resolve.</td><td style="text-align:center">B</td><td style="text-align:left">Full document</td></tr>
+<tr><td style="text-align:left">PO-10</td><td style="text-align:left">Priorities or release slicing (MVP vs later) are declared.</td><td style="text-align:center">A</td><td style="text-align:left">Priorities</td></tr>
+<tr><td style="text-align:left">PO-11</td><td style="text-align:left">Change log records revisions between versions.</td><td style="text-align:center">A</td><td style="text-align:left">Change log</td></tr>
+</tbody></table></div>
+<h3 id="rub-1-2-interrogation-focus">1.2 Interrogation Focus</h3>
+<ul><li><strong>Outcome:</strong> Why this, why now? What happens if we do nothing? Which metric moves?</li><li><strong>Users:</strong> Who exactly is the user, what job are they doing, and what workaround exists today?</li><li><strong>Scope:</strong> What is explicitly excluded? Which stated requirement could be cut without losing the outcome?</li><li><strong>Acceptance criteria:</strong> What exact state proves each requirement is done? What invalid input or failure path is missing?</li><li><strong>Priorities:</strong> If two requirements conflict, which wins? What is MVP?</li><li><strong>Assumptions:</strong> Which assumptions, if false, invalidate the spec? Who verifies them and by when?</li><li><strong>Dependencies:</strong> Which teams/systems are required, and what is their commitment status?</li></ul>
+<hr>
+<h2 id="rub-2-ux-stage-ux-maker-ux-checker">2. UX Stage (UX Maker → UX Checker)</h2>
+<p><strong>Artifact:</strong> <code>ux/ux-spec.md</code> plus linked designs/screens</p>
+<h3 id="rub-2-1-gate-rubric">2.1 Gate Rubric</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">ID</th><th style="text-align:left">Criterion</th><th style="text-align:center">Blocking</th><th style="text-align:left">Evidence</th></tr></thead><tbody>
+<tr><td style="text-align:left">UX-01</td><td style="text-align:left">Every in-scope <code>FR-###</code> and <code>AC-###</code> maps to at least one flow (<code>UF-###</code>) and screen (<code>SCR-###</code>); matrix included.</td><td style="text-align:center">B</td><td style="text-align:left">Traceability matrix</td></tr>
+<tr><td style="text-align:left">UX-02</td><td style="text-align:left">Every interactive screen defines all relevant states: default, loading, empty, error, success, disabled/read-only, and validation errors.</td><td style="text-align:center">B</td><td style="text-align:left">Screen specs</td></tr>
+<tr><td style="text-align:left">UX-03</td><td style="text-align:left">Every user flow has explicit entry points, exit points, back/cancel behavior, and no dead ends.</td><td style="text-align:center">B</td><td style="text-align:left">Flow section</td></tr>
+<tr><td style="text-align:left">UX-04</td><td style="text-align:left">Accessibility requirements are specified: WCAG target level, keyboard/focus order, screen-reader labels, contrast, touch targets, reduced motion.</td><td style="text-align:center">B</td><td style="text-align:left">Accessibility section</td></tr>
+<tr><td style="text-align:left">UX-05</td><td style="text-align:left">Responsive behavior is specified for web and mobile, including breakpoints and platform-specific differences.</td><td style="text-align:center">B</td><td style="text-align:left">Responsive/Platform section</td></tr>
+<tr><td style="text-align:left">UX-06</td><td style="text-align:left">Components are specified consistently: layout, spacing, typography, color, states, and design tokens/component names.</td><td style="text-align:center">B</td><td style="text-align:left">Component specs</td></tr>
+<tr><td style="text-align:left">UX-07</td><td style="text-align:left">Microcopy, error messages, empty-state copy, and validation messages are written (no placeholder lorem ipsum).</td><td style="text-align:center">B</td><td style="text-align:left">Screen specs</td></tr>
+<tr><td style="text-align:left">UX-08</td><td style="text-align:left">Specifications are verifiable: dimensions, spacing, tokens, interaction triggers, and transitions are concrete; links to designs are stable and accessible.</td><td style="text-align:center">B</td><td style="text-align:left">Full document</td></tr>
+<tr><td style="text-align:left">UX-09</td><td style="text-align:left">Open design questions and assumptions are listed with owners/status.</td><td style="text-align:center">B</td><td style="text-align:left">Open Questions</td></tr>
+<tr><td style="text-align:left">UX-10</td><td style="text-align:left">Design-system reuse is identified where possible; new components are flagged.</td><td style="text-align:center">A</td><td style="text-align:left">Components</td></tr>
+<tr><td style="text-align:left">UX-11</td><td style="text-align:left">Analytics/event instrumentation requirements are noted where relevant.</td><td style="text-align:center">A</td><td style="text-align:left">Analytics</td></tr>
+<tr><td style="text-align:left">UX-12</td><td style="text-align:left">Change log records revisions between versions.</td><td style="text-align:center">A</td><td style="text-align:left">Change log</td></tr>
+</tbody></table></div>
+<h3 id="rub-2-2-interrogation-focus">2.2 Interrogation Focus</h3>
+<ul><li><strong>Coverage:</strong> Which <code>FR-###</code>/<code>AC-###</code> is hardest to represent, and does the design actually satisfy it?</li><li><strong>States:</strong> What does the user see while data loads, when the list is empty, when the request fails, and when they lack permission?</li><li><strong>Flows:</strong> Where do users enter from, and where do they go after completion or cancel? Are there dead ends or loops?</li><li><strong>Mobile vs web:</strong> Which interactions/patterns differ by platform, and why? Does anything violate platform conventions?</li><li><strong>Accessibility:</strong> How is this operated by keyboard only, by screen reader, at 200% zoom, with reduced motion?</li><li><strong>Content:</strong> What exactly does the UI say for errors, confirmations, empty states, and destructive actions?</li><li><strong>Engineering handoff:</strong> Is any dimension, state, token, or transition left to the engineer&#x27;s guess?</li><li><strong>Ambiguity:</strong> Are there two valid interpretations of a screen or flow? Which is intended?</li></ul>
+<hr>
+<h2 id="rub-3-architecture-stage-architect-maker-architect-checker">3. Architecture Stage (Architect Maker → Architect Checker)</h2>
+<p><strong>Artifact:</strong> <code>architecture/architecture.md</code></p>
+<h3 id="rub-3-1-gate-rubric">3.1 Gate Rubric</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">ID</th><th style="text-align:left">Criterion</th><th style="text-align:center">Blocking</th><th style="text-align:left">Evidence</th></tr></thead><tbody>
+<tr><td style="text-align:left">ARCH-01</td><td style="text-align:left">Upstream verification of the accepted PRD and UX spec is recorded: feasibility, contradictions, missing constraints, and blocking gaps returned to Product/UX.</td><td style="text-align:center">B</td><td style="text-align:left">Upstream Verification section</td></tr>
+<tr><td style="text-align:left">ARCH-02</td><td style="text-align:left">System context and boundaries are defined: actors, external systems, trust boundaries, in-scope vs out-of-scope systems.</td><td style="text-align:center">B</td><td style="text-align:left">Context diagram/section</td></tr>
+<tr><td style="text-align:left">ARCH-03</td><td style="text-align:left">Architecture diagram(s) and runtime flow/sequence charts cover every primary feature flow (<code>UF-###</code>/<code>FR-###</code>); diagrams are checked in as text-based (Mermaid/PlantUML) or stable assets.</td><td style="text-align:center">B</td><td style="text-align:left">Diagrams section</td></tr>
+<tr><td style="text-align:left">ARCH-04</td><td style="text-align:left">Every building block (<code>BLK-###</code>) has a single responsibility, owned data, dependencies, and interfaces.</td><td style="text-align:center">B</td><td style="text-align:left">Building blocks</td></tr>
+<tr><td style="text-align:left">ARCH-05</td><td style="text-align:left">Every inter-block and external contract (<code>CON-###</code>) is specified: inputs, outputs, errors, auth, versioning, schema/type.</td><td style="text-align:center">B</td><td style="text-align:left">Contracts section</td></tr>
+<tr><td style="text-align:left">ARCH-06</td><td style="text-align:left">Data model is defined: entities, relationships, storage, migrations, retention, ownership.</td><td style="text-align:center">B</td><td style="text-align:left">Data model</td></tr>
+<tr><td style="text-align:left">ARCH-07</td><td style="text-align:left">NFR mapping: PRD non-functional requirements map to architectural mechanisms (performance, availability, scalability, observability).</td><td style="text-align:center">B</td><td style="text-align:left">NFR mapping</td></tr>
+<tr><td style="text-align:left">ARCH-08</td><td style="text-align:left">Security baseline is defined: authn/authz model, data classification, secrets handling, trust boundaries, initial threat model (<code>THR-###</code>).</td><td style="text-align:center">B</td><td style="text-align:left">Security section</td></tr>
+<tr><td style="text-align:left">ARCH-09</td><td style="text-align:left">Technology choices and architecture decisions (<code>ADR-###</code>) include rationale, alternatives considered, and trade-offs.</td><td style="text-align:center">B</td><td style="text-align:left">ADRs</td></tr>
+<tr><td style="text-align:left">ARCH-10</td><td style="text-align:left">Traceability matrix maps every <code>FR-###</code>, <code>AC-###</code>, and UX element (<code>UF-###</code>, <code>SCR-###</code>, <code>CMP-###</code>) to blocks/contracts; no orphans.</td><td style="text-align:center">B</td><td style="text-align:left">Traceability matrix</td></tr>
+<tr><td style="text-align:left">ARCH-11</td><td style="text-align:left">Verification strategy declares test levels and tooling per block (unit, component, integration, e2e) and deterministic check commands.</td><td style="text-align:center">B</td><td style="text-align:left">Verification strategy</td></tr>
+<tr><td style="text-align:left">ARCH-12</td><td style="text-align:left">Rollout, migration, feature-flag, and rollback approach is stated where data or behavior changes.</td><td style="text-align:center">B</td><td style="text-align:left">Rollout section</td></tr>
+<tr><td style="text-align:left">ARCH-13</td><td style="text-align:left">Open technical questions and assumptions are listed with owners/status.</td><td style="text-align:center">B</td><td style="text-align:left">Open Questions</td></tr>
+<tr><td style="text-align:left">ARCH-14</td><td style="text-align:left">Capacity/cost estimate and documentation/runbook impacts are noted.</td><td style="text-align:center">A</td><td style="text-align:left">Capacity/Docs</td></tr>
+</tbody></table></div>
+<h3 id="rub-3-2-interrogation-focus">3.2 Interrogation Focus</h3>
+<ul><li><strong>Upstream gaps:</strong> Which PRD requirement or UX state is technically infeasible, contradictory, or underspecified? What must Product/UX clarify?</li><li><strong>Boundaries:</strong> What is inside the system, what is external, and where are the trust boundaries?</li><li><strong>Flows:</strong> Which runtime flow has no diagram? Which failure/retry/async path is missing?</li><li><strong>Contracts:</strong> Which contract lacks error, versioning, or auth semantics? Who owns it?</li><li><strong>Building blocks:</strong> Which block has more than one reason to change? Which dependency direction is wrong?</li><li><strong>Data:</strong> Where does data live, who owns it, how is it migrated and rolled back?</li><li><strong>NFRs:</strong> Which non-functional requirement has no architectural mechanism to satisfy it?</li><li><strong>Trade-offs:</strong> Which alternative was rejected, and what breaks if the chosen option fails?</li><li><strong>Verification:</strong> How will each critical block/contract be tested, and which tests are deterministic?</li></ul>
+<hr>
+<h2 id="rub-4-development-stage-developer-maker-developer-checker">4. Development Stage (Developer Maker → Developer Checker)</h2>
+<p><strong>Artifacts:</strong> <code>development/dev-report.md</code>, implementation diff, automated unit/component tests</p>
+<h3 id="rub-4-1-gate-rubric">4.1 Gate Rubric</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">ID</th><th style="text-align:left">Criterion</th><th style="text-align:center">Blocking</th><th style="text-align:left">Evidence</th></tr></thead><tbody>
+<tr><td style="text-align:left">DEV-01</td><td style="text-align:left">Every architecture block (<code>BLK-###</code>), contract (<code>CON-###</code>), <code>FR-###</code>, and <code>AC-###</code> maps to tasks (<code>TASK-###</code>); no orphan requirements or blocks.</td><td style="text-align:center">B</td><td style="text-align:left">Traceability matrix</td></tr>
+<tr><td style="text-align:left">DEV-02</td><td style="text-align:left">Implementation conforms to architecture contracts and block boundaries; deviations are recorded in an ADR or open question.</td><td style="text-align:center">B</td><td style="text-align:left">Dev report / ADR</td></tr>
+<tr><td style="text-align:left">DEV-03</td><td style="text-align:left">Automated unit/component tests (<code>TEST-###</code>) exist for every <code>AC-###</code> and cover edge, error, and permission paths.</td><td style="text-align:center">B</td><td style="text-align:left">Test files + matrix</td></tr>
+<tr><td style="text-align:left">DEV-04</td><td style="text-align:left">Deterministic checks pass: lint, typecheck, unit/component tests, build (project-configured commands with attached output).</td><td style="text-align:center">B</td><td style="text-align:left">Command output</td></tr>
+<tr><td style="text-align:left">DEV-05</td><td style="text-align:left">Diff scope matches the task list; no unrelated edits, debug leftovers, secrets, or generated artifacts.</td><td style="text-align:center">B</td><td style="text-align:left">Diff review</td></tr>
+<tr><td style="text-align:left">DEV-06</td><td style="text-align:left">Error handling and dependency failure modes match the architecture spec.</td><td style="text-align:center">B</td><td style="text-align:left">Code review</td></tr>
+<tr><td style="text-align:left">DEV-07</td><td style="text-align:left">Security controls in code: server-side authorization, input validation, no hardcoded secrets, dependency hygiene.</td><td style="text-align:center">B</td><td style="text-align:left">Code review</td></tr>
+<tr><td style="text-align:left">DEV-08</td><td style="text-align:left">Observability hooks (logs, metrics, traces) match the architecture spec where required.</td><td style="text-align:center">B</td><td style="text-align:left">Code review</td></tr>
+<tr><td style="text-align:left">DEV-09</td><td style="text-align:left">Developer report lists tasks, changed files, commands with evidence, and open questions.</td><td style="text-align:center">B</td><td style="text-align:left">Dev report</td></tr>
+<tr><td style="text-align:left">DEV-10</td><td style="text-align:left">Test coverage meets the project threshold or uncovered areas are justified.</td><td style="text-align:center">A</td><td style="text-align:left">Coverage report</td></tr>
+<tr><td style="text-align:left">DEV-11</td><td style="text-align:left">Documentation/type definitions are updated alongside the code.</td><td style="text-align:center">A</td><td style="text-align:left">Diff review</td></tr>
+</tbody></table></div>
+<h3 id="rub-4-2-interrogation-focus">4.2 Interrogation Focus</h3>
+<ul><li><strong>Traceability:</strong> Which <code>AC-###</code> has no automated test, or whose test would still pass if the behavior regressed?</li><li><strong>Conformance:</strong> Which architectural contract or block boundary was bent, and why?</li><li><strong>Failure modes:</strong> What happens on timeout, malformed response, unauthorized access, or retry?</li><li><strong>Tests:</strong> Which new tests are deterministic and which depend on clocks, networks, or shared state?</li><li><strong>Scope:</strong> Which changed lines serve no <code>TASK-###</code>? What debug code or artifacts remain?</li><li><strong>Evidence:</strong> Was the attached check output produced from the current diff?</li></ul>
+<hr>
+<h2 id="rub-5-qa-stage-qa-maker-qa-checker">5. QA Stage (QA Maker → QA Checker)</h2>
+<p><strong>Artifact:</strong> <code>qa/qa-spec.md</code>, integration/e2e tests, execution evidence</p>
+<h3 id="rub-5-1-gate-rubric">5.1 Gate Rubric</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">ID</th><th style="text-align:left">Criterion</th><th style="text-align:center">Blocking</th><th style="text-align:left">Evidence</th></tr></thead><tbody>
+<tr><td style="text-align:left">QA-01</td><td style="text-align:left">Acceptance-coverage matrix maps every <code>AC-###</code> to automated verification (unit/component/integration/e2e) with test IDs and results; gaps have approved waivers.</td><td style="text-align:center">B</td><td style="text-align:left">Coverage matrix</td></tr>
+<tr><td style="text-align:left">QA-02</td><td style="text-align:left">QA plan defines scope, environments, test data, entry/exit criteria, and tooling.</td><td style="text-align:center">B</td><td style="text-align:left">Test plan</td></tr>
+<tr><td style="text-align:left">QA-03</td><td style="text-align:left">Component/integration tests cover critical interconnections and contracts (<code>CON-###</code>) and pass.</td><td style="text-align:center">B</td><td style="text-align:left">Execution output</td></tr>
+<tr><td style="text-align:left">QA-04</td><td style="text-align:left">E2E tests cover primary user flows (<code>UF-###</code>) on target platforms (web/mobile where applicable) and pass.</td><td style="text-align:center">B</td><td style="text-align:left">Execution output</td></tr>
+<tr><td style="text-align:left">QA-05</td><td style="text-align:left">Negative, boundary, permission, and error paths are covered.</td><td style="text-align:center">B</td><td style="text-align:left">Test list</td></tr>
+<tr><td style="text-align:left">QA-06</td><td style="text-align:left">Test data and environments are reproducible; skipped/disabled/flaky tests are documented with reason and owner.</td><td style="text-align:center">B</td><td style="text-align:left">Test report</td></tr>
+<tr><td style="text-align:left">QA-07</td><td style="text-align:left">Execution results are attached with commands and output; failures are logged as defects (<code>DEF-###</code>) with severity and owner.</td><td style="text-align:center">B</td><td style="text-align:left">Execution report</td></tr>
+<tr><td style="text-align:left">QA-08</td><td style="text-align:left">Regression suite is run and passing (or failures triaged in the defect log).</td><td style="text-align:center">B</td><td style="text-align:left">Output</td></tr>
+<tr><td style="text-align:left">QA-09</td><td style="text-align:left">No open blocking/high-severity defects; residual defects have owner, severity, and accepted rationale.</td><td style="text-align:center">B</td><td style="text-align:left">Defect log</td></tr>
+<tr><td style="text-align:left">QA-10</td><td style="text-align:left">QA verdict states pass/fail against acceptance criteria with residual risk.</td><td style="text-align:center">B</td><td style="text-align:left">QA summary</td></tr>
+<tr><td style="text-align:left">QA-11</td><td style="text-align:left">Coverage metrics are reported and meet project thresholds.</td><td style="text-align:center">A</td><td style="text-align:left">Coverage report</td></tr>
+<tr><td style="text-align:left">QA-12</td><td style="text-align:left">Automation runs in CI or a documented scheduled environment.</td><td style="text-align:center">A</td><td style="text-align:left">CI config</td></tr>
+</tbody></table></div>
+<h3 id="rub-5-2-interrogation-focus">5.2 Interrogation Focus</h3>
+<ul><li><strong>Coverage:</strong> Which <code>AC-###</code> is verified only by a happy-path test? Which test proves a rejection path?</li><li><strong>Level:</strong> Why is this AC tested at unit level rather than integration/e2e (or vice versa)?</li><li><strong>Environment:</strong> Is the tested build the same version as the accepted development artifact?</li><li><strong>Flakiness:</strong> Which tests depend on timing, network, seeded order, or shared accounts? How are they stabilized?</li><li><strong>Defects:</strong> Which failing test has no defect record, and which defect has no regression test?</li><li><strong>Platforms:</strong> Were mobile and web flows both verified where the UX spec requires both?</li><li><strong>Sign-off:</strong> Which residual risks are accepted, by whom?</li></ul>
+<hr>
+<h2 id="rub-6-security-stage-security-maker-security-checker">6. Security Stage (Security Maker → Security Checker)</h2>
+<p><strong>Artifact:</strong> <code>security/security-report.md</code> (with threat model, scan evidence, findings)</p>
+<h3 id="rub-6-1-gate-rubric">6.1 Gate Rubric</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">ID</th><th style="text-align:left">Criterion</th><th style="text-align:center">Blocking</th><th style="text-align:left">Evidence</th></tr></thead><tbody>
+<tr><td style="text-align:left">SEC-01</td><td style="text-align:left">Threat model updated for the feature: assets, trust boundaries, attack surface, and threats (<code>THR-###</code>) with mitigations or accepted risk.</td><td style="text-align:center">B</td><td style="text-align:left">Threat model</td></tr>
+<tr><td style="text-align:left">SEC-02</td><td style="text-align:left">Authentication and authorization are enforced server-side and verified by tests; privilege escalation and IDOR paths checked.</td><td style="text-align:center">B</td><td style="text-align:left">Code review + tests</td></tr>
+<tr><td style="text-align:left">SEC-03</td><td style="text-align:left">Input validation and output encoding are verified against injection classes (SQL, command, template, XSS).</td><td style="text-align:center">B</td><td style="text-align:left">Review evidence</td></tr>
+<tr><td style="text-align:left">SEC-04</td><td style="text-align:left">Secret scan passes: no hardcoded credentials, tokens, or keys; secret handling follows policy.</td><td style="text-align:center">B</td><td style="text-align:left">Scan output</td></tr>
+<tr><td style="text-align:left">SEC-05</td><td style="text-align:left">Dependency/supply-chain scan (SCA) run; new vulnerabilities triaged with severity and owner.</td><td style="text-align:center">B</td><td style="text-align:left">Scan output</td></tr>
+<tr><td style="text-align:left">SEC-06</td><td style="text-align:left">Static analysis (SAST) run; findings triaged, with blocking issues recorded.</td><td style="text-align:center">B</td><td style="text-align:left">Scan output</td></tr>
+<tr><td style="text-align:left">SEC-07</td><td style="text-align:left">Sensitive data handling verified: classification, encryption in transit/at rest, PII redaction in logs, retention.</td><td style="text-align:center">B</td><td style="text-align:left">Review evidence</td></tr>
+<tr><td style="text-align:left">SEC-08</td><td style="text-align:left">Platform hardening per spec: security headers, CORS, CSRF, rate limiting, session/token handling.</td><td style="text-align:center">B</td><td style="text-align:left">Review evidence</td></tr>
+<tr><td style="text-align:left">SEC-09</td><td style="text-align:left">Findings (<code>VUL-###</code>) include severity/CVSS, reproduction, remediation, owner, and status; no unresolved critical/high vulnerabilities.</td><td style="text-align:center">B</td><td style="text-align:left">Findings register</td></tr>
+<tr><td style="text-align:left">SEC-10</td><td style="text-align:left">Security sign-off verdict states residual risk and accepted exceptions with approver.</td><td style="text-align:center">B</td><td style="text-align:left">Sign-off section</td></tr>
+<tr><td style="text-align:left">SEC-11</td><td style="text-align:left">Penetration test or abuse-case testing is performed for high-risk features.</td><td style="text-align:center">A</td><td style="text-align:left">Test evidence</td></tr>
+<tr><td style="text-align:left">SEC-12</td><td style="text-align:left">Compliance mapping (e.g., OWASP ASVS/Top 10, privacy) is documented where required.</td><td style="text-align:center">A</td><td style="text-align:left">Compliance mapping</td></tr>
+</tbody></table></div>
+<h3 id="rub-6-2-interrogation-focus">6.2 Interrogation Focus</h3>
+<ul><li><strong>Threats:</strong> Which new trust boundary or data flow lacks a threat and mitigation?</li><li><strong>Authorization:</strong> Where is authorization enforced, and what happens if a user tampers with IDs or roles?</li><li><strong>Inputs:</strong> Which endpoint or file upload accepts untrusted input, and how is it validated/encoded?</li><li><strong>Secrets:</strong> How is each credential delivered and rotated? What would a secret scan find in the diff?</li><li><strong>Dependencies:</strong> Which newly added dependency is unmaintained or has known CVEs? Who triages it?</li><li><strong>Data:</strong> Where is sensitive data stored, logged, or sent to third parties? How is it deleted?</li><li><strong>Findings:</strong> Which finding is marked accepted risk, by whom, and with what compensating control?</li><li><strong>Verification:</strong> Were scans run on the current commit/artifact? Are outputs attached?</li></ul>
+<hr>
+<h2 id="rub-7-cross-stage-checker-rules">7. Cross-Stage Checker Rules</h2>
+<ul><li>Checker roles must run in a <strong>fresh context</strong> from the maker.</li><li>The checker must not modify artifacts or implementation; it only writes review reports.</li><li>Findings format: <code>F&lt;n&gt; [blocking|advisory] &lt;rubric-id or question ref&gt; — &lt;finding&gt; — &lt;required action&gt;</code>.</li><li><code>n/a</code> results require a one-line rationale.</li><li>Every interview round records questions, recommended answers, author responses, and resolved/deferred status.</li><li>A <code>PASS</code> verdict asserts: all blocking criteria pass, no unresolved blocking interviews, and evidence is attached.</li><li>Development, QA, and Security checkers must run the declared deterministic commands themselves and attach their own output (not only trust maker-provided logs).</li><li>QA and Security may return findings to Development or Architecture; the affected stage is re-opened and re-checked.</li></ul>
+    </section>
+    <section class="block" id="research"><h1 id="research-research-personas-roles-and-flows-in-popular-agentic-sdlc-repositories">Research: Personas, Roles, and Flows in Popular Agentic SDLC Repositories</h1>
+<p><strong>Date:</strong> 2026-12-26 <strong>Purpose:</strong> Survey popular GitHub repos implementing multi-agent / persona-based software delivery to identify patterns worth borrowing into <code>sdlc-harness</code> (v0.2 design). <strong>Method:</strong> GitHub API star counts and README/docs fetched directly. Star counts are a snapshot and change over time. A few small repos are included because their *patterns* are unusually relevant, even though they are not popular.</p>
+<hr>
+<h2 id="research-1-repositories-reviewed">1. Repositories Reviewed</h2>
+<h3 id="research-1-1-large-widely-adopted-projects">1.1 Large, widely adopted projects</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Repo</th><th style="text-align:right">Stars</th><th style="text-align:left">What it is</th><th style="text-align:left">Roles / flow highlights</th></tr></thead><tbody>
+<tr><td style="text-align:left"><a href="https://github.com/obra/superpowers">obra/superpowers</a></td><td style="text-align:right">~344k</td><td style="text-align:left">Composable agent-skills software development methodology</td><td style="text-align:left">Brainstorm → spec → implementation plan → subagent-driven development with per-task review; strict TDD (RED-GREEN-REFACTOR); verification-before-completion; requesting/receiving code review; git worktrees</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/github/spec-kit">github/spec-kit</a></td><td style="text-align:right">~157k</td><td style="text-align:left">GitHub&#x27;s Spec-Driven Development toolkit</td><td style="text-align:left">Constitution → Specify → Clarify → Plan → Checklist → Tasks → Analyze → Implement → Converge; separate bug-fix (assess/fix/test) and idea-assessment (go/clarify/kill) flows; presets, extensions, bundles</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/Fission-AI/OpenSpec">Fission-AI/OpenSpec</a></td><td style="text-align:right">~78k</td><td style="text-align:left">Lightweight spec-driven workflow for AI coding tools</td><td style="text-align:left">Change folder: <code>proposal.md</code>, <code>specs/</code> (requirements + WHEN/THEN scenarios), <code>design.md</code>, <code>tasks.md</code>; explicit &quot;fluid not rigid&quot;; archive completed changes; shared spec stores across repos</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/FoundationAgents/MetaGPT">FoundationAgents/MetaGPT</a></td><td style="text-align:right">~72k</td><td style="text-align:left">Multi-agent framework modeled as an AI software company</td><td style="text-align:left">Product manager / architect / project manager / engineer roles; SOP-driven handoffs (<code>Code = SOP(Team)</code>); structured artifacts: user stories, requirements, data structures, APIs, docs</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/bmad-code-org/BMAD-METHOD">bmad-code-org/BMAD-METHOD</a></td><td style="text-align:right">~57k</td><td style="text-align:left">Agile AI-driven development methodology (v7)</td><td style="text-align:left">Four activities: <strong>Clarify → Plan → Build &amp; Verify → Learn &amp; Adjust</strong>; agents: analyst, PM, PO, UX designer, system architect, developer; ticket tree (initiative/epic/story), fast lane for small changes, party mode, adaptive elicitation</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/wshobson/agents">wshobson/agents</a></td><td style="text-align:right">~44k</td><td style="text-align:left">Cross-harness plugin/agent/skill marketplace (199 agents, 186 skills)</td><td style="text-align:left">Granular specialists: <code>architect-reviewer</code>, <code>security-auditor</code>, <code>threat-modeling-expert</code>, <code>test-automator</code>, <code>tdd-orchestrator</code>, <code>qa-tester</code>, <code>accessibility-expert</code>, <code>observability-engineer</code>, <code>docs-architect</code>, C4 context/container/component/code agents; single Markdown source + adapters (incl. Pi)</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/Yeachan-Heo/oh-my-claudecode">Yeachan-Heo/oh-my-claudecode</a></td><td style="text-align:right">~41k</td><td style="text-align:left">Teams-first multi-agent orchestration</td><td style="text-align:left">Staged team pipeline <code>team-plan → team-prd → team-exec → team-verify → team-fix (loop)</code>; evidence-based completion checks; per-role model routing; persistent verify/fix loops</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/OpenBMB/ChatDev">OpenBMB/ChatDev</a></td><td style="text-align:right">~35k</td><td style="text-align:left">Virtual software company multi-agent system</td><td style="text-align:left">CEO/CTO/programmer/reviewer/tester roles; phase-based chats (design, coding, testing, documenting); human can play reviewer; incremental development (work on existing code); experience refinement across tasks</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/VoltAgent/awesome-claude-code-subagents">VoltAgent/awesome-claude-code-subagents</a></td><td style="text-align:right">~28k</td><td style="text-align:left">100+ specialized subagent prompts</td><td style="text-align:left">Broad role taxonomy for engineering, QA, security, docs, DevOps</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/buildermethods/agent-os">buildermethods/agent-os</a></td><td style="text-align:right">~5.7k</td><td style="text-align:left">Standards injection + spec shaping</td><td style="text-align:left">Extract codebase standards and inject relevant ones into agent context during spec/plan work</td></tr>
+</tbody></table></div>
+<h3 id="research-1-2-smaller-repos-with-notable-patterns">1.2 Smaller repos with notable patterns</h3>
+<p>These have low star counts; they are cited for specific mechanics, not popularity.</p>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Repo</th><th style="text-align:left">Notable pattern</th></tr></thead><tbody>
+<tr><td style="text-align:left"><a href="https://github.com/PIsberg/speckit-agents">PIsberg/speckit-agents</a></td><td style="text-align:left">Hooks-enforced role lanes; hash-bound audit gate; test-first evidence; spec-gatekeeper; fast-track <code>patcher</code> with line/file budgets</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/dharmsahu-hash/knowledgewala-agentic-sdlc">dharmsahu-hash/knowledgewala-agentic-sdlc</a></td><td style="text-align:left">&quot;The agent that writes the code is never the agent that judges it&quot;; per-task parallel review (test/security/performance); capped loops; <code>--lite</code> mode; read-only analyst roles; run report + audit trail; honest token/cost accounting</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/tusshaarpd/sdlc-agent-army">tusshaarpd/sdlc-agent-army</a></td><td style="text-align:left">PM + architect + data engineer + project manager + developer + QA + DevOps + security; two human gates; 13-category scenario catalogue; numeric NFRs; architect conformance review; evidence-or-fail; per-loop budgets</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/JinkzEvol/specSDLC">JinkzEvol/specSDLC</a></td><td style="text-align:left">Narrow agents with hard verdicts; &quot;domain leads prepare evidence, stage agents issue verdicts&quot;; evidence-driven gates; ownership lanes for parallel agents; self-improvement loop</td></tr>
+<tr><td style="text-align:left"><a href="https://github.com/palakornims/sdlc-workflow-ai-driven-development">palakornims/sdlc-workflow-ai-driven-development</a></td><td style="text-align:left">Product-owner validation mode; traceability matrix; validation findings (<code>VAL-</code>)</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id="research-2-borrowable-patterns-grouped-by-theme">2. Borrowable Patterns, Grouped by Theme</h2>
+<h3 id="research-2-1-process-and-workflow-structure">2.1 Process and workflow structure</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Pattern</th><th style="text-align:left">Source(s)</th><th style="text-align:left">How it could fit <code>sdlc-harness</code></th></tr></thead><tbody>
+<tr><td style="text-align:left"><strong>Project constitution</strong> — standing principles (quality, testing, TDD, API rules, compliance) that every stage and rubric is evaluated against, written once per project</td><td style="text-align:left">Spec Kit (<code>/speckit.constitution</code>); Agent OS standards; specSDLC knowledge files</td><td style="text-align:left">Add optional <code>constitution.md</code> at project root (or feature root) as a required input to every checker. Rubrics gain a &quot;conforms to constitution&quot; criterion. Constitution changes invalidate existing passes.</td></tr>
+<tr><td style="text-align:left"><strong>Size the process to the work (fast lane / lite mode)</strong> — tiny changes skip most stages; full depth only for substantive features</td><td style="text-align:left">BMAD v7 fast lane; knowledgewala <code>--lite</code>; spec-kit bug-fix/assessment entry points; speckit-agents <code>patcher</code></td><td style="text-align:left">Add a <code>routes</code> section to the design: Full, Standard (skip UX when no UI), Lite (bug fix/small change: PO brief → Dev → QA), plus hard budget for fast track. Prevents over-ceremony and token blow-up.</td></tr>
+<tr><td style="text-align:left"><strong>Clarify before planning</strong> — a dedicated pass that asks a bounded set of targeted questions (with options + recommendation) and folds answers into the spec before design starts</td><td style="text-align:left">Spec Kit <code>/clarify</code> (up to 5 targeted Qs); BMAD adaptive elicitation; speckit-agents product-owner hands over up to 5 questions with 2–4 options and recommended first</td><td style="text-align:left">Keep the interrogation concept but add an explicit <strong>up-front clarify gate</strong> in maker stages (especially PO/UX) before the checker runs, reducing gate-review churn.</td></tr>
+<tr><td style="text-align:left"><strong>Read-only cross-artifact consistency analysis</strong> — after plan/tasks, before implementation, analyze spec ↔ plan ↔ tasks for contradictions, gaps, orphan tasks, and return findings to the owning stage</td><td style="text-align:left">Spec Kit <code>/analyze</code>; <code>spec-gatekeeper</code> requirement-to-test table; our traceability rubric</td><td style="text-align:left">Add a dedicated <code>analyze</code> check (meta-checker / orchestrator step) between Architecture and Development, and optionally before Delivery. It never edits artifacts; it produces findings and routes them back.</td></tr>
+<tr><td style="text-align:left"><strong>Converge loop</strong> — after implementation, assess code against spec/plan/tasks; if gaps exist append remaining tasks and re-implement; stop only when &quot;Converged&quot;</td><td style="text-align:left">Spec Kit <code>/converge</code>; Superpowers verification-before-completion; BMAD Learn &amp; Adjust</td><td style="text-align:left">Add a <strong>convergence check</strong> as the exit criterion for Development/QA (or before Delivery): &quot;no unimplemented requirement, no untested AC, no orphan task.&quot; Track <code>converged</code> in state.</td></tr>
+<tr><td style="text-align:left"><strong>Learn &amp; Adjust / retrospective</strong> — after an epic, run a retrospective; lessons are promoted into standing rules/constitution/rubrics via human-approved changes, not left in chat</td><td style="text-align:left">BMAD Learn &amp; Adjust; specSDLC self-improvement loop; ChatDev iterative experience refinement</td><td style="text-align:left">Add an optional <code>retrospective.md</code> per completed feature; promote accepted lessons into <code>constitution.md</code> or rubric overlays via a human-approved change.</td></tr>
+<tr><td style="text-align:left"><strong>Living / archived specs</strong> — completed changes are archived and canonical specs updated; artifacts remain editable, with gates re-triggered on change</td><td style="text-align:left">OpenSpec archive + living specs; Spec Kit update workflow; BMAD ticket as source of truth</td><td style="text-align:left">Keep the artifact tree, add <code>delivery/archive/</code> after acceptance and a rule: editing an accepted artifact bumps its version and invalidates its PASS until re-checked.</td></tr>
+<tr><td style="text-align:left"><strong>Cross-repo spec stores</strong> — requirements/plans can live in a shared repo consumed by multiple code repos</td><td style="text-align:left">OpenSpec Stores; Agent OS standards</td><td style="text-align:left">Note as a v0.3+ scaling option: <code>state.json</code> and artifacts can live in a spec repo; add <code>repo</code> metadata to artifacts.</td></tr>
+<tr><td style="text-align:left"><strong>Bug-fix / idea-assessment flows</strong> — separate entry procedures with their own verdicts (bug: <code>verified | partial | failed</code>; idea: <code>go | needs-clarification | kill</code>)</td><td style="text-align:left">Spec Kit extensions</td><td style="text-align:left">Add route profiles in the skill entry: <code>assess</code>, <code>bugfix</code>, <code>feature</code>.</td></tr>
+</tbody></table></div>
+<h3 id="research-2-2-roles-checkers-and-authority">2.2 Roles, checkers, and authority</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Pattern</th><th style="text-align:left">Source(s)</th><th style="text-align:left">How it could fit <code>sdlc-harness</code></th></tr></thead><tbody>
+<tr><td style="text-align:left"><strong>Standing roles beyond the current 4</strong> — Data Engineer, DevOps/Platform, Performance/Load, Accessibility, Technical Writer, Delivery/Project Manager</td><td style="text-align:left">tusshaarpd/sdlc-agent-army (data, DevOps, PM); wshobson/agents (accessibility, docs, observability); ChatDev (documenting phase); speckit-agents (<code>load-tester</code>)</td><td style="text-align:left">Add optional personas that activate based on feature triggers: data model/migration work → Data Engineer; deployment/infra change → DevOps; performance NFR or high traffic → Performance/Load; public UI → Accessibility; large surface → Technical Writer; any multi-stage run → Delivery Manager for status/RAG/RAID.</td></tr>
+<tr><td style="text-align:left"><strong>Delivery manager / orchestrator status</strong> — a role (or orchestrator behavior) that maintains plan, RAID log, RAG status, loop budgets, and go/no-go checklist at every handoff</td><td style="text-align:left">tusshaarpd/sdlc-agent-army; BMAD <code>bmad</code> Chief of Staff; knowledgewala run report</td><td style="text-align:left">Add a <code>status.md</code>/RAG summary to <code>state.json</code> and have the orchestrator report <code>GREEN/AMBER/RED</code> after each gate; stop on RED and ask the human.</td></tr>
+<tr><td style="text-align:left"><strong>Checker roles are strictly read-only; maker writes only its lane</strong> — planner cannot write code; implementer cannot edit tests; checkers write only review reports; write boundaries enforced by tooling/hooks, not prose</td><td style="text-align:left">speckit-agents (hooks), knowledgewala (tools per agent), specSDLC (lanes); Superpowers TDD separation</td><td style="text-align:left">Add an explicit <strong>role capability matrix</strong> (read/write paths and tools) to each stage contract. Where the host supports hooks/permissions, enforce it; otherwise the skill must state the lane in the role prompt and the checker must verify out-of-lane changes at stop.</td></tr>
+<tr><td style="text-align:left"><strong>Split &quot;evidence preparation&quot; from &quot;verdict issuance&quot;</strong> — domain leads gather evidence; formal stage agents issue pass/fail verdicts</td><td style="text-align:left">specSDLC; our Maker/Checker split</td><td style="text-align:left">Keep the Maker/Checker split but make explicit that the checker may gather its own evidence and must issue a hard verdict; a checker cannot accept maker-provided logs alone.</td></tr>
+<tr><td style="text-align:left"><strong>Architecture conformance review after implementation</strong> — the architect (not only QA) checks the built code against the architecture/ADRs before release</td><td style="text-align:left">tusshaarpd/sdlc-agent-army (<code>CONFORMANCE: PASS/FAIL</code>); BMAD Winston reviews code readiness</td><td style="text-align:left">Add a second Architecture checkpoint after QA (or fold into QA/Security): <code>ARCH conform</code> gate verifying blocks/contracts/ADRs match implementation, deviations logged as ADR.</td></tr>
+<tr><td style="text-align:left"><strong>Opt-in specialist reviews</strong> — security/load/perf reviews join only when requested or triggered by risk</td><td style="text-align:left">speckit-agents (<code>--security</code>, <code>--load-test</code>); BMAD optional modules</td><td style="text-align:left">Support risk-based activation: Security always for auth/PII/payment/external-facing; otherwise opt-in. Load/performance only when NFRs exist. Record skipped-stage rationale in <code>state.json</code>.</td></tr>
+<tr><td style="text-align:left"><strong>Human approval gates at irreversible points</strong> — typically two: after design (PRD + architecture + plan) and before shipping/deploy; agents never deploy to prod or spend money alone</td><td style="text-align:left">tusshaarpd (2 gates); knowledgewala (approve tasks, approve deploy); Spec Kit human review per command; ChatDev human reviewer</td><td style="text-align:left">Formalize <code>human_gates</code> in <code>state.json</code>: <code>G1</code> design approval (after Architecture), <code>G2</code> release approval (before Delivery/deploy). Add explicit rule that agents never perform destructive/irreversible actions without recorded approval.</td></tr>
+<tr><td style="text-align:left"><strong>Party mode / council for high-stakes decisions</strong> — gather multiple specialist agents to debate trade-offs</td><td style="text-align:left">BMAD party mode; pi-subagents council-mode</td><td style="text-align:left">Optional for architecture choices, security exceptions, or conflicting checkers: run a bounded multi-advisor review and record the decision + rationale as an ADR.</td></tr>
+</tbody></table></div>
+<h3 id="research-2-3-artifacts-rubrics-and-evidence">2.3 Artifacts, rubrics, and evidence</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Pattern</th><th style="text-align:left">Source(s)</th><th style="text-align:left">How it could fit <code>sdlc-harness</code></th></tr></thead><tbody>
+<tr><td style="text-align:left"><strong>Scenario catalogue</strong> — classify scenarios exhaustively (happy path, alternate, edge, failure, abuse, etc. — 13 categories in that repo)</td><td style="text-align:left">tusshaarpd/sdlc-agent-army PM; Spec Kit user stories + WHEN/THEN scenarios; OpenSpec scenarios</td><td style="text-align:left">Add a scenario taxonomy to the PO rubric/template; require each <code>FR</code> to enumerate scenarios across categories and map <code>AC</code> to them; QA must test each scenario.</td></tr>
+<tr><td style="text-align:left"><strong>Numeric NFRs</strong> — non-functional requirements must be concrete numbers (&quot;p95 &lt; 300 ms at 200 RPS&quot;), never adjectives</td><td style="text-align:left">tusshaarpd; our PO-06 vague-language rule</td><td style="text-align:left">Tighten PO-06/PO-07: NFRs require threshold + condition + measurement method; otherwise failing finding.</td></tr>
+<tr><td style="text-align:left"><strong>Requirements-quality checklists as &quot;unit tests for requirements&quot;</strong> — reviewer-owned checklists; agents cannot self-approve; implementation reads checklist state as a gate</td><td style="text-align:left">Spec Kit <code>/checklist</code></td><td style="text-align:left">Extend rubric design with generated <strong>checklists per feature</strong> (<code>checklists/requirements.md</code>), owned by checker, checked only by human/checker; state records unchecked items as gate blockers.</td></tr>
+<tr><td style="text-align:left"><strong>Test-first evidence: RED before GREEN</strong> — committed tests must first fail on an assertion (not parse/import/compile error), then code makes them green; test-writer and implementer are separate lanes</td><td style="text-align:left">speckit-agents; Superpowers TDD; pi-subagents TDD patterns</td><td style="text-align:left">Strengthen <code>DEV-03</code>/<code>DEV-04</code>: require RED evidence (command output showing failure on assertion) for every new/changed AC test, then GREEN evidence. Require QA to independently re-run.</td></tr>
+<tr><td style="text-align:left"><strong>Requirement-to-test traceability matrix</strong> — final gatekeeper produces a requirement ↔ test table and refuses approval on gaps</td><td style="text-align:left">speckit-agents <code>spec-gatekeeper</code>; tusshaarpd QA; palakornims traceability matrix</td><td style="text-align:left">Make the traceability matrix a first-class artifact (already in rubrics) and require QA&#x27;s report to contain the full <code>FR/AC → scenario → test → result</code> table; a gap is a blocking finding.</td></tr>
+<tr><td style="text-align:left"><strong>&quot;Evidence or it didn&#x27;t happen&quot; / evidence-driven gates</strong> — missing evidence = gate failure; paste real command output; checkers re-run commands; never trust self-report</td><td style="text-align:left">tusshaarpd (principle 4); specSDLC (missing evidence = gate failure); Superpowers verification-before-completion; knowledgewala &quot;writes code never judges it&quot;</td><td style="text-align:left">Add a global rule: no verdict without attached raw output; checker reruns declared commands itself; missing evidence fails the criterion (not <code>n/a</code>).</td></tr>
+<tr><td style="text-align:left"><strong>Verdict vocabulary + hard outputs</strong> — <code>PASS/FAIL</code>, <code>APPROVED/REJECTED</code>, <code>RED/GREEN/BLOCKED/FIXED</code>, <code>SECURITY: CLEAR/BLOCKED</code>, <code>NOT MEASURED</code>, <code>Converged</code></td><td style="text-align:left">speckit-agents; tusshaarpd; Spec Kit converge</td><td style="text-align:left">Standardize our verdict markers and require machine-greppable verdict lines in review reports for orchestration/state updates.</td></tr>
+<tr><td style="text-align:left"><strong>Verdicts bound to artifact hash</strong> — a PASS is tied to a hash of constitution/spec/plan/tasks; any edit voids it; late audits of changed files are not recorded</td><td style="text-align:left">speckit-agents</td><td style="text-align:left">Add <code>artifact_sha256</code> / version pinning to <code>state.json</code> and review reports; editing an accepted artifact invalidates its PASS and re-opens the gate. Also bind QA/Security passes to the build/commit SHA.</td></tr>
+<tr><td style="text-align:left"><strong>Review returns a minimal Required Changes list</strong> — feedback loop sends only actionable required changes back to maker, not the full review transcript</td><td style="text-align:left">knowledgewala; tusshaarpd per-loop caps</td><td style="text-align:left">Add a <code>required_changes</code> list to review reports; the maker loop consumes only blocking findings + required actions; advisory notes stay in the report but do not enter the revision prompt.</td></tr>
+<tr><td style="text-align:left"><strong>Architecture sizing and cost model</strong> — size at launch and 10x; options/trade-offs; ADRs linked to PRD numbers; cost/capacity</td><td style="text-align:left">tusshaarpd architect</td><td style="text-align:left">Extend <code>ARCH</code> rubric: capacity estimate at launch and 10x (or stated assumption), cost model, options considered. Keep proportional: mark advisory for small features.</td></tr>
+<tr><td style="text-align:left"><strong>Threat modeling + security verification depth</strong> — STRIDE threat model, abuse cases, SAST/SCA/secret/container scans, CVSS, authorized OWASP tests, security requirements in spec phase too</td><td style="text-align:left">wshobson (threat-modeling-expert, security-auditor); tusshaarpd security; speckit-agents security-reviewer</td><td style="text-align:left">Enrich <code>SEC</code> rubric/template with STRIDE per boundary, abuse cases from scenario catalogue, CVSS severity, and explicit authorized-scope rule (no DoS/destructive payloads; ask before network scans). Ensure Security can review both spec state (early threat model) and implementation result (like speckit-agents).</td></tr>
+<tr><td style="text-align:left"><strong>QA beyond functional tests</strong> — load (k6), resilience, accessibility (axe), AI evals/adversarial tests, cross-browser/device E2E (Playwright)</td><td style="text-align:left">tusshaarpd; wshobson; speckit-agents load-tester</td><td style="text-align:left">Add optional QA verification catalog keyed to NFRs: load/perf, resilience, accessibility audit, contract/integration tests, AI eval if applicable. Make optional rows conditional on feature triggers.</td></tr>
+<tr><td style="text-align:left"><strong>Checklist/verification of implementation against spec/tasks (<code>converge</code>)</strong> — append-only missing task detection</td><td style="text-align:left">Spec Kit converge</td><td style="text-align:left">Already covered under process; add explicit &quot;Converged&quot; state before QA sign-off.</td></tr>
+</tbody></table></div>
+<h3 id="research-2-4-governance-safety-cost-and-packaging">2.4 Governance, safety, cost, and packaging</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">Pattern</th><th style="text-align:left">Source(s)</th><th style="text-align:left">How it could fit <code>sdlc-harness</code></th></tr></thead><tbody>
+<tr><td style="text-align:left"><strong>Per-loop budgets and retry caps with hard escalation</strong> — e.g., QA→DEV max 3, architecture deviations max 2, security findings max 2; after 3 REDs in a row only a revised plan/new audit path</td><td style="text-align:left">tusshaarpd; knowledgewala (max 3 task rounds); speckit-agents retry limit</td><td style="text-align:left">Replace single <code>maxIterationsPerStage</code> with per-loop budgets in <code>state.json</code> config and record loop counts; define exact escalation artifacts.</td></tr>
+<tr><td style="text-align:left"><strong>Fast-track patcher budgets</strong> — small changes capped (e.g., 30 production lines / 2 files), protected paths, no commit/push, hook-enforced, automatic escalation if exceeded</td><td style="text-align:left">speckit-agents <code>patcher</code></td><td style="text-align:left">Add optional <code>fast-track</code> route with configurable budgets and protection list; if exceeded, escalate to full workflow.</td></tr>
+<tr><td style="text-align:left"><strong>Security authorization guardrails</strong> — only scan environments you own; ask before network scans; no DoS/destructive payloads; never auto-deploy to prod</td><td style="text-align:left">tusshaarpd; knowledgewala; our open decisions</td><td style="text-align:left">Add a Security rules section to the contract and skill: scope statement required (<code>SEC-00</code>), explicit authorization for network/active tests, read-only default.</td></tr>
+<tr><td style="text-align:left"><strong>Model routing per role</strong> — strong model for architecture/security, cheaper for lightweight checks/formats</td><td style="text-align:left">yeachan oh-my-claudecode role routing; speckit-agents model tiers; BMAD agent model assignment</td><td style="text-align:left">Add optional <code>model</code>/<code>tier</code> hints per role in skill/config (<code>reasoning: high</code> for Architect/Security checkers, medium for QA etc.); driver-agnostic, not hardcoded.</td></tr>
+<tr><td style="text-align:left"><strong>Cost/token transparency</strong> — multi-agent runs cost several times one session; document and report usage; use lite mode when appropriate</td><td style="text-align:left">knowledgewala; oh-my-claudecode; original initial-analysis telemetry ideas</td><td style="text-align:left">Add usage/cost summary per stage to manifest/state (best-effort); include guidance on when not to use full workflow.</td></tr>
+<tr><td style="text-align:left"><strong>Context budget discipline</strong> — short role prompts; rules enforced by tooling where possible; inject only the relevant commands/standards; avoid loading full context into every role</td><td style="text-align:left">speckit-agents (context budget, short prompts, inject repo commands/CLAUDE.md); wshobson skills reference splitting</td><td style="text-align:left">Add a <code>context</code> section to skill packaging: each stage loads only its contract, rubric, templates, and referenced artifacts; project commands declared once in <code>constitution.md</code>/<code>harness.json</code>.</td></tr>
+<tr><td style="text-align:left"><strong>Single source, multi-harness adapters</strong> — author Markdown once, generate per-tool formats (Claude, Codex, Cursor, Copilot, OpenCode, Pi)</td><td style="text-align:left">wshobson/agents; BMAD skills format</td><td style="text-align:left">Design the skill package in portable Agent Skills format; provide optional adapter/build step for Pi and others; validate generated artifacts.</td></tr>
+<tr><td style="text-align:left"><strong>Static evaluation of the skill itself</strong> — check skill files, run evals and sample runs</td><td style="text-align:left">wshobson plugin-eval; superpowers evals/writing-skills; Spec Kit version stamping</td><td style="text-align:left">Add skill self-tests and pilot evaluation (already in §10 validation); include a linter/validator for the skill package and sample feature fixtures.</td></tr>
+<tr><td style="text-align:left"><strong>Ownership lanes for parallel agents</strong> — declare edit boundaries, contracts consumed/changed, dependency budget, stop conditions; cross-lane edits need an integration packet</td><td style="text-align:left">specSDLC; Superpowers git worktrees; speckit-agents lanes</td><td style="text-align:left">Add optional <code>lanes</code> to Architecture/Development for multi-agent parallel implementation; keep single-agent flow default.</td></tr>
+<tr><td style="text-align:left"><strong>Immutable history/audit trail</strong> — <code>state.json</code> history, run reports, live logs, timeline, secrets masked</td><td style="text-align:left">knowledgewala; speckit-agents state; original initial-analysis trace</td><td style="text-align:left">Strengthen <code>state.json</code> with append-only <code>history</code> and optional normalized <code>trace.jsonl</code>; log verdicts, loops, artifact version/hash.</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id="research-3-recommended-changes-to-sdlc-harness-prioritized">3. Recommended Changes to <code>sdlc-harness</code> (Prioritized)</h2>
+<h3 id="research-p0-incorporate-before-building-the-skill">P0 — incorporate before building the skill</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">#</th><th style="text-align:left">Change</th><th style="text-align:left">Borrowed from</th><th style="text-align:left">Where it lands</th></tr></thead><tbody>
+<tr><td style="text-align:left">1</td><td style="text-align:left"><strong>Project <code>constitution.md</code></strong> (standing engineering principles, commands, constraints) required input to all checkers</td><td style="text-align:left">Spec Kit, Agent OS, specSDLC</td><td style="text-align:left">Design spec §2/§8; artifact templates; rubric criterion per stage</td></tr>
+<tr><td style="text-align:left">2</td><td style="text-align:left"><strong>Role capability matrix</strong> (read/write/tool boundaries) with checker read-only and test-writer/implementer lane separation; enforce via host hooks if available</td><td style="text-align:left">speckit-agents, knowledgewala, specSDLC</td><td style="text-align:left">Design spec §3/§5; skill packaging</td></tr>
+<tr><td style="text-align:left">3</td><td style="text-align:left"><strong>Verdicts bound to artifact version/hash + commit SHA</strong>; edits invalidate PASS; state records hash</td><td style="text-align:left">speckit-agents audit gate</td><td style="text-align:left">Design spec §4/§8; review template; state schema</td></tr>
+<tr><td style="text-align:left">4</td><td style="text-align:left"><strong>Evidence-or-fail rule + checker re-execution</strong>; missing raw output is a failed criterion</td><td style="text-align:left">tusshaarpd, specSDLC, Superpowers</td><td style="text-align:left">Rubrics cross-stage rules; review template</td></tr>
+<tr><td style="text-align:left">5</td><td style="text-align:left"><strong>RED-before-GREEN test-first evidence</strong> in Development, with separate test and implementation concerns</td><td style="text-align:left">speckit-agents, Superpowers</td><td style="text-align:left">DEV rubric + dev-report template</td></tr>
+<tr><td style="text-align:left">6</td><td style="text-align:left"><strong>Minimal <code>required_changes</code> list</strong> returned to maker on NEEDS_WORK; per-loop iteration budgets with escalation</td><td style="text-align:left">knowledgewala, tusshaarpd, speckit-agents</td><td style="text-align:left">Design spec §7; review template; state config</td></tr>
+<tr><td style="text-align:left">7</td><td style="text-align:left"><strong>Architecture conformance review</strong> after implementation (second Architecture gate: <code>CONFORMANCE: PASS/FAIL</code>)</td><td style="text-align:left">tusshaarpd sdlc-agent-army</td><td style="text-align:left">Design spec §4; ARCH rubric; state history</td></tr>
+<tr><td style="text-align:left">8</td><td style="text-align:left"><strong>Human gates G1 (design approval after Architecture) and G2 (release approval before Delivery)</strong>; no irreversible agent actions without approval</td><td style="text-align:left">tusshaarpd, knowledgewala, BMAD</td><td style="text-align:left">Design spec §4/§7; state schema</td></tr>
+</tbody></table></div>
+<h3 id="research-p1-high-value-next-revision">P1 — high value, next revision</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">#</th><th style="text-align:left">Change</th><th style="text-align:left">Borrowed from</th><th style="text-align:left">Where it lands</th></tr></thead><tbody>
+<tr><td style="text-align:left">9</td><td style="text-align:left"><strong>Process sizing / routes</strong>: Full, Standard, Lite (bug fix / small change), with explicit skip rules and rationale in state</td><td style="text-align:left">BMAD, knowledgewala <code>--lite</code>, spec-kit bug/assess</td><td style="text-align:left">Design spec §4; skill entry</td></tr>
+<tr><td style="text-align:left">10</td><td style="text-align:left"><strong>Up-front Clarify step</strong> (bounded targeted questions with recommended answers) inside maker stages before checking</td><td style="text-align:left">Spec Kit <code>/clarify</code>, BMAD AE, speckit-agents</td><td style="text-align:left">Maker duties / templates</td></tr>
+<tr><td style="text-align:left">11</td><td style="text-align:left"><strong>Cross-artifact consistency analysis gate</strong> (read-only <code>analyze</code>) before Development and before Delivery</td><td style="text-align:left">Spec Kit <code>/analyze</code>, <code>spec-gatekeeper</code></td><td style="text-align:left">New meta-check / orchestrator step; rubric</td></tr>
+<tr><td style="text-align:left">12</td><td style="text-align:left"><strong>Convergence check</strong> (<code>Converged</code>) after QA/Security before Delivery; append missing tasks and re-loop</td><td style="text-align:left">Spec Kit <code>/converge</code>, Superpowers verification</td><td style="text-align:left">Design spec §4; QA/Dev contract</td></tr>
+<tr><td style="text-align:left">13</td><td style="text-align:left"><strong>Scenario catalogue taxonomy</strong> in PRD; every FR enumerates scenarios; QA maps tests to scenarios</td><td style="text-align:left">tusshaarpd 13-category catalogue; Spec/OpenSpec scenarios</td><td style="text-align:left">PO/UX/QA rubrics + templates</td></tr>
+<tr><td style="text-align:left">14</td><td style="text-align:left"><strong>Numeric NFR rule</strong> (threshold + condition + measurement)</td><td style="text-align:left">tusshaarpd</td><td style="text-align:left">PO rubric/template</td></tr>
+<tr><td style="text-align:left">15</td><td style="text-align:left"><strong>Requirements-quality checklists</strong> (reviewer-owned; agent cannot self-approve; unchecked = gate blocker)</td><td style="text-align:left">Spec Kit <code>/checklist</code></td><td style="text-align:left">Artifacts/checker rules</td></tr>
+<tr><td style="text-align:left">16</td><td style="text-align:left"><strong>Optional specialist roles</strong>: Data Engineer, DevOps/Platform, Performance/Load, Accessibility, Technical Writer; triggered by feature flags</td><td style="text-align:left">tusshaarpd, wshobson, speckit-agents load-tester</td><td style="text-align:left">Design spec §3; rubric sections</td></tr>
+<tr><td style="text-align:left">17</td><td style="text-align:left"><strong>Delivery Manager/orchestrator status</strong>: RAG status + RAID log + budget tracking at each handoff; stop on RED</td><td style="text-align:left">tusshaarpd, BMAD Chief of Staff, knowledgewala report</td><td style="text-align:left">Design spec §4/§8; state schema</td></tr>
+<tr><td style="text-align:left">18</td><td style="text-align:left"><strong>Retrospective / Learn &amp; Adjust</strong>; lessons promoted to constitution/rubrics via human-approved change</td><td style="text-align:left">BMAD, specSDLC, ChatDev</td><td style="text-align:left">New optional artifact/protocol</td></tr>
+<tr><td style="text-align:left">19</td><td style="text-align:left"><strong>Expanded Security</strong>: STRIDE per trust boundary, abuse cases, CVSS findings, authorization scope rules (no destructive/active scans without approval), early spec-state review</td><td style="text-align:left">wshobson, tusshaarpd, speckit-agents</td><td style="text-align:left">SEC rubric/template</td></tr>
+<tr><td style="text-align:left">20</td><td style="text-align:left"><strong>Model/role hints + cost/usage summary + context-budget rules</strong></td><td style="text-align:left">oh-my-claudecode, speckit-agents, knowledgewala</td><td style="text-align:left">Skill packaging/design §9</td></tr>
+<tr><td style="text-align:left">21</td><td style="text-align:left"><strong>Standard verdict tokens</strong> (<code>PASS|FAIL</code>, <code>APPROVED|REJECTED</code>, <code>RED|GREEN|BLOCKED</code>, <code>CLEAR|BLOCKED</code>, <code>NOT MEASURED</code>, <code>Converged</code>) in report templates</td><td style="text-align:left">speckit-agents, tusshaarpd, Spec Kit</td><td style="text-align:left">Review templates; orchestrator parsing</td></tr>
+</tbody></table></div>
+<h3 id="research-p2-scaling-and-ecosystem">P2 — scaling and ecosystem</h3>
+<div class="table-wrap"><table>
+<thead><tr><th style="text-align:left">#</th><th style="text-align:left">Change</th><th style="text-align:left">Borrowed from</th></tr></thead><tbody>
+<tr><td style="text-align:left">22</td><td style="text-align:left">Archive/living specs; edit invalidates gate; versioned change history</td><td style="text-align:left">OpenSpec</td></tr>
+<tr><td style="text-align:left">23</td><td style="text-align:left">Fast-track/patcher route with configurable line/file budgets and protected paths</td><td style="text-align:left">speckit-agents</td></tr>
+<tr><td style="text-align:left">24</td><td style="text-align:left">Lanes + worktrees for parallel implementation agents</td><td style="text-align:left">specSDLC, Superpowers</td></tr>
+<tr><td style="text-align:left">25</td><td style="text-align:left">Party mode / advisor council for high-stakes decisions and disagreements</td><td style="text-align:left">BMAD, pi-subagents council-mode</td></tr>
+<tr><td style="text-align:left">26</td><td style="text-align:left">Cross-repo spec stores / shared specs</td><td style="text-align:left">OpenSpec Stores</td></tr>
+<tr><td style="text-align:left">27</td><td style="text-align:left">Single Markdown source + adapters for multiple hosts; skill validator/evals</td><td style="text-align:left">wshobson/agents, Superpowers writing-skills</td></tr>
+<tr><td style="text-align:left">28</td><td style="text-align:left">Append-only normalized telemetry (<code>trace.jsonl</code>) + scorecard hooks</td><td style="text-align:left">original initial-analysis, knowledgewala</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id="research-4-cautions-things-not-to-copy-blindly">4. Cautions / Things Not to Copy Blindly</h2>
+<ul><li><strong>Role explosion.</strong> More roles (Data, DevOps, Performance, Accessibility, Writer) increase token cost and coordination overhead. Make them conditional/optional and keep the full-route mandatory set at PO, UX, Architecture, Development, QA, Security.</li><li><strong>Ceremony for small changes.</strong> Spec Kit is praised for thoroughness but criticized (e.g., by OpenSpec) as heavy and rigid. Adopt routes/lite mode so small fixes do not generate PRD + UX + architecture documents.</li><li><strong>Prompt-only guardrails.</strong> Repos that enforce lanes with hooks note that prose rules are requests and hooks are guarantees. In a portable skill, state rules clearly and add host-specific enforcement where supported; do not *claim* enforcement the host cannot provide.</li><li><strong>Gate rigidity vs fluid editing.</strong> OpenSpec&#x27;s &quot;fluid not rigid&quot; philosophy is a useful counterweight: artifacts should be editable, but any edit must invalidate prior PASS hashes so accepted upstream errors cannot silently flow downstream.</li><li><strong>Security scope.</strong> Never let a security role run active scans, DoS tests, or destructive payloads against non-authorized targets; require explicit scope/authorization and prefer read-only checks by default.</li><li><strong>Self-reported success.</strong> Every surveyed high-quality workflow converges on independent verification, attached evidence, and deterministic checks. Avoid letting makers mark their own gates as passed.</li><li><strong>Multi-agent cost.</strong> knowledgewala documents ~0.5M subagent tokens for a small 4-task demo and warns multi-agent is slower/costlier. Include cost guidance and avoid running checkers in unnecessary stages.</li></ul>
+<hr>
+<h2 id="research-5-sources">5. Sources</h2>
+<ul><li><a href="https://github.com/obra/superpowers">obra/superpowers</a> — README and skills library.</li><li><a href="https://github.com/github/spec-kit">github/spec-kit</a> — README; <a href="https://github.github.io/spec-kit/reference/agentic-sdd.html">Agentic SDD command reference</a>.</li><li><a href="https://github.com/Fission-AI/OpenSpec">Fission-AI/OpenSpec</a> — README.</li><li><a href="https://github.com/FoundationAgents/MetaGPT">FoundationAgents/MetaGPT</a> — README.</li><li><a href="https://github.com/bmad-code-org/BMAD-METHOD">bmad-code-org/BMAD-METHOD</a> — README; <a href="https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/agents/agents.md">Meet the Agents</a>; <a href="https://docs.bmad-method.org/start/how-bmad-works/">How BMad Works</a>.</li><li><a href="https://github.com/wshobson/agents">wshobson/agents</a> — README and <a href="https://github.com/wshobson/agents/blob/main/docs/agents.md">agents documentation</a>.</li><li><a href="https://github.com/Yeachan-Heo/oh-my-claudecode">Yeachan-Heo/oh-my-claudecode</a> — README.</li><li><a href="https://github.com/OpenBMB/ChatDev">OpenBMB/ChatDev</a> — README.</li><li><a href="https://github.com/VoltAgent/awesome-claude-code-subagents">VoltAgent/awesome-claude-code-subagents</a>.</li><li><a href="https://github.com/buildermethods/agent-os">buildermethods/agent-os</a> — README.</li><li><a href="https://github.com/PIsberg/speckit-agents">PIsberg/speckit-agents</a> — README (team, guardrails, audit gate).</li><li><a href="https://github.com/dharmsahu-hash/knowledgewala-agentic-sdlc">dharmsahu-hash/knowledgewala-agentic-sdlc</a> — README.</li><li><a href="https://github.com/tusshaarpd/sdlc-agent-army">tusshaarpd/sdlc-agent-army</a> — README.</li><li><a href="https://github.com/JinkzEvol/specSDLC">JinkzEvol/specSDLC</a> — README.</li><li><a href="https://github.com/palakornims/sdlc-workflow-ai-driven-development">palakornims/sdlc-workflow-ai-driven-development</a> — README.</li></ul></section>
+    <section class="block" id="templates">
+      <h1>Templates</h1>
+      <p>Artifact and state templates used by the workflow.</p>
+      
+    <section class="template" id="tpl-architecture.md">
+      <h3>architecture.md</h3>
+      <div class="filepath">docs/templates/architecture.md</div>
+      <pre class="code template-code"><code>---
+artifact: architecture
+feature_id: FEAT-001
+stage: architecture
+version: 1
+status: draft
+author_role: architect-maker
+inputs:
+  - path: product/prd.md
+    version: 1
+  - path: ux/ux-spec.md
+    version: 1
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# Architecture Specification — &lt;Feature Title&gt;
+
+## 1. Upstream Verification (PRD &amp; UX)
+| Upstream artifact | Version | Reviewed | Findings (`blocking` / `advisory`) | Returned to |
+| :--- | :--- | :--- | :--- | :--- |
+| product/prd.md | 1 | | | |
+| ux/ux-spec.md | 1 | | | |
+
+**Feasibility verdict:** `feasible | feasible-with-constraints | blocked`
+**Blocking upstream gaps:** &lt;list or none&gt;
+
+## 2. System Context &amp; Boundaries
+&lt;Actors, external systems, trust boundaries, in/out of scope.&gt;
+
+```mermaid
+flowchart LR
+  User --&gt; System
+```
+
+## 3. Architecture &amp; Flow Diagrams
+### 3.1 Container / Component Diagram
+```mermaid
+flowchart TB
+  BLK_001[&quot;BLK-001 &lt;name&gt;&quot;] --&gt; BLK_002[&quot;BLK-002 &lt;name&gt;&quot;]
+```
+
+### 3.2 Runtime Flow Diagrams
+#### Flow for FR-001 / UF-001
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant A as BLK-001
+  U-&gt;&gt;A: request
+  A--&gt;&gt;U: response
+```
+
+## 4. Building Blocks
+| Block ID | Responsibility | Owned data | Interfaces / contracts | Dependencies |
+| :--- | :--- | :--- | :--- | :--- |
+| BLK-001 | | | CON-001 | |
+
+## 5. Contracts
+### CON-001 — &lt;Name&gt;
+**Type:** API / Event / Schema / Function
+**Owner block:** BLK-001
+**Request / Input:** &lt;schema or types&gt;
+**Response / Output:** &lt;schema or types&gt;
+**Errors:** &lt;codes, shapes, behavior&gt;
+**Auth / authorization:** &lt;...&gt;
+**Versioning:** &lt;...&gt;
+
+## 6. Data Model
+&lt;Entities, relationships, storage, migrations, retention, ownership.&gt;
+
+## 7. Technology Choices &amp; ADRs
+| ADR | Decision | Alternatives considered | Rationale / trade-offs |
+| :--- | :--- | :--- | :--- |
+| ADR-001 | | | |
+
+## 8. NFR Mapping
+| NFR | Architectural mechanism | Verification |
+| :--- | :--- | :--- |
+| NFR-001 | | |
+
+## 9. Security Baseline &amp; Threat Model Seed
+- Authn/authz model: &lt;...&gt;
+- Data classification: &lt;...&gt;
+- Secrets handling: &lt;...&gt;
+- Trust boundaries: &lt;...&gt;
+- Initial threats: `THR-001` &lt;...&gt;
+
+## 10. Verification Strategy
+| Block / Contract | Test levels (unit/component/integration/e2e) | Tooling | Deterministic command |
+| :--- | :--- | :--- | :--- |
+| BLK-001 | | | |
+
+## 11. Traceability Matrix
+| FR / AC | UX element | Block(s) | Contract(s) |
+| :--- | :--- | :--- | :--- |
+| FR-001 | SCR-001 | BLK-001 | CON-001 |
+
+## 12. Rollout, Migration &amp; Rollback
+&lt;Feature flags, backfill, deploy steps, rollback.&gt;
+
+## 13. Capacity / Cost / Documentation Impacts
+&lt;...&gt;
+
+## 14. Open Questions &amp; Assumptions
+| ID | Question/Assumption | Owner | Status |
+| :--- | :--- | :--- | :--- |
+
+## 15. Change Log
+| Version | Date | Author | Change |
+| :--- | :--- | :--- | :--- |
+| 1 | | architect-maker | Initial draft |
+</code></pre>
+    </section>
+    <section class="template" id="tpl-brief.md">
+      <h3>brief.md</h3>
+      <div class="filepath">docs/templates/brief.md</div>
+      <pre class="code template-code"><code>---
+artifact: brief
+feature_id: FEAT-001
+stage: intake
+version: 1
+status: draft
+author_role: requester
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# Feature Brief — &lt;Feature Title&gt;
+
+## Request
+&lt;One-paragraph description of the feature or change requested.&gt;
+
+## Problem / Opportunity
+&lt;What user or business problem should this solve?&gt;
+
+## Desired Outcome
+&lt;Measurable outcome or success metric.&gt;
+
+## Known Constraints
+- &lt;Constraint 1&gt;
+
+## Stakeholders
+| Role | Name / Team | Responsibility |
+| :--- | :--- | :--- |
+| Requester | | |
+
+## Initial Scope Hints
+- In scope: &lt;...&gt;
+- Out of scope: &lt;...&gt;
+
+## Open Questions
+- &lt;Question&gt; — Owner: &lt;...&gt;
+</code></pre>
+    </section>
+    <section class="template" id="tpl-dev-report.md">
+      <h3>dev-report.md</h3>
+      <div class="filepath">docs/templates/dev-report.md</div>
+      <pre class="code template-code"><code>---
+artifact: dev-report
+feature_id: FEAT-001
+stage: development
+version: 1
+status: draft
+author_role: developer-maker
+inputs:
+  - path: architecture/architecture.md
+    version: 1
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# Development Report — &lt;Feature Title&gt;
+
+## 1. Summary
+&lt;What was implemented and any deviations from the architecture.&gt;
+
+## 2. Task Breakdown &amp; Traceability
+| Task ID | Description | Block(s) | FR / AC | Changed files | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TASK-001 | | BLK-001 | FR-001 / AC-001 | | done |
+
+## 3. Automated Tests
+| Test ID | Level (unit/component) | Covers AC | File | Result |
+| :--- | :--- | :--- | :--- | :--- |
+| TEST-001 | | AC-001 | | pass |
+
+## 4. Deterministic Verification Evidence
+| Check | Command | Result | Notes |
+| :--- | :--- | :--- | :--- |
+| lint | | | |
+| typecheck | | | |
+| unit/component tests | | | |
+| build | | | |
+
+## 5. Deviations from Architecture
+| ADR / Deviation | Rationale | Approved by |
+| :--- | :--- | :--- |
+
+## 6. Error Handling &amp; Observability
+&lt;How failures are handled; logs/metrics/traces added.&gt;
+
+## 7. Security Controls Implemented
+&lt;Input validation, server-side authorization, secret handling, dependency changes.&gt;
+
+## 8. Open Questions &amp; Assumptions
+| ID | Question/Assumption | Owner | Status |
+| :--- | :--- | :--- | :--- |
+
+## 9. Change Log
+| Version | Date | Author | Change |
+| :--- | :--- | :--- | :--- |
+| 1 | | developer-maker | Initial implementation |
+</code></pre>
+    </section>
+    <section class="template" id="tpl-handoff.md">
+      <h3>handoff.md</h3>
+      <div class="filepath">docs/templates/handoff.md</div>
+      <pre class="code template-code"><code>---
+artifact: handoff
+feature_id: FEAT-001
+stage: delivery
+version: 1
+status: draft
+author_role: engineering-delivery
+inputs:
+  - path: product/prd.md
+    version: 1
+  - path: ux/ux-spec.md
+    version: 1
+  - path: architecture/architecture.md
+    version: 1
+  - path: development/dev-report.md
+    version: 1
+  - path: qa/qa-spec.md
+    version: 1
+  - path: security/security-report.md
+    version: 1
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# Delivery Handoff — &lt;Feature Title&gt;
+
+## 1. Summary
+&lt;What was delivered and the accepted stage versions.&gt;
+
+## 2. Artifacts
+| Stage | Artifact | Version | Verdict | Review |
+| :--- | :--- | :--- | :--- | :--- |
+| Product | product/prd.md | | | |
+| UX | ux/ux-spec.md | | | |
+| Architecture | architecture/architecture.md | | | |
+| Development | development/dev-report.md | | | |
+| QA | qa/qa-spec.md | | | |
+| Security | security/security-report.md | | | |
+
+## 3. Verification Evidence
+| Check | Command | Result |
+| :--- | :--- | :--- |
+| lint | | |
+| typecheck | | |
+| unit/component tests | | |
+| integration tests | | |
+| e2e tests | | |
+| build | | |
+| security scans (SAST/SCA/secrets) | | |
+
+## 4. Traceability Summary
+| FR / AC | UX | Block / Contract | Tasks | Tests | QA | Security |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+
+## 5. Known Debts / Waived Advisory Findings
+&lt;list with rationale&gt;
+
+## 6. Open Items / Follow-ups
+| Item | Owner | Due |
+| :--- | :--- | :--- |
+
+## 7. Change Log
+| Version | Date | Author | Change |
+| :--- | :--- | :--- | :--- |
+| 1 | | engineering-delivery | Initial handoff |
+</code></pre>
+    </section>
+    <section class="template" id="tpl-prd.md">
+      <h3>prd.md</h3>
+      <div class="filepath">docs/templates/prd.md</div>
+      <pre class="code template-code"><code>---
+artifact: prd
+feature_id: FEAT-001
+stage: product
+version: 1
+status: draft
+author_role: po-maker
+inputs:
+  - path: brief.md
+    version: 1
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# Product Requirements Document — &lt;Feature Title&gt;
+
+## 1. Problem &amp; Background
+&lt;Problem statement, current workaround, why now.&gt;
+
+## 2. Goals &amp; Success Metrics
+| Goal ID | Goal | Metric | Target |
+| :--- | :--- | :--- | :--- |
+| G-001 | | | |
+
+## 3. Target Users &amp; Personas
+| Persona | Description | Primary needs |
+| :--- | :--- | :--- |
+| | | |
+
+## 4. Scope
+### In Scope
+- &lt;...&gt;
+### Out of Scope
+- &lt;...&gt;
+
+## 5. Functional Requirements
+### FR-001 — &lt;Title&gt;
+**Description:** &lt;Requirement.&gt;
+**Traces to:** G-001
+**Priority:** Must / Should / Could
+
+| ID | Given | When | Then |
+| :--- | :--- | :--- | :--- |
+| AC-001 | | | |
+| AC-002 | | | |
+
+**Edge cases / errors / permissions:** &lt;...&gt;
+
+## 6. Non-Functional Requirements
+| ID | Category | Requirement | Verification |
+| :--- | :--- | :--- | :--- |
+| NFR-001 | | | |
+
+## 7. Assumptions &amp; Dependencies
+| ID | Assumption/Dependency | Owner | Status |
+| :--- | :--- | :--- | :--- |
+
+## 8. Risks
+| Risk | Impact | Mitigation |
+| :--- | :--- | :--- |
+
+## 9. Open Questions
+| ID | Question | Owner | Status |
+| :--- | :--- | :--- | :--- |
+
+## 10. Release Slicing / Priorities
+&lt;MVP vs later.&gt;
+
+## 11. Change Log
+| Version | Date | Author | Change |
+| :--- | :--- | :--- | :--- |
+| 1 | | po-maker | Initial draft |
+</code></pre>
+    </section>
+    <section class="template" id="tpl-qa-spec.md">
+      <h3>qa-spec.md</h3>
+      <div class="filepath">docs/templates/qa-spec.md</div>
+      <pre class="code template-code"><code>---
+artifact: qa-spec
+feature_id: FEAT-001
+stage: qa
+version: 1
+status: draft
+author_role: qa-maker
+inputs:
+  - path: product/prd.md
+    version: 1
+  - path: ux/ux-spec.md
+    version: 1
+  - path: architecture/architecture.md
+    version: 1
+  - path: development/dev-report.md
+    version: 1
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# QA Specification &amp; Verification Report — &lt;Feature Title&gt;
+
+## 1. QA Plan
+- Scope: &lt;...&gt;
+- Environments: &lt;...&gt;
+- Test data: &lt;...&gt;
+- Entry / exit criteria: &lt;...&gt;
+- Tooling / commands: &lt;...&gt;
+
+## 2. Acceptance Coverage Matrix
+| AC ID | Verification level | Test ID(s) | Platform | Result | Waiver (if gap) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| AC-001 | integration / e2e | TEST-101 | Web | pass | |
+
+## 3. Integration &amp; E2E Test Suites
+### Component / Integration Tests
+| Test ID | Covers contract / AC | File | Result |
+| :--- | :--- | :--- | :--- |
+| TEST-101 | CON-001 / AC-001 | | |
+
+### E2E Tests
+| Test ID | Covers flow / AC | Platform | File | Result |
+| :--- | :--- | :--- | :--- | :--- |
+| TEST-201 | UF-001 / AC-001 | | | |
+
+## 4. Execution Evidence
+| Suite | Command | Environment / build | Output summary |
+| :--- | :--- | :--- | :--- |
+| integration | | | |
+| e2e | | | |
+| regression | | | |
+
+## 5. Defect Log
+| Defect ID | Severity | Title | Linked AC | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| DEF-001 | | | | | |
+
+## 6. Skipped / Flaky Tests
+| Test | Reason | Owner | Stabilization plan |
+| :--- | :--- | :--- | :--- |
+
+## 7. Coverage Metrics
+&lt;Line/branch/feature coverage and thresholds.&gt;
+
+## 8. QA Verdict &amp; Residual Risk
+- Verdict: `pass | fail`
+- Residual risk / accepted defects: &lt;...&gt;
+
+## 9. Open Questions &amp; Assumptions
+| ID | Question/Assumption | Owner | Status |
+| :--- | :--- | :--- | :--- |
+
+## 10. Change Log
+| Version | Date | Author | Change |
+| :--- | :--- | :--- | :--- |
+| 1 | | qa-maker | Initial QA plan and results |
+</code></pre>
+    </section>
+    <section class="template" id="tpl-review-report.md">
+      <h3>review-report.md</h3>
+      <div class="filepath">docs/templates/review-report.md</div>
+      <pre class="code template-code"><code>---
+artifact: review
+feature_id: FEAT-001
+stage: product
+version: 1
+status: final
+author_role: po-checker
+target: product/prd.md
+target_version: 1
+iteration: 1
+verdict: needs_work
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# Checker Review — &lt;Stage&gt; — Iteration &lt;n&gt;
+
+**Target:** `&lt;path&gt;` (version &lt;n&gt;)
+**Verdict:** `PASS | NEEDS_WORK | BLOCKED`
+
+## 1. Gate Results
+| Criterion | Result | Evidence | Note |
+| :--- | :--- | :--- | :--- |
+| PO-01 | pass | §1 | |
+
+## 2. Findings
+### F1 [blocking] PO-03 — &lt;title&gt;
+- **Where:** &lt;section / line&gt;
+- **Finding:** &lt;what is wrong&gt;
+- **Required action:** &lt;what the maker must change&gt;
+
+### F2 [advisory] PO-10 — &lt;title&gt;
+- **Where:** &lt;section / line&gt;
+- **Finding:** &lt;...&gt;
+- **Suggested action:** &lt;...&gt;
+
+## 3. Interrogation Interview
+### Round 1
+#### Q1 — &lt;Question title&gt;
+&lt;Question body with options.&gt;
+
+**Recommended answer:** &lt;...&gt;
+
+**Author response:** &lt;...&gt;
+**Resolution:** resolved / deferred (owner, date) / blocking
+
+## 4. Summary
+- Blocking findings: &lt;n&gt;
+- Advisory findings: &lt;n&gt;
+- Unresolved interview decisions: &lt;n&gt;
+- Next step: &lt;advance / return to maker / escalate to human&gt;
+</code></pre>
+    </section>
+    <section class="template" id="tpl-security-report.md">
+      <h3>security-report.md</h3>
+      <div class="filepath">docs/templates/security-report.md</div>
+      <pre class="code template-code"><code>---
+artifact: security-report
+feature_id: FEAT-001
+stage: security
+version: 1
+status: draft
+author_role: security-maker
+inputs:
+  - path: architecture/architecture.md
+    version: 1
+  - path: development/dev-report.md
+    version: 1
+  - path: qa/qa-spec.md
+    version: 1
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# Security Assessment Report — &lt;Feature Title&gt;
+
+## 1. Scope &amp; Assets
+&lt;Feature, build/commit, assets, data classifications, trust boundaries.&gt;
+
+## 2. Threat Model
+| Threat ID | Threat / abuse case | Boundary / surface | Mitigation / control | Block/Contract | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| THR-001 | | | | | |
+
+## 3. Authentication &amp; Authorization Verification
+| Check | Evidence (code/test) | Result |
+| :--- | :--- | :--- |
+| Server-side authorization | | |
+| IDOR / privilege escalation | | |
+
+## 4. Input Validation &amp; Injection Checks
+| Surface | Class checked (SQLi/XSS/command/template) | Evidence | Result |
+| :--- | :--- | :--- | :--- |
+
+## 5. Scans
+| Scan | Command / tool | Version / commit | Output path | Result |
+| :--- | :--- | :--- | :--- | :--- |
+| Secret scan | | | | |
+| SCA / dependency scan | | | | |
+| SAST | | | | |
+
+## 6. Sensitive Data &amp; Hardening
+- Encryption in transit / at rest: &lt;...&gt;
+- PII redaction / logging / retention: &lt;...&gt;
+- Security headers, CORS, CSRF, rate limiting, session/token handling: &lt;...&gt;
+
+## 7. Findings Register
+| Vuln ID | Severity / CVSS | Title | Reproduction | Remediation | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| VUL-001 | | | | | | |
+
+## 8. Accepted Risks / Exceptions
+| Finding | Rationale | Compensating control | Approver |
+| :--- | :--- | :--- | :--- |
+
+## 9. Sign-off
+- Verdict: `pass | fail`
+- Unresolved critical/high findings: &lt;...&gt;
+- Residual risk: &lt;...&gt;
+
+## 10. Open Questions &amp; Assumptions
+| ID | Question/Assumption | Owner | Status |
+| :--- | :--- | :--- | :--- |
+
+## 11. Change Log
+| Version | Date | Author | Change |
+| :--- | :--- | :--- | :--- |
+| 1 | | security-maker | Initial security assessment |
+</code></pre>
+    </section>
+    <section class="template" id="tpl-state.json">
+      <h3>state.json</h3>
+      <div class="filepath">docs/templates/state.json</div>
+      <pre class="code template-code"><code>{
+  &quot;schemaVersion&quot;: 1,
+  &quot;featureId&quot;: &quot;FEAT-001&quot;,
+  &quot;title&quot;: &quot;Example feature&quot;,
+  &quot;config&quot;: {
+    &quot;maxIterationsPerStage&quot;: 3,
+    &quot;artifactRoot&quot;: &quot;sdlc/features&quot;
+  },
+  &quot;currentStage&quot;: &quot;product&quot;,
+  &quot;stages&quot;: {
+    &quot;product&quot;: {
+      &quot;status&quot;: &quot;in_progress&quot;,
+      &quot;iteration&quot;: 0,
+      &quot;artifact&quot;: &quot;product/prd.md&quot;,
+      &quot;artifactVersion&quot;: 0,
+      &quot;lastReview&quot;: null,
+      &quot;verdict&quot;: null
+    },
+    &quot;ux&quot;: {
+      &quot;status&quot;: &quot;pending&quot;,
+      &quot;iteration&quot;: 0,
+      &quot;artifact&quot;: &quot;ux/ux-spec.md&quot;,
+      &quot;artifactVersion&quot;: 0,
+      &quot;lastReview&quot;: null,
+      &quot;verdict&quot;: null
+    },
+    &quot;architecture&quot;: {
+      &quot;status&quot;: &quot;pending&quot;,
+      &quot;iteration&quot;: 0,
+      &quot;artifact&quot;: &quot;architecture/architecture.md&quot;,
+      &quot;artifactVersion&quot;: 0,
+      &quot;lastReview&quot;: null,
+      &quot;verdict&quot;: null
+    },
+    &quot;development&quot;: {
+      &quot;status&quot;: &quot;pending&quot;,
+      &quot;iteration&quot;: 0,
+      &quot;artifact&quot;: &quot;development/dev-report.md&quot;,
+      &quot;artifactVersion&quot;: 0,
+      &quot;lastReview&quot;: null,
+      &quot;verdict&quot;: null
+    },
+    &quot;qa&quot;: {
+      &quot;status&quot;: &quot;pending&quot;,
+      &quot;iteration&quot;: 0,
+      &quot;artifact&quot;: &quot;qa/qa-spec.md&quot;,
+      &quot;artifactVersion&quot;: 0,
+      &quot;lastReview&quot;: null,
+      &quot;verdict&quot;: null
+    },
+    &quot;security&quot;: {
+      &quot;status&quot;: &quot;pending&quot;,
+      &quot;iteration&quot;: 0,
+      &quot;artifact&quot;: &quot;security/security-report.md&quot;,
+      &quot;artifactVersion&quot;: 0,
+      &quot;lastReview&quot;: null,
+      &quot;verdict&quot;: null
+    },
+    &quot;delivery&quot;: {
+      &quot;status&quot;: &quot;pending&quot;,
+      &quot;iteration&quot;: 0,
+      &quot;artifact&quot;: &quot;delivery/handoff.md&quot;,
+      &quot;artifactVersion&quot;: 0,
+      &quot;lastReview&quot;: null,
+      &quot;verdict&quot;: null
+    }
+  },
+  &quot;history&quot;: [
+    {
+      &quot;at&quot;: &quot;2026-01-01T00:00:00Z&quot;,
+      &quot;event&quot;: &quot;feature_created&quot;,
+      &quot;stage&quot;: &quot;product&quot;
+    }
+  ]
+}
+</code></pre>
+    </section>
+    <section class="template" id="tpl-ux-spec.md">
+      <h3>ux-spec.md</h3>
+      <div class="filepath">docs/templates/ux-spec.md</div>
+      <pre class="code template-code"><code>---
+artifact: ux-spec
+feature_id: FEAT-001
+stage: ux
+version: 1
+status: draft
+author_role: ux-maker
+inputs:
+  - path: product/prd.md
+    version: 1
+created: 2026-01-01T00:00:00Z
+updated: 2026-01-01T00:00:00Z
+---
+
+# UX Specification — &lt;Feature Title&gt;
+
+## 1. UX Goals &amp; Principles
+&lt;Key UX goals aligned to the PRD and target platforms (web/mobile).&gt;
+
+## 2. Information Architecture
+&lt;Sitemap / navigation impact / entry points.&gt;
+
+## 3. User Flows
+### UF-001 — &lt;Flow Name&gt;
+**Platforms:** Web / Mobile / Both
+**Entry points:** &lt;...&gt;
+**Linked requirements:** FR-001, AC-001
+**Steps:**
+1. &lt;...&gt;
+**Decision points / branches:** &lt;...&gt;
+**Exit points:** &lt;...&gt;
+**Back/cancel behavior:** &lt;...&gt;
+
+## 4. Screen Specifications
+### SCR-001 — &lt;Screen Name&gt;
+**Platforms:** &lt;...&gt;
+**Linked flows / requirements:** UF-001, FR-001
+**Design reference:** &lt;stable link or path&gt;
+
+**Layout &amp; components:** &lt;CMP-001, spacing, responsive behavior&gt;
+
+**States:**
+| State | Behavior / appearance | Copy |
+| :--- | :--- | :--- |
+| Default | | |
+| Loading | | |
+| Empty | | |
+| Error | | |
+| Success | | |
+| Disabled / read-only | | |
+
+**Interactions:** &lt;triggers, transitions, validation timing&gt;
+
+**Microcopy:** &lt;labels, errors, confirmations, destructive-action copy&gt;
+
+## 5. Components &amp; Design Tokens
+| Component | Reused/New | Tokens / specs |
+| :--- | :--- | :--- |
+| CMP-001 | | |
+
+## 6. Responsive Behavior
+| Breakpoint | Layout / behavior changes |
+| :--- | :--- |
+
+## 7. Platform Differences (Web vs Mobile)
+&lt;Interaction, navigation, permissions, hardware, conventions.&gt;
+
+## 8. Accessibility
+- Target standard: WCAG 2.2 AA (or project standard)
+- Keyboard/focus order: &lt;...&gt;
+- Screen reader labels/announcements: &lt;...&gt;
+- Contrast and target sizes: &lt;...&gt;
+- Reduced motion: &lt;...&gt;
+
+## 9. Analytics / Instrumentation
+&lt;Events, properties, triggers.&gt;
+
+## 10. Traceability Matrix
+| FR / AC | Flow(s) | Screen(s) | Notes |
+| :--- | :--- | :--- | :--- |
+| FR-001 | | | |
+
+## 11. Open Questions &amp; Assumptions
+| ID | Question/Assumption | Owner | Status |
+| :--- | :--- | :--- | :--- |
+
+## 12. Change Log
+| Version | Date | Author | Change |
+| :--- | :--- | :--- | :--- |
+| 1 | | ux-maker | Initial draft |
+</code></pre>
+    </section>
+    </section>
+  </main>
+</div>
+</body>
+</html>

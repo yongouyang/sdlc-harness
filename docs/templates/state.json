@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "featureId": "FEAT-001",
+  "title": "Example feature",
+  "config": {
+    "maxIterationsPerStage": 3,
+    "artifactRoot": "sdlc/features"
+  },
+  "currentStage": "product",
+  "stages": {
+    "product": {
+      "status": "in_progress",
+      "iteration": 0,
+      "artifact": "product/prd.md",
+      "artifactVersion": 0,
+      "lastReview": null,
+      "verdict": null
+    },
+    "ux": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "ux/ux-spec.md",
+      "artifactVersion": 0,
+      "lastReview": null,
+      "verdict": null
+    },
+    "architecture": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "architecture/architecture.md",
+      "artifactVersion": 0,
+      "lastReview": null,
+      "verdict": null
+    },
+    "development": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "development/dev-report.md",
+      "artifactVersion": 0,
+      "lastReview": null,
+      "verdict": null
+    },
+    "qa": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "qa/qa-spec.md",
+      "artifactVersion": 0,
+      "lastReview": null,
+      "verdict": null
+    },
+    "security": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "security/security-report.md",
+      "artifactVersion": 0,
+      "lastReview": null,
+      "verdict": null
+    },
+    "delivery": {
+      "status": "pending",
+      "iteration": 0,
+      "artifact": "delivery/handoff.md",
+      "artifactVersion": 0,
+      "lastReview": null,
+      "verdict": null
+    }
+  },
+  "history": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "event": "feature_created",
+      "stage": "product"
+    }
+  ]
+}
