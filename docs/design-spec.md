@@ -1,6 +1,6 @@
 # SDLC Harness — Design Specification
 
-**Status:** Draft v0.4 (design stage)
+**Status:** Draft v0.5 (design decisions recorded)
 **Scope:** Design spec only. The reusable skill package is the next deliverable.
 
 ## 1. Purpose
@@ -102,14 +102,18 @@ Enforcement: use host-level hooks/permissions (e.g., sandboxed subagent tools, w
 
 ## 4. Operational Modes: HITL and Autonomous
 
-The feature's `operationalMode` is set in `state.json` (default `hitl`) and applies to decision authority — not to maker/checker independence or the PR risk-based approval policy. Mode may be changed mid-flight; record `mode_changed` in history with who/why.
+The feature's `operationalMode` is set in `state.json` and defaults to **`autonomous`**. It applies to decision authority — not to maker/checker independence or the PR risk-based approval policy. HITL mode is engaged only when:
+1. **Agent-initiated:** a maker or checker has a question or uncertainty that cannot be resolved from artifacts, workspace, or tools and needs an interactive human decision; or
+2. **Human-initiated:** the human operator explicitly requests HITL mode (per feature, stage, or decision).
+
+Every transition records `hitl_triggered` / `mode_changed` in history with actor, reason, scope, and timestamp.
 
 ### 4.1 Mode Definitions
 
 | Mode | Decision model | Human involvement |
 | :--- | :--- | :--- |
-| **HITL** (default) | Agents present options + recommendation; humans decide class-M and class-H decisions. Only class-L decisions are agent-made. | Human participates in interviews, approves decisions as they arise, approves G1 synchronously, and performs required human PR review (Medium/High risk). |
-| **Autonomous** | Agents make class-L and class-M decisions, record them in `decisions.md` as `DEC-###` with rationale, and present the decision register to the human reviewer. Class-H decisions still require human approval unless explicitly pre-authorized. | Human reviewer reviews the Decision Review Package at G1 (asynchronous) and receives PR decision/risk packages; may override any decision; overrides re-open affected stages. **Risk-based human PR review still applies: Low risk may be approved by PR Reviewer, Medium/High require human approval.** |
+| **HITL** (triggered or explicitly requested) | Agents present options + recommendation; humans decide class-M and class-H decisions. Only class-L decisions are agent-made. | Human participates in interviews, approves decisions as they arise, approves G1 synchronously, and performs required human PR review (Medium/High risk). |
+| **Autonomous** (default) | Agents make class-L and class-M decisions, record them in `decisions.md` as `DEC-###` with rationale, and present the decision register to the human reviewer. If an agent is uncertain or must ask a question, it triggers HITL for that decision instead of guessing. Class-H decisions still require human approval unless explicitly pre-authorized. | Human reviewer reviews the Decision Review Package at G1 (asynchronous) and receives PR decision/risk packages; may override any decision; overrides re-open affected stages. **Risk-based human PR review still applies: Low risk may be approved by PR Reviewer, Medium/High require human approval.** |
 
 In both modes the **human reviewer receives a Decision Review Package** containing:
 - accepted artifacts and versions/hashes,
@@ -142,8 +146,11 @@ In both modes the **human reviewer receives a Decision Review Package** containi
 
 ### 4.5 Switching Modes
 
-- Switching HITL → Autonomous: pending class-M decisions may be delegated to agents; record the switch.
-- Switching Autonomous → HITL: any `pending_review` decisions become blocking until human-resolved.
+- **Default / Autonomous:** agents decide class-L and class-M and record `DEC-###`; if uncertain or blocked on a question, they trigger HITL with a specific question, options, and a recommended answer.
+- **Agent-triggered HITL:** record `hitl_triggered` (actor, stage, question, scope). After the human resolves the triggered question(s), that scope returns to Autonomous unless the human chooses to keep HITL.
+- **Human-requested HITL:** the human operator can switch `operationalMode` to `hitl` or request HITL for a stage/decision at any time; record `mode_changed` with reason. Switching back to `autonomous` is explicit.
+- **Switching HITL → Autonomous:** pending class-M decisions may be delegated to agents; record the switch.
+- Any open `pending_review` class-M decisions remain visible in the Decision Review Package and may be overridden during human review.
 - Mode and gate records are in `state.json`; history is append-only. Switching mode never removes the Medium/High-risk human PR review requirement or class-H approvals.
 
 ## 5. Workflow State Machine
@@ -240,28 +247,32 @@ For PR Review, equivalent interaction happens through PR review comments/discuss
 ```text
 <project root>/
 ├── docs/
-│   └── constitution.md                  # project-level standing principles + commands
-└── sdlc/features/<feature-id>/
-    ├── brief.md
-    ├── state.json
-    ├── decisions.md                     # decision register (DEC-###)
-    ├── product/
-    │   ├── prd.md
-    │   └── reviews/po-review-01.md
-    ├── ux/
-    │   ├── ux-spec.md
-    │   └── reviews/ux-review-01.md
-    ├── architecture/
-    │   ├── architecture.md
-    │   └── reviews/arch-review-01.md
-    ├── development/
-    │   ├── dev-report.md
-    │   └── reviews/dev-review-01.md
-    ├── pr-review/
-    │   ├── pr-review.md
-    │   └── reviews/pr-review-audit-01.md
-    └── delivery/
-        └── handoff.md
+│   ├── constitution.md                  # project-level standing principles + commands
+│   └── artifacts/                      # default artifact root (project/repo-specific, configurable)
+│       └── <feature-id>/
+│           ├── brief.md
+│           ├── state.json
+│           ├── decisions.md                   # decision register (DEC-###)
+│           ├── product/
+│           │   ├── prd.md
+│           │   └── reviews/po-review-01.md
+│           ├── ux/
+│           │   ├── ux-spec.md
+│           │   └── reviews/ux-review-01.md
+│           ├── architecture/
+│           │   ├── architecture.md
+│           │   └── reviews/arch-review-01.md
+│           ├── development/
+│           │   ├── dev-report.md
+│           │   └── reviews/dev-review-01.md
+│           ├── pr-review/
+│           │   ├── pr-review.md
+│           │   └── reviews/pr-review-audit-01.md
+│           └── delivery/
+│               └── handoff.md
+```
+
+`config.artifactRoot` defaults to `docs/artifacts` **inside the host project/repo** and is configurable per project; artifacts are never stored in the `sdlc-harness` tool repo.
 ```
 
 ### 9.2 Artifact Frontmatter
@@ -293,7 +304,7 @@ Review reports additionally include `target`, `target_version`, `target_sha256`,
   "schemaVersion": 3,
   "featureId": "FEAT-001",
   "title": "Example feature",
-  "operationalMode": "hitl",
+  "operationalMode": "autonomous",
   "config": {
     "maxIterationsPerStage": 3,
     "maxLoopIterations": {
@@ -301,7 +312,7 @@ Review reports additionally include `target`, `target_version`, `target_sha256`,
       "prReviewToDev": 3,
       "prReviewToUpstream": 2
     },
-    "artifactRoot": "sdlc/features"
+    "artifactRoot": "docs/artifacts"
   },
   "constitution": { "path": "docs/constitution.md", "version": 1, "sha256": null },
   "decisions": { "path": "decisions.md", "pendingReview": 0 },
@@ -312,7 +323,7 @@ Review reports additionally include `target`, `target_version`, `target_sha256`,
   "currentStage": "product",
   "stages": { "...": "see docs/templates/state.json for the full example" },
   "history": [
-    { "at": "2026-01-01T00:00:00Z", "event": "feature_created", "stage": "product", "mode": "hitl" }
+    { "at": "2026-01-01T00:00:00Z", "event": "feature_created", "stage": "product", "mode": "autonomous" }
   ]
 }
 ```
@@ -390,7 +401,7 @@ Packaging rules:
 - Context budget: each role loads its contract, rubric, templates, `constitution.md`, `decisions.md` (filtered to its stage), and only the upstream artifacts it needs. Project commands live once in `constitution.md`.
 - Role lanes and mode rules are stated in each role prompt; host-level hooks/permissions enforce them where available and are documented as a host capability.
 - PR Review requires a **separate git worktree** (base/head commits) and read-only code access. PR feedback is posted via host PR integration (`gh`/API/MCP) when available; otherwise `feedback_posted: false` and the report is delivered to the human reviewer.
-- Mode selection is part of the entry skill: ask/config `hitl` or `autonomous`, record in `state.json`, apply decision classes and gates. Risk-based PR approval applies in both modes.
+- Mode is part of the entry skill: default `autonomous`; trigger/request `hitl` only when the model has a question/uncertainty or the human operator explicitly asks for it. Record mode transitions in `state.json` history and apply decision classes and gates. Risk-based PR approval applies in both modes.
 
 ## 11. Validating the Harness Itself
 
@@ -406,20 +417,22 @@ Pilot with 1–2 real features and track:
 
 No benchmark/scorecard platform is in scope; evaluation-harness ideas remain deferred until the workflow skill is validated.
 
-## 12. Open Decisions
+## 12. Decisions Recorded (v0.5)
 
-| # | Decision | Default / recommendation | Status |
+All previously open decisions are accepted. O4 and O9 were adjusted per user direction.
+
+| # | Decision | Recorded value | Status |
 | :--- | :--- | :--- | :--- |
-| O1 | UX stage required for non-UI features? | Skippable with recorded rationale + human approval | Proposed |
-| O2 | Engineering personas | Architect → Developer (incl. QA + Security) → PR Reviewer | Updated in v0.4; confirm |
-| O3 | Interview participant | Checker interviews artifact author; HITL routes class-M/H to human; Autonomous logs decisions for later review | Updated |
-| O4 | Artifact root location | `sdlc/features/` in the host project, configurable | Proposed |
-| O5 | Packaging | Single entry skill + on-demand references | Proposed |
-| O6 | Maker/checker identity | Different contexts; checker fresh context; model may differ | Proposed |
-| O7 | Architecture conformance | Verified inside PR Review (`PR-CONF` criteria) rather than a separate stage | Updated in v0.4; confirm |
-| O8 | Architect upstream verification authority | Architect may return PRD/UX artifacts with blocking findings | Proposed |
-| O9 | Default operational mode | `hitl`; `autonomous` opt-in per feature | Proposed |
-| O10 | Loop budgets | `makerChecker` 3, `prReviewToDev` 3, `prReviewToUpstream` 2 | Proposed |
-| O11 | G2 approval | Low risk: PR Reviewer approval auto-satisfies G2 if CI/build/tests pass and no blocking findings; Medium/High: human approval required | New in v0.4; confirm |
-| O12 | Risk rating thresholds | Objective factor checklist (complexity, blast radius, sensitive areas, verification confidence, reversibility); ambiguity defaults upward | New in v0.4; confirm |
-| O13 | PR feedback integration | Post to PR via host integration when available; otherwise structured report with `feedback_posted: false` | New in v0.4; confirm |
+| O1 | UX stage required for non-UI features? | Skippable with recorded rationale + human approval | Accepted |
+| O2 | Engineering personas | Architect → Developer (QA + Security embedded) → PR Reviewer | Accepted |
+| O3 | Interview participant | Checker interviews artifact author; HITL routes class-M/H to human; Autonomous logs decisions for later review | Accepted |
+| O4 | Artifact root location | Project/repo-specific root inside the host project, not tied to the `sdlc-harness` repo. **Default: `./docs/artifacts/<feature-id>/`**, configurable per project. | Accepted (adjusted) |
+| O5 | Packaging | Single entry skill + on-demand references | Accepted |
+| O6 | Maker/checker identity | Different contexts; checker fresh context; model may differ | Accepted |
+| O7 | Architecture conformance | Verified inside PR Review (`PR-CONF` criteria) rather than a separate stage | Accepted |
+| O8 | Architect upstream verification authority | Architect may return PRD/UX artifacts with blocking findings | Accepted |
+| O9 | Default operational mode | **Default: `autonomous`.** HITL is engaged only when (a) the LLM model has a question or uncertainty that cannot be resolved from artifacts/workspace/tools, or (b) the human operator explicitly requests HITL mode (per feature/stage/decision). Record trigger/switch in history. | Accepted (adjusted) |
+| O10 | Loop budgets | `makerChecker` 3, `prReviewToDev` 3, `prReviewToUpstream` 2 | Accepted |
+| O11 | G2 approval | Low risk: PR Reviewer approval auto-satisfies G2 if CI/build/tests pass and no blocking findings; Medium/High: human approval required | Accepted |
+| O12 | Risk rating thresholds | Objective factor checklist (complexity, blast radius, sensitive areas, verification confidence, reversibility); highest triggered factor wins; ambiguity defaults upward | Accepted |
+| O13 | PR feedback integration | Post to PR via host integration when available; otherwise structured report with `feedback_posted: false` | Accepted |

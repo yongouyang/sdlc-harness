@@ -322,12 +322,12 @@ def main():
   </nav>
   <main>
     <header class="hero">
-      <h1>SDLC Harness — Design Review (v0.4)</h1>
+      <h1>SDLC Harness — Design Review (v0.5)</h1>
       <p>PO → UX → Architecture → Development (QA + Security embedded) → PR Reviewer (separate worktree, risk-rated PR approval) → Delivery, with HITL / Autonomous modes and evidence-bound gates.</p>
       <div class="meta">Generated {generated} · Sources: docs/design-spec.md · docs/rubrics.md · docs/templates/*</div>
     </header>
     <div class="note">
-      <strong>Review focus:</strong> confirm the open decisions in Design Spec §12 — especially the PR Reviewer risk-rating thresholds, Low-risk auto-approval policy, and HITL vs Autonomous defaults — before the skill package is built.
+      <strong>Status:</strong> all design decisions O1–O13 are recorded in Design Spec §12 (default mode <code>autonomous</code>; artifact root <code>./docs/artifacts</code>). Next step: build the reusable skill package.
     </div>
     <section class="block" id="design-spec">
       {spec_html}

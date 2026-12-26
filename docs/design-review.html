@@ -64,7 +64,7 @@
     <div class="nav-title">SDLC Harness</div>
     <h2>Design Review</h2>
     <a class="toc-l1" href="#design-spec">Design Spec</a>
-    <a class="toc-l1" href="#spec-sdlc-harness-design-specification">SDLC Harness — Design Specification</a><a class="toc-l2" href="#spec-1-purpose">1. Purpose</a><a class="toc-l2" href="#spec-2-core-principles">2. Core Principles</a><a class="toc-l2" href="#spec-3-roles-and-stages">3. Roles and Stages</a><a class="toc-l3" href="#spec-3-1-role-capability-matrix-lanes">3.1 Role Capability Matrix (Lanes)</a><a class="toc-l2" href="#spec-4-operational-modes-hitl-and-autonomous">4. Operational Modes: HITL and Autonomous</a><a class="toc-l3" href="#spec-4-1-mode-definitions">4.1 Mode Definitions</a><a class="toc-l3" href="#spec-4-2-decision-classes">4.2 Decision Classes</a><a class="toc-l3" href="#spec-4-3-decision-register-and-review">4.3 Decision Register and Review</a><a class="toc-l3" href="#spec-4-4-human-gates">4.4 Human Gates</a><a class="toc-l3" href="#spec-4-5-switching-modes">4.5 Switching Modes</a><a class="toc-l2" href="#spec-5-workflow-state-machine">5. Workflow State Machine</a><a class="toc-l2" href="#spec-6-stage-contract-template">6. Stage Contract Template</a><a class="toc-l2" href="#spec-7-interrogation-protocol">7. Interrogation Protocol</a><a class="toc-l3" href="#spec-7-1-gate-review-written-deterministic">7.1 Gate Review (written, deterministic)</a><a class="toc-l3" href="#spec-7-2-interrogation-interview-interactive-round-based">7.2 Interrogation Interview (interactive, round-based)</a><a class="toc-l2" href="#spec-8-iteration-loop-budgets-and-escalation">8. Iteration, Loop Budgets, and Escalation</a><a class="toc-l2" href="#spec-9-artifact-storage-and-schemas">9. Artifact Storage and Schemas</a><a class="toc-l3" href="#spec-9-1-directory-layout">9.1 Directory Layout</a><a class="toc-l3" href="#spec-9-2-artifact-frontmatter">9.2 Artifact Frontmatter</a><a class="toc-l3" href="#spec-9-3-state-file-state-json">9.3 State File (state.json)</a><a class="toc-l3" href="#spec-9-4-id-and-traceability-conventions">9.4 ID and Traceability Conventions</a><a class="toc-l3" href="#spec-9-5-gate-binding-and-invalidation">9.5 Gate Binding and Invalidation</a><a class="toc-l2" href="#spec-10-skill-packaging-next-deliverable">10. Skill Packaging (Next Deliverable)</a><a class="toc-l2" href="#spec-11-validating-the-harness-itself">11. Validating the Harness Itself</a><a class="toc-l2" href="#spec-12-open-decisions">12. Open Decisions</a>
+    <a class="toc-l1" href="#spec-sdlc-harness-design-specification">SDLC Harness — Design Specification</a><a class="toc-l2" href="#spec-1-purpose">1. Purpose</a><a class="toc-l2" href="#spec-2-core-principles">2. Core Principles</a><a class="toc-l2" href="#spec-3-roles-and-stages">3. Roles and Stages</a><a class="toc-l3" href="#spec-3-1-role-capability-matrix-lanes">3.1 Role Capability Matrix (Lanes)</a><a class="toc-l2" href="#spec-4-operational-modes-hitl-and-autonomous">4. Operational Modes: HITL and Autonomous</a><a class="toc-l3" href="#spec-4-1-mode-definitions">4.1 Mode Definitions</a><a class="toc-l3" href="#spec-4-2-decision-classes">4.2 Decision Classes</a><a class="toc-l3" href="#spec-4-3-decision-register-and-review">4.3 Decision Register and Review</a><a class="toc-l3" href="#spec-4-4-human-gates">4.4 Human Gates</a><a class="toc-l3" href="#spec-4-5-switching-modes">4.5 Switching Modes</a><a class="toc-l2" href="#spec-5-workflow-state-machine">5. Workflow State Machine</a><a class="toc-l2" href="#spec-6-stage-contract-template">6. Stage Contract Template</a><a class="toc-l2" href="#spec-7-interrogation-protocol">7. Interrogation Protocol</a><a class="toc-l3" href="#spec-7-1-gate-review-written-deterministic">7.1 Gate Review (written, deterministic)</a><a class="toc-l3" href="#spec-7-2-interrogation-interview-interactive-round-based">7.2 Interrogation Interview (interactive, round-based)</a><a class="toc-l2" href="#spec-8-iteration-loop-budgets-and-escalation">8. Iteration, Loop Budgets, and Escalation</a><a class="toc-l2" href="#spec-9-artifact-storage-and-schemas">9. Artifact Storage and Schemas</a><a class="toc-l3" href="#spec-9-1-directory-layout">9.1 Directory Layout</a><a class="toc-l3" href="#spec-9-2-artifact-frontmatter">9.2 Artifact Frontmatter</a><a class="toc-l3" href="#spec-9-3-state-file-state-json">9.3 State File (state.json)</a><a class="toc-l3" href="#spec-9-4-id-and-traceability-conventions">9.4 ID and Traceability Conventions</a><a class="toc-l3" href="#spec-9-5-gate-binding-and-invalidation">9.5 Gate Binding and Invalidation</a><a class="toc-l2" href="#spec-10-skill-packaging-next-deliverable">10. Skill Packaging (Next Deliverable)</a><a class="toc-l2" href="#spec-11-validating-the-harness-itself">11. Validating the Harness Itself</a><a class="toc-l2" href="#spec-12-decisions-recorded-v0-5">12. Decisions Recorded (v0.5)</a>
     <div class="group-sep"></div>
     <a class="toc-l1" href="#rubrics">Rubrics &amp; Interrogation</a>
     <a class="toc-l1" href="#rub-stage-rubrics-and-interrogation-banks">Stage Rubrics and Interrogation Banks</a><a class="toc-l2" href="#rub-0-universal-cross-stage-criteria">0. Universal Cross-Stage Criteria</a><a class="toc-l2" href="#rub-1-product-stage-po-maker-po-checker">1. Product Stage (PO Maker → PO Checker)</a><a class="toc-l3" href="#rub-1-1-gate-rubric">1.1 Gate Rubric</a><a class="toc-l3" href="#rub-1-2-interrogation-focus">1.2 Interrogation Focus</a><a class="toc-l2" href="#rub-2-ux-stage-ux-maker-ux-checker">2. UX Stage (UX Maker → UX Checker)</a><a class="toc-l3" href="#rub-2-1-gate-rubric">2.1 Gate Rubric</a><a class="toc-l3" href="#rub-2-2-interrogation-focus">2.2 Interrogation Focus</a><a class="toc-l2" href="#rub-3-architecture-stage-architect-maker-architect-checker">3. Architecture Stage (Architect Maker → Architect Checker)</a><a class="toc-l3" href="#rub-3-1-gate-rubric">3.1 Gate Rubric</a><a class="toc-l3" href="#rub-3-2-interrogation-focus">3.2 Interrogation Focus</a><a class="toc-l2" href="#rub-4-development-stage-developer-maker-developer-checker-includes-qa-security">4. Development Stage (Developer Maker → Developer Checker; includes QA &amp; Security)</a><a class="toc-l3" href="#rub-4-1-implementation-test-rubric">4.1 Implementation &amp; Test Rubric</a><a class="toc-l3" href="#rub-4-2-qa-verification-rubric-embedded-in-developer">4.2 QA Verification Rubric (embedded in Developer)</a><a class="toc-l3" href="#rub-4-3-security-verification-rubric-embedded-in-developer">4.3 Security Verification Rubric (embedded in Developer)</a><a class="toc-l3" href="#rub-4-4-interrogation-focus">4.4 Interrogation Focus</a><a class="toc-l2" href="#rub-5-pr-review-stage-pr-reviewer-maker-pr-reviewer-checker">5. PR Review Stage (PR Reviewer Maker → PR Reviewer Checker)</a><a class="toc-l3" href="#rub-5-1-independent-review-evidence-rubric">5.1 Independent Review &amp; Evidence Rubric</a><a class="toc-l3" href="#rub-5-2-architecture-conformance-verified-in-pr-review">5.2 Architecture Conformance (verified in PR Review)</a><a class="toc-l3" href="#rub-5-3-risk-rating-rubric">5.3 Risk Rating Rubric</a><a class="toc-l3" href="#rub-5-4-approval-policy-matrix">5.4 Approval Policy Matrix</a><a class="toc-l3" href="#rub-5-5-pr-feedback-interrogation-focus">5.5 PR Feedback &amp; Interrogation Focus</a><a class="toc-l2" href="#rub-6-decision-register-governance-all-stages">6. Decision Register Governance (all stages)</a><a class="toc-l2" href="#rub-7-cross-stage-checker-rules">7. Cross-Stage Checker Rules</a>
@@ -77,16 +77,16 @@
   </nav>
   <main>
     <header class="hero">
-      <h1>SDLC Harness — Design Review (v0.4)</h1>
+      <h1>SDLC Harness — Design Review (v0.5)</h1>
       <p>PO → UX → Architecture → Development (QA + Security embedded) → PR Reviewer (separate worktree, risk-rated PR approval) → Delivery, with HITL / Autonomous modes and evidence-bound gates.</p>
-      <div class="meta">Generated 2026-12-26 23:56 · Sources: docs/design-spec.md · docs/rubrics.md · docs/templates/*</div>
+      <div class="meta">Generated 2026-12-27 00:07 · Sources: docs/design-spec.md · docs/rubrics.md · docs/templates/*</div>
     </header>
     <div class="note">
-      <strong>Review focus:</strong> confirm the open decisions in Design Spec §12 — especially the PR Reviewer risk-rating thresholds, Low-risk auto-approval policy, and HITL vs Autonomous defaults — before the skill package is built.
+      <strong>Status:</strong> all design decisions O1–O13 are recorded in Design Spec §12 (default mode <code>autonomous</code>; artifact root <code>./docs/artifacts</code>). Next step: build the reusable skill package.
     </div>
     <section class="block" id="design-spec">
       <h1 id="spec-sdlc-harness-design-specification">SDLC Harness — Design Specification</h1>
-<p><strong>Status:</strong> Draft v0.4 (design stage) <strong>Scope:</strong> Design spec only. The reusable skill package is the next deliverable.</p>
+<p><strong>Status:</strong> Draft v0.5 (design decisions recorded) <strong>Scope:</strong> Design spec only. The reusable skill package is the next deliverable.</p>
 <h2 id="spec-1-purpose">1. Purpose</h2>
 <p><code>sdlc-harness</code> is a reusable, agent- and model-agnostic workflow pattern for moving a feature from idea to delivery through explicit persona stages:</p>
 <ol><li><strong>Product Owner (PO)</strong> — turns a feature brief into functional specifications.</li><li><strong>UX Designer</strong> — turns the functional specs into web and mobile designs, flows, and interaction specifications.</li><li><strong>Engineering &amp; Delivery</strong> — composed of three personas:</li></ol>
@@ -138,12 +138,14 @@
 </tbody></table></div>
 <p>Enforcement: use host-level hooks/permissions (e.g., sandboxed subagent tools, write path restrictions, separate worktree) where available. Where enforcement is unavailable, checkers must verify no out-of-lane files changed and report it as a blocking finding. The PR Reviewer must record the worktree path and base/head commit SHAs used for the review.</p>
 <h2 id="spec-4-operational-modes-hitl-and-autonomous">4. Operational Modes: HITL and Autonomous</h2>
-<p>The feature&#x27;s <code>operationalMode</code> is set in <code>state.json</code> (default <code>hitl</code>) and applies to decision authority — not to maker/checker independence or the PR risk-based approval policy. Mode may be changed mid-flight; record <code>mode_changed</code> in history with who/why.</p>
+<p>The feature&#x27;s <code>operationalMode</code> is set in <code>state.json</code> and defaults to <strong><code>autonomous</code></strong>. It applies to decision authority — not to maker/checker independence or the PR risk-based approval policy. HITL mode is engaged only when:</p>
+<ol><li><strong>Agent-initiated:</strong> a maker or checker has a question or uncertainty that cannot be resolved from artifacts, workspace, or tools and needs an interactive human decision; or</li><li><strong>Human-initiated:</strong> the human operator explicitly requests HITL mode (per feature, stage, or decision).</li></ol>
+<p>Every transition records <code>hitl_triggered</code> / <code>mode_changed</code> in history with actor, reason, scope, and timestamp.</p>
 <h3 id="spec-4-1-mode-definitions">4.1 Mode Definitions</h3>
 <div class="table-wrap"><table>
 <thead><tr><th style="text-align:left">Mode</th><th style="text-align:left">Decision model</th><th style="text-align:left">Human involvement</th></tr></thead><tbody>
-<tr><td style="text-align:left"><strong>HITL</strong> (default)</td><td style="text-align:left">Agents present options + recommendation; humans decide class-M and class-H decisions. Only class-L decisions are agent-made.</td><td style="text-align:left">Human participates in interviews, approves decisions as they arise, approves G1 synchronously, and performs required human PR review (Medium/High risk).</td></tr>
-<tr><td style="text-align:left"><strong>Autonomous</strong></td><td style="text-align:left">Agents make class-L and class-M decisions, record them in <code>decisions.md</code> as <code>DEC-###</code> with rationale, and present the decision register to the human reviewer. Class-H decisions still require human approval unless explicitly pre-authorized.</td><td style="text-align:left">Human reviewer reviews the Decision Review Package at G1 (asynchronous) and receives PR decision/risk packages; may override any decision; overrides re-open affected stages. <strong>Risk-based human PR review still applies: Low risk may be approved by PR Reviewer, Medium/High require human approval.</strong></td></tr>
+<tr><td style="text-align:left"><strong>HITL</strong> (triggered or explicitly requested)</td><td style="text-align:left">Agents present options + recommendation; humans decide class-M and class-H decisions. Only class-L decisions are agent-made.</td><td style="text-align:left">Human participates in interviews, approves decisions as they arise, approves G1 synchronously, and performs required human PR review (Medium/High risk).</td></tr>
+<tr><td style="text-align:left"><strong>Autonomous</strong> (default)</td><td style="text-align:left">Agents make class-L and class-M decisions, record them in <code>decisions.md</code> as <code>DEC-###</code> with rationale, and present the decision register to the human reviewer. If an agent is uncertain or must ask a question, it triggers HITL for that decision instead of guessing. Class-H decisions still require human approval unless explicitly pre-authorized.</td><td style="text-align:left">Human reviewer reviews the Decision Review Package at G1 (asynchronous) and receives PR decision/risk packages; may override any decision; overrides re-open affected stages. <strong>Risk-based human PR review still applies: Low risk may be approved by PR Reviewer, Medium/High require human approval.</strong></td></tr>
 </tbody></table></div>
 <p>In both modes the <strong>human reviewer receives a Decision Review Package</strong> containing:</p>
 <ul><li>accepted artifacts and versions/hashes,</li><li><code>decisions.md</code> filtered to medium/high risk and <code>pending_review</code> decisions,</li><li>unresolved questions/assumptions and escalation items,</li><li>verdicts, open advisory findings, PR risk rating, and PR feedback summary.</li></ul>
@@ -163,7 +165,7 @@
 <tr><td style="text-align:left"><strong>G2 — PR merge / release approval</strong></td><td style="text-align:left">After PR Review completes and verdict is issued.</td><td style="text-align:left">Low risk + checks green + no blocking findings → PR Reviewer approval auto-satisfies G2. Medium/High → human approval required (targeted for Medium; impact/quality review for High).</td><td style="text-align:left">Same risk-based rule: Low may be auto-approved by PR Reviewer; Medium/High require human approval.</td></tr>
 </tbody></table></div>
 <h3 id="spec-4-5-switching-modes">4.5 Switching Modes</h3>
-<ul><li>Switching HITL → Autonomous: pending class-M decisions may be delegated to agents; record the switch.</li><li>Switching Autonomous → HITL: any <code>pending_review</code> decisions become blocking until human-resolved.</li><li>Mode and gate records are in <code>state.json</code>; history is append-only. Switching mode never removes the Medium/High-risk human PR review requirement or class-H approvals.</li></ul>
+<ul><li><strong>Default / Autonomous:</strong> agents decide class-L and class-M and record <code>DEC-###</code>; if uncertain or blocked on a question, they trigger HITL with a specific question, options, and a recommended answer.</li><li><strong>Agent-triggered HITL:</strong> record <code>hitl_triggered</code> (actor, stage, question, scope). After the human resolves the triggered question(s), that scope returns to Autonomous unless the human chooses to keep HITL.</li><li><strong>Human-requested HITL:</strong> the human operator can switch <code>operationalMode</code> to <code>hitl</code> or request HITL for a stage/decision at any time; record <code>mode_changed</code> with reason. Switching back to <code>autonomous</code> is explicit.</li><li><strong>Switching HITL → Autonomous:</strong> pending class-M decisions may be delegated to agents; record the switch.</li><li>Any open <code>pending_review</code> class-M decisions remain visible in the Decision Review Package and may be overridden during human review.</li><li>Mode and gate records are in <code>state.json</code>; history is append-only. Switching mode never removes the Medium/High-risk human PR review requirement or class-H approvals.</li></ul>
 <h2 id="spec-5-workflow-state-machine">5. Workflow State Machine</h2>
 <pre class="code"><code>BRIEF
   └─► PO_MAKE ─► PO_CHECK ─[PASS]─► UX_MAKE ─► UX_CHECK ─[PASS]─► ARCH_MAKE ─► ARCH_CHECK ─[PASS]─► G1
@@ -211,129 +213,124 @@ BLOCKED / budget exhausted / class-H escalation ──► human reviewer (pause 
 <h3 id="spec-9-1-directory-layout">9.1 Directory Layout</h3>
 <pre class="code"><code>&lt;project root&gt;/
 ├── docs/
-│   └── constitution.md                  # project-level standing principles + commands
-└── sdlc/features/&lt;feature-id&gt;/
-    ├── brief.md
-    ├── state.json
-    ├── decisions.md                     # decision register (DEC-###)
-    ├── product/
-    │   ├── prd.md
-    │   └── reviews/po-review-01.md
-    ├── ux/
-    │   ├── ux-spec.md
-    │   └── reviews/ux-review-01.md
-    ├── architecture/
-    │   ├── architecture.md
-    │   └── reviews/arch-review-01.md
-    ├── development/
-    │   ├── dev-report.md
-    │   └── reviews/dev-review-01.md
-    ├── pr-review/
-    │   ├── pr-review.md
-    │   └── reviews/pr-review-audit-01.md
-    └── delivery/
-        └── handoff.md</code></pre>
-<h3 id="spec-9-2-artifact-frontmatter">9.2 Artifact Frontmatter</h3>
-<pre class="code"><code>---
-artifact: prd   # brief | prd | ux-spec | architecture | dev-report | pr-review | review | handoff | decisions | constitution
-feature_id: FEAT-001
-stage: product  # intake | product | ux | architecture | development | prReview | delivery | cross-stage
-version: 1      # increments on every maker revision
-status: draft   # draft | in_review | accepted | rejected
-author_role: po-maker
-inputs:
-  - path: brief.md
-    version: 1
-  - path: docs/constitution.md
-    version: 1
-created: 2026-01-01T00:00:00Z
-updated: 2026-01-01T00:00:00Z
----</code></pre>
-<p>Review reports additionally include <code>target</code>, <code>target_version</code>, <code>target_sha256</code>, <code>commit_sha</code>, <code>iteration</code>, <code>verdict</code>, <code>reviewer_role</code>. PR review artifacts additionally include <code>base_commit_sha</code>, <code>head_commit_sha</code>, <code>worktree</code>, <code>risk_rating</code>, <code>pr_url</code>, and <code>feedback_posted</code>.</p>
-<h3 id="spec-9-3-state-file-state-json">9.3 State File (<code>state.json</code>)</h3>
-<pre class="code"><code>{
-  &quot;schemaVersion&quot;: 3,
-  &quot;featureId&quot;: &quot;FEAT-001&quot;,
-  &quot;title&quot;: &quot;Example feature&quot;,
-  &quot;operationalMode&quot;: &quot;hitl&quot;,
-  &quot;config&quot;: {
-    &quot;maxIterationsPerStage&quot;: 3,
-    &quot;maxLoopIterations&quot;: {
-      &quot;makerChecker&quot;: 3,
-      &quot;prReviewToDev&quot;: 3,
-      &quot;prReviewToUpstream&quot;: 2
-    },
-    &quot;artifactRoot&quot;: &quot;sdlc/features&quot;
-  },
-  &quot;constitution&quot;: { &quot;path&quot;: &quot;docs/constitution.md&quot;, &quot;version&quot;: 1, &quot;sha256&quot;: null },
-  &quot;decisions&quot;: { &quot;path&quot;: &quot;decisions.md&quot;, &quot;pendingReview&quot;: 0 },
-  &quot;humanGates&quot;: {
-    &quot;G1&quot;: { &quot;status&quot;: &quot;pending&quot;, &quot;reviewedBy&quot;: null, &quot;reviewedAt&quot;: null },
-    &quot;G2&quot;: { &quot;status&quot;: &quot;pending&quot;, &quot;reviewedBy&quot;: null, &quot;reviewedAt&quot;: null, &quot;riskRating&quot;: null, &quot;approvalMode&quot;: null }
-  },
-  &quot;currentStage&quot;: &quot;product&quot;,
-  &quot;stages&quot;: { &quot;...&quot;: &quot;see docs/templates/state.json for the full example&quot; },
-  &quot;history&quot;: [
-    { &quot;at&quot;: &quot;2026-01-01T00:00:00Z&quot;, &quot;event&quot;: &quot;feature_created&quot;, &quot;stage&quot;: &quot;product&quot;, &quot;mode&quot;: &quot;hitl&quot; }
-  ]
-}</code></pre>
-<p>Stages: <code>product</code>, <code>ux</code>, <code>architecture</code>, <code>development</code>, <code>prReview</code>, <code>delivery</code>. Stage entries carry <code>status</code>, <code>iteration</code>, <code>artifact</code>, <code>artifactVersion</code>, <code>artifactHash</code>, <code>commitSha</code> (where relevant), <code>lastReview</code>, <code>verdict</code>; <code>prReview</code> carries <code>riskRating</code>, <code>baseCommitSha</code>, <code>headCommitSha</code>, <code>worktree</code>, <code>prUrl</code>, <code>feedbackPosted</code>. Stage statuses: <code>pending | in_progress | in_review | needs_work | accepted | skipped | blocked</code>. Gate statuses: <code>pending | approved | changes_requested | rejected | auto_approved</code>. Full example: <a href="templates/state.json"><code>templates/state.json</code></a>.</p>
-<h3 id="spec-9-4-id-and-traceability-conventions">9.4 ID and Traceability Conventions</h3>
-<ul><li>Requirements: <code>FR-001</code>; acceptance criteria: <code>AC-001</code>.</li><li>UX: flows <code>UF-001</code>, screens <code>SCR-001</code>, components <code>CMP-001</code>.</li><li>Architecture: blocks <code>BLK-001</code>, contracts <code>CON-001</code>, architecture decisions <code>ADR-001</code>.</li><li>Engineering: tasks <code>TASK-001</code>, tests <code>TEST-001</code>, QA defects <code>DEF-001</code>, threats <code>THR-001</code>, vulnerabilities <code>VUL-001</code>.</li><li>PR review findings: <code>PRF-001</code>; cross-stage decisions: <code>DEC-001</code>.</li><li>Traceability rules:</li><li>Every <code>FR-###</code> has ≥ 1 testable <code>AC-###</code>.</li><li>Every <code>FR-###</code>/<code>AC-###</code> maps to UX flow/screen unless UX skipped.</li><li>Every UX screen/flow maps to ≥ 1 <code>FR-###</code> or is explicitly supporting/brand.</li><li>Every <code>FR-###</code>, <code>AC-###</code>, and UX element maps to ≥ 1 block and contract where applicable.</li><li>Every <code>FR-###</code> and contract maps to ≥ 1 task and ≥ 1 automated test.</li><li>Every <code>AC-###</code> maps to automated test coverage and execution evidence in <code>dev-report.md</code>; gaps have approved waivers.</li><li>Every threat has mitigation mapped to a block/control or accepted risk; every vulnerability has severity/owner/status; <code>DEF-###</code> has severity/owner/status.</li><li>Every PR Review finding (<code>PRF-###</code>) maps to a file/line and, where applicable, <code>FR-###</code>/<code>AC-###</code>/<code>BLK-###</code>; PR risk rating cites rubric factors.</li><li>Every consequential decision has a <code>DEC-###</code> linked to affected artifacts; every deviation from constitution/architecture has a decision record.</li><li>Orphan IDs fail the relevant gate.</li></ul>
-<h3 id="spec-9-5-gate-binding-and-invalidation">9.5 Gate Binding and Invalidation</h3>
-<ul><li><code>artifactHash</code> is SHA-256 of the artifact file (or canonical artifact bundle) recorded at review time; <code>commit_sha</code> is recorded for implementation, development review, and PR review.</li><li>A checker/PR Reviewer must confirm the hash/SHA matches the current artifact or PR head before recording a verdict.</li><li>Editing an accepted artifact bumps <code>version</code>, changes the hash, and re-opens its stage, invalidating downstream passes that depended on it.</li><li>A new commit pushed to the PR after PR Review invalidates the risk rating and approval; PR Review must be re-run on the new head commit.</li><li>Human override of a decision, risk rating, or approval triggers the same invalidation/re-open for affected stages.</li></ul>
-<h2 id="spec-10-skill-packaging-next-deliverable">10. Skill Packaging (Next Deliverable)</h2>
-<p>Target format: Agent Skills (<code>SKILL.md</code> directory), portable across Pi, Claude Code, and other Agent Skills hosts.</p>
-<p>Proposed layout:</p>
-<pre class="code"><code>skills/sdlc-harness/
-├── SKILL.md                      # entry/router: mode selection, stage &amp; role, next step
-├── references/
-│   ├── operational-modes.md
-│   ├── decision-governance.md
-│   ├── pr-review-policy.md
-│   ├── stages/product.md
-│   ├── stages/ux.md
-│   ├── stages/architecture.md
-│   ├── stages/development.md
-│   ├── stages/pr-review.md
-│   ├── interrogation.md
-│   ├── rubrics.md
-│   └── state-and-artifacts.md
-└── templates/
-    ├── constitution.md
-    ├── decisions.md
-    ├── brief.md
-    ├── prd.md
-    ├── ux-spec.md
-    ├── architecture.md
-    ├── dev-report.md
-    ├── pr-review.md
-    ├── review-report.md
-    ├── handoff.md
-    └── state.json</code></pre>
-<p>Packaging rules:</p>
-<ul><li>Single entry skill with on-demand references so only the active stage/rubric loads.</li><li>Context budget: each role loads its contract, rubric, templates, <code>constitution.md</code>, <code>decisions.md</code> (filtered to its stage), and only the upstream artifacts it needs. Project commands live once in <code>constitution.md</code>.</li><li>Role lanes and mode rules are stated in each role prompt; host-level hooks/permissions enforce them where available and are documented as a host capability.</li><li>PR Review requires a <strong>separate git worktree</strong> (base/head commits) and read-only code access. PR feedback is posted via host PR integration (<code>gh</code>/API/MCP) when available; otherwise <code>feedback_posted: false</code> and the report is delivered to the human reviewer.</li><li>Mode selection is part of the entry skill: ask/config <code>hitl</code> or <code>autonomous</code>, record in <code>state.json</code>, apply decision classes and gates. Risk-based PR approval applies in both modes.</li></ul>
-<h2 id="spec-11-validating-the-harness-itself">11. Validating the Harness Itself</h2>
-<p>Pilot with 1–2 real features and track:</p>
-<ul><li><strong>First-pass gate rate</strong> per stage (iteration 1 pass rate).</li><li><strong>Iterations per loop</strong> and recurring findings (rubric/template improvement signals).</li><li><strong>Escaped defects</strong> caught by PR Review or after merge that earlier checks missed.</li><li><strong>PR review rework rate</strong> (<code>CHANGES_REQUESTED</code> rate) and finding resolution time.</li><li><strong>Risk rating distribution and accuracy</strong> — post-merge defects/reverts by risk level; Low-risk auto-approval accuracy; Medium/High human review findings.</li><li><strong>Human review turnaround</strong> for Medium/High PRs and <strong>override rate</strong> for risk ratings/decisions.</li><li><strong>Gate invalidation rate</strong> (edits/commits after PASS/approval), <strong>handoff rework</strong>, and cycle time per stage.</li></ul>
-<p>No benchmark/scorecard platform is in scope; evaluation-harness ideas remain deferred until the workflow skill is validated.</p>
-<h2 id="spec-12-open-decisions">12. Open Decisions</h2>
-<div class="table-wrap"><table>
-<thead><tr><th style="text-align:left">#</th><th style="text-align:left">Decision</th><th style="text-align:left">Default / recommendation</th><th style="text-align:left">Status</th></tr></thead><tbody>
-<tr><td style="text-align:left">O1</td><td style="text-align:left">UX stage required for non-UI features?</td><td style="text-align:left">Skippable with recorded rationale + human approval</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O2</td><td style="text-align:left">Engineering personas</td><td style="text-align:left">Architect → Developer (incl. QA + Security) → PR Reviewer</td><td style="text-align:left">Updated in v0.4; confirm</td></tr>
-<tr><td style="text-align:left">O3</td><td style="text-align:left">Interview participant</td><td style="text-align:left">Checker interviews artifact author; HITL routes class-M/H to human; Autonomous logs decisions for later review</td><td style="text-align:left">Updated</td></tr>
-<tr><td style="text-align:left">O4</td><td style="text-align:left">Artifact root location</td><td style="text-align:left"><code>sdlc/features/</code> in the host project, configurable</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O5</td><td style="text-align:left">Packaging</td><td style="text-align:left">Single entry skill + on-demand references</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O6</td><td style="text-align:left">Maker/checker identity</td><td style="text-align:left">Different contexts; checker fresh context; model may differ</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O7</td><td style="text-align:left">Architecture conformance</td><td style="text-align:left">Verified inside PR Review (<code>PR-CONF</code> criteria) rather than a separate stage</td><td style="text-align:left">Updated in v0.4; confirm</td></tr>
-<tr><td style="text-align:left">O8</td><td style="text-align:left">Architect upstream verification authority</td><td style="text-align:left">Architect may return PRD/UX artifacts with blocking findings</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O9</td><td style="text-align:left">Default operational mode</td><td style="text-align:left"><code>hitl</code>; <code>autonomous</code> opt-in per feature</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O10</td><td style="text-align:left">Loop budgets</td><td style="text-align:left"><code>makerChecker</code> 3, <code>prReviewToDev</code> 3, <code>prReviewToUpstream</code> 2</td><td style="text-align:left">Proposed</td></tr>
-<tr><td style="text-align:left">O11</td><td style="text-align:left">G2 approval</td><td style="text-align:left">Low risk: PR Reviewer approval auto-satisfies G2 if CI/build/tests pass and no blocking findings; Medium/High: human approval required</td><td style="text-align:left">New in v0.4; confirm</td></tr>
-<tr><td style="text-align:left">O12</td><td style="text-align:left">Risk rating thresholds</td><td style="text-align:left">Objective factor checklist (complexity, blast radius, sensitive areas, verification confidence, reversibility); ambiguity defaults upward</td><td style="text-align:left">New in v0.4; confirm</td></tr>
-<tr><td style="text-align:left">O13</td><td style="text-align:left">PR feedback integration</td><td style="text-align:left">Post to PR via host integration when available; otherwise structured report with <code>feedback_posted: false</code></td><td style="text-align:left">New in v0.4; confirm</td></tr>
-</tbody></table></div>
+│   ├── constitution.md                  # project-level standing principles + commands
+│   └── artifacts/                      # default artifact root (project/repo-specific, configurable)
+│       └── &lt;feature-id&gt;/
+│           ├── brief.md
+│           ├── state.json
+│           ├── decisions.md                   # decision register (DEC-###)
+│           ├── product/
+│           │   ├── prd.md
+│           │   └── reviews/po-review-01.md
+│           ├── ux/
+│           │   ├── ux-spec.md
+│           │   └── reviews/ux-review-01.md
+│           ├── architecture/
+│           │   ├── architecture.md
+│           │   └── reviews/arch-review-01.md
+│           ├── development/
+│           │   ├── dev-report.md
+│           │   └── reviews/dev-review-01.md
+│           ├── pr-review/
+│           │   ├── pr-review.md
+│           │   └── reviews/pr-review-audit-01.md
+│           └── delivery/
+│               └── handoff.md</code></pre>
+<p><code>config.artifactRoot</code> defaults to <code>docs/artifacts</code> <strong>inside the host project/repo</strong> and is configurable per project; artifacts are never stored in the <code>sdlc-harness</code> tool repo.</p>
+<pre class="code"><code>
+### 9.2 Artifact Frontmatter
+</code></pre>
+<hr>
+<p>artifact: prd   # brief | prd | ux-spec | architecture | dev-report | pr-review | review | handoff | decisions | constitution feature_id: FEAT-001 stage: product  # intake | product | ux | architecture | development | prReview | delivery | cross-stage version: 1      # increments on every maker revision status: draft   # draft | in_review | accepted | rejected author_role: po-maker inputs:</p>
+<ul><li>path: brief.md version: 1</li><li>path: docs/constitution.md version: 1 created: 2026-01-01T00:00:00Z updated: 2026-01-01T00:00:00Z ---</li></ul>
+<pre class="code"><code>
+Review reports additionally include `target`, `target_version`, `target_sha256`, `commit_sha`, `iteration`, `verdict`, `reviewer_role`. PR review artifacts additionally include `base_commit_sha`, `head_commit_sha`, `worktree`, `risk_rating`, `pr_url`, and `feedback_posted`.
+
+### 9.3 State File (`state.json`)
+</code></pre>
+<p>{ &quot;schemaVersion&quot;: 3, &quot;featureId&quot;: &quot;FEAT-001&quot;, &quot;title&quot;: &quot;Example feature&quot;, &quot;operationalMode&quot;: &quot;autonomous&quot;, &quot;config&quot;: { &quot;maxIterationsPerStage&quot;: 3, &quot;maxLoopIterations&quot;: { &quot;makerChecker&quot;: 3, &quot;prReviewToDev&quot;: 3, &quot;prReviewToUpstream&quot;: 2 }, &quot;artifactRoot&quot;: &quot;docs/artifacts&quot; }, &quot;constitution&quot;: { &quot;path&quot;: &quot;docs/constitution.md&quot;, &quot;version&quot;: 1, &quot;sha256&quot;: null }, &quot;decisions&quot;: { &quot;path&quot;: &quot;decisions.md&quot;, &quot;pendingReview&quot;: 0 }, &quot;humanGates&quot;: { &quot;G1&quot;: { &quot;status&quot;: &quot;pending&quot;, &quot;reviewedBy&quot;: null, &quot;reviewedAt&quot;: null }, &quot;G2&quot;: { &quot;status&quot;: &quot;pending&quot;, &quot;reviewedBy&quot;: null, &quot;reviewedAt&quot;: null, &quot;riskRating&quot;: null, &quot;approvalMode&quot;: null } }, &quot;currentStage&quot;: &quot;product&quot;, &quot;stages&quot;: { &quot;...&quot;: &quot;see docs/templates/state.json for the full example&quot; }, &quot;history&quot;: [ { &quot;at&quot;: &quot;2026-01-01T00:00:00Z&quot;, &quot;event&quot;: &quot;feature_created&quot;, &quot;stage&quot;: &quot;product&quot;, &quot;mode&quot;: &quot;autonomous&quot; } ] }</p>
+<pre class="code"><code>
+Stages: `product`, `ux`, `architecture`, `development`, `prReview`, `delivery`. Stage entries carry `status`, `iteration`, `artifact`, `artifactVersion`, `artifactHash`, `commitSha` (where relevant), `lastReview`, `verdict`; `prReview` carries `riskRating`, `baseCommitSha`, `headCommitSha`, `worktree`, `prUrl`, `feedbackPosted`.
+Stage statuses: `pending | in_progress | in_review | needs_work | accepted | skipped | blocked`.
+Gate statuses: `pending | approved | changes_requested | rejected | auto_approved`.
+Full example: [`templates/state.json`](templates/state.json).
+
+### 9.4 ID and Traceability Conventions
+
+- Requirements: `FR-001`; acceptance criteria: `AC-001`.
+- UX: flows `UF-001`, screens `SCR-001`, components `CMP-001`.
+- Architecture: blocks `BLK-001`, contracts `CON-001`, architecture decisions `ADR-001`.
+- Engineering: tasks `TASK-001`, tests `TEST-001`, QA defects `DEF-001`, threats `THR-001`, vulnerabilities `VUL-001`.
+- PR review findings: `PRF-001`; cross-stage decisions: `DEC-001`.
+- Traceability rules:
+  - Every `FR-###` has ≥ 1 testable `AC-###`.
+  - Every `FR-###`/`AC-###` maps to UX flow/screen unless UX skipped.
+  - Every UX screen/flow maps to ≥ 1 `FR-###` or is explicitly supporting/brand.
+  - Every `FR-###`, `AC-###`, and UX element maps to ≥ 1 block and contract where applicable.
+  - Every `FR-###` and contract maps to ≥ 1 task and ≥ 1 automated test.
+  - Every `AC-###` maps to automated test coverage and execution evidence in `dev-report.md`; gaps have approved waivers.
+  - Every threat has mitigation mapped to a block/control or accepted risk; every vulnerability has severity/owner/status; `DEF-###` has severity/owner/status.
+  - Every PR Review finding (`PRF-###`) maps to a file/line and, where applicable, `FR-###`/`AC-###`/`BLK-###`; PR risk rating cites rubric factors.
+  - Every consequential decision has a `DEC-###` linked to affected artifacts; every deviation from constitution/architecture has a decision record.
+  - Orphan IDs fail the relevant gate.
+
+### 9.5 Gate Binding and Invalidation
+
+- `artifactHash` is SHA-256 of the artifact file (or canonical artifact bundle) recorded at review time; `commit_sha` is recorded for implementation, development review, and PR review.
+- A checker/PR Reviewer must confirm the hash/SHA matches the current artifact or PR head before recording a verdict.
+- Editing an accepted artifact bumps `version`, changes the hash, and re-opens its stage, invalidating downstream passes that depended on it.
+- A new commit pushed to the PR after PR Review invalidates the risk rating and approval; PR Review must be re-run on the new head commit.
+- Human override of a decision, risk rating, or approval triggers the same invalidation/re-open for affected stages.
+
+## 10. Skill Packaging (Next Deliverable)
+
+Target format: Agent Skills (`SKILL.md` directory), portable across Pi, Claude Code, and other Agent Skills hosts.
+
+Proposed layout:
+</code></pre>
+<p>skills/sdlc-harness/ ├── SKILL.md                      # entry/router: mode selection, stage &amp; role, next step ├── references/ │   ├── operational-modes.md │   ├── decision-governance.md │   ├── pr-review-policy.md │   ├── stages/product.md │   ├── stages/ux.md │   ├── stages/architecture.md │   ├── stages/development.md │   ├── stages/pr-review.md │   ├── interrogation.md │   ├── rubrics.md │   └── state-and-artifacts.md └── templates/ ├── constitution.md ├── decisions.md ├── brief.md ├── prd.md ├── ux-spec.md ├── architecture.md ├── dev-report.md ├── pr-review.md ├── review-report.md ├── handoff.md └── state.json</p>
+<pre class="code"><code>
+Packaging rules:
+
+- Single entry skill with on-demand references so only the active stage/rubric loads.
+- Context budget: each role loads its contract, rubric, templates, `constitution.md`, `decisions.md` (filtered to its stage), and only the upstream artifacts it needs. Project commands live once in `constitution.md`.
+- Role lanes and mode rules are stated in each role prompt; host-level hooks/permissions enforce them where available and are documented as a host capability.
+- PR Review requires a **separate git worktree** (base/head commits) and read-only code access. PR feedback is posted via host PR integration (`gh`/API/MCP) when available; otherwise `feedback_posted: false` and the report is delivered to the human reviewer.
+- Mode is part of the entry skill: default `autonomous`; trigger/request `hitl` only when the model has a question/uncertainty or the human operator explicitly asks for it. Record mode transitions in `state.json` history and apply decision classes and gates. Risk-based PR approval applies in both modes.
+
+## 11. Validating the Harness Itself
+
+Pilot with 1–2 real features and track:
+
+- **First-pass gate rate** per stage (iteration 1 pass rate).
+- **Iterations per loop** and recurring findings (rubric/template improvement signals).
+- **Escaped defects** caught by PR Review or after merge that earlier checks missed.
+- **PR review rework rate** (`CHANGES_REQUESTED` rate) and finding resolution time.
+- **Risk rating distribution and accuracy** — post-merge defects/reverts by risk level; Low-risk auto-approval accuracy; Medium/High human review findings.
+- **Human review turnaround** for Medium/High PRs and **override rate** for risk ratings/decisions.
+- **Gate invalidation rate** (edits/commits after PASS/approval), **handoff rework**, and cycle time per stage.
+
+No benchmark/scorecard platform is in scope; evaluation-harness ideas remain deferred until the workflow skill is validated.
+
+## 12. Decisions Recorded (v0.5)
+
+All previously open decisions are accepted. O4 and O9 were adjusted per user direction.
+
+| # | Decision | Recorded value | Status |
+| :--- | :--- | :--- | :--- |
+| O1 | UX stage required for non-UI features? | Skippable with recorded rationale + human approval | Accepted |
+| O2 | Engineering personas | Architect → Developer (QA + Security embedded) → PR Reviewer | Accepted |
+| O3 | Interview participant | Checker interviews artifact author; HITL routes class-M/H to human; Autonomous logs decisions for later review | Accepted |
+| O4 | Artifact root location | Project/repo-specific root inside the host project, not tied to the `sdlc-harness` repo. **Default: `./docs/artifacts/&lt;feature-id&gt;/`**, configurable per project. | Accepted (adjusted) |
+| O5 | Packaging | Single entry skill + on-demand references | Accepted |
+| O6 | Maker/checker identity | Different contexts; checker fresh context; model may differ | Accepted |
+| O7 | Architecture conformance | Verified inside PR Review (`PR-CONF` criteria) rather than a separate stage | Accepted |
+| O8 | Architect upstream verification authority | Architect may return PRD/UX artifacts with blocking findings | Accepted |
+| O9 | Default operational mode | **Default: `autonomous`.** HITL is engaged only when (a) the LLM model has a question or uncertainty that cannot be resolved from artifacts/workspace/tools, or (b) the human operator explicitly requests HITL mode (per feature/stage/decision). Record trigger/switch in history. | Accepted (adjusted) |
+| O10 | Loop budgets | `makerChecker` 3, `prReviewToDev` 3, `prReviewToUpstream` 2 | Accepted |
+| O11 | G2 approval | Low risk: PR Reviewer approval auto-satisfies G2 if CI/build/tests pass and no blocking findings; Medium/High: human approval required | Accepted |
+| O12 | Risk rating thresholds | Objective factor checklist (complexity, blast radius, sensitive areas, verification confidence, reversibility); highest triggered factor wins; ambiguity defaults upward | Accepted |
+| O13 | PR feedback integration | Post to PR via host integration when available; otherwise structured report with `feedback_posted: false` | Accepted |</code></pre>
     </section>
     <section class="block" id="rubrics">
       <h1 id="rub-stage-rubrics-and-interrogation-banks">Stage Rubrics and Interrogation Banks</h1>
@@ -1460,7 +1457,7 @@ updated: 2026-01-01T00:00:00Z
   &quot;schemaVersion&quot;: 3,
   &quot;featureId&quot;: &quot;FEAT-001&quot;,
   &quot;title&quot;: &quot;Example feature&quot;,
-  &quot;operationalMode&quot;: &quot;hitl&quot;,
+  &quot;operationalMode&quot;: &quot;autonomous&quot;,
   &quot;config&quot;: {
     &quot;maxIterationsPerStage&quot;: 3,
     &quot;maxLoopIterations&quot;: {
@@ -1468,7 +1465,7 @@ updated: 2026-01-01T00:00:00Z
       &quot;prReviewToDev&quot;: 3,
       &quot;prReviewToUpstream&quot;: 2
     },
-    &quot;artifactRoot&quot;: &quot;sdlc/features&quot;
+    &quot;artifactRoot&quot;: &quot;docs/artifacts&quot;
   },
   &quot;constitution&quot;: {
     &quot;path&quot;: &quot;docs/constitution.md&quot;,
@@ -1569,7 +1566,7 @@ updated: 2026-01-01T00:00:00Z
       &quot;at&quot;: &quot;2026-01-01T00:00:00Z&quot;,
       &quot;event&quot;: &quot;feature_created&quot;,
       &quot;stage&quot;: &quot;product&quot;,
-      &quot;mode&quot;: &quot;hitl&quot;
+      &quot;mode&quot;: &quot;autonomous&quot;
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "featureId": "FEAT-001",
   "title": "Example feature",
-  "operationalMode": "hitl",
+  "operationalMode": "autonomous",
   "config": {
     "maxIterationsPerStage": 3,
     "maxLoopIterations": {
@@ -10,7 +10,7 @@
       "prReviewToDev": 3,
       "prReviewToUpstream": 2
     },
-    "artifactRoot": "sdlc/features"
+    "artifactRoot": "docs/artifacts"
   },
   "constitution": {
     "path": "docs/constitution.md",
@@ -111,7 +111,7 @@
       "at": "2026-01-01T00:00:00Z",
       "event": "feature_created",
       "stage": "product",
-      "mode": "hitl"
+      "mode": "autonomous"
     }
   ]
 }
