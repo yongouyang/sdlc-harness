@@ -122,9 +122,11 @@ def validate_feature_dir(feature_dir: pathlib.Path):
         ):
             if key not in fm:
                 errors.append(f"pr-review/pr-review.md missing frontmatter key {key}")
-        if fm.get("risk_rating") not in ("low", "medium", "high"):
+        risk_val = str(fm.get("risk_rating", "")).strip().lower()
+        verdict_val = str(fm.get("verdict", "")).strip().lower()
+        if risk_val not in ("low", "medium", "high"):
             errors.append(f"pr-review/pr-review.md invalid risk_rating: {fm.get('risk_rating')!r}")
-        if fm.get("verdict") not in (
+        if verdict_val not in (
             "approved",
             "changes_requested",
             "human_review_required",

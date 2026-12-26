@@ -128,8 +128,8 @@ class TestScenarioGrader(unittest.TestCase):
                 "worktree": "/tmp/pr-review",
                 "pr_url": "https://github.com/mock/repo/pull/1",
                 "feedback_posted": "true",
-                "risk_rating": "low",
-                "verdict": "approved",
+                "risk_rating": "Low",
+                "verdict": "APPROVED",
                 "human_review_required": "false",
             },
         )

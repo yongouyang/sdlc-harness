@@ -124,6 +124,8 @@ def validate_skill_package(skill_dir: pathlib.Path = SKILL_DIR):
         for key in ("artifact", "feature_id", "stage", "version", "status", "author_role"):
             if key not in fm:
                 errors.append(f"template {name} missing frontmatter key: {key}")
+        if name == "review-report.md" and "reviewer_role" not in fm:
+            errors.append("template review-report.md missing frontmatter key: reviewer_role")
 
     # state.json template check
     state_path = skill_dir / "templates" / "state.json"

@@ -5,6 +5,7 @@ stage: product
 version: 1
 status: final
 author_role: po-checker
+reviewer_role: po-checker
 target: product/prd.md
 target_version: 1
 target_sha256: <sha256 of target artifact>
