@@ -141,7 +141,7 @@ def main() -> int:
     parser.add_argument("--model", default=None, help="Optional model argument passed to the host")
     parser.add_argument("--skill", default=str(SKILL_DIR), help="Path to sdlc-harness skill directory")
     parser.add_argument("--out", default=str(ROOT / "eval" / "results" / "runs"), help="Output root for runs")
-    parser.add_argument("--timeout", type=int, default=1200, help="Per-run timeout seconds")
+    parser.add_argument("--timeout", type=int, default=3600, help="Per-run timeout seconds (default: 3600)")
     parser.add_argument("--dry-run", action="store_true", help="Generate fixtures/prompts only; do not invoke host")
     args = parser.parse_args()
 

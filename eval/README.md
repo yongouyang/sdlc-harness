@@ -28,7 +28,7 @@ Scenario definitions live in `scenarios/F*.json` (prompt template + golden expec
 Run against Pi (default) or another Agent Skills host:
 
 ```bash
-python3 eval/runner/run_scenario.py --scenarios all --repeats 1 --host-command pi --model <model> --timeout 1200
+python3 eval/runner/run_scenario.py --scenarios all --repeats 1 --host-command pi --model <model>
 ```
 
 Useful flags:
@@ -38,6 +38,7 @@ Useful flags:
 - `--out <dir>` — run output root (default `eval/results/runs`)
 - `--skill <path>` — skill package path (default `skills/sdlc-harness`)
 - `--host-command <exe>` — host CLI (must support Pi-style `--print --skill ...` flags)
+- `--timeout <seconds>` — per-scenario timeout (default `3600`; raise further for slower models/full downstream workflows)
 
 Runner behavior:
 - Fresh fixture repo per scenario/repeat under `eval/results/runs/<timestamp>/<scenario>-r<n>/`.
