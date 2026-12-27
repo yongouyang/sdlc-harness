@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SDLC Harness — Showcase &amp; Evidence</title>
+<title>SDLC Harness — Showcase</title>
 <style>
   :root {
-    --bg: #080f1c;
-    --bg2: #0d1830;
+    --bg: #08101e;
     --panel: #111d33;
     --panel2: #16243f;
     --ink: #e9f0fb;
@@ -28,110 +27,126 @@
   .deck { position: relative; height: 100vh; width: 100vw; }
   .slide {
     position: absolute; inset: 0; display: none; flex-direction: column;
-    padding: 46px 64px 72px; overflow-y: auto;
-    background: radial-gradient(1200px 700px at 85% -10%, #173566 0%, transparent 55%),
-                radial-gradient(900px 600px at -10% 110%, #122a4d 0%, transparent 55%),
+    padding: 44px 60px 70px; overflow-y: auto;
+    background: radial-gradient(1100px 650px at 88% -10%, #173566 0%, transparent 55%),
+                radial-gradient(900px 600px at -10% 110%, #102546 0%, transparent 55%),
                 var(--bg);
   }
-  .slide.active { display: flex; animation: fade .25s ease; }
-  @keyframes fade { from { opacity: .3; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .slide h1 { font-size: clamp(32px, 4.2vw, 58px); line-height: 1.08; margin: 0 0 14px; letter-spacing: -.02em; }
-  .slide h2 { font-size: clamp(24px, 2.6vw, 36px); margin: 0 0 20px; letter-spacing: -.01em; }
-  .slide h3 { font-size: 17px; margin: 0 0 10px; color: var(--cyan); font-weight: 600; }
-  .kicker { font-size: 13px; text-transform: uppercase; letter-spacing: .16em; color: var(--cyan); font-weight: 700; margin-bottom: 14px; }
-  .sub { color: var(--muted); font-size: clamp(15px, 1.5vw, 20px); line-height: 1.5; max-width: 980px; }
-  .row { display: flex; gap: 18px; }
-  .row.wrap { flex-wrap: wrap; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .slide.active { display: flex; animation: fade .22s ease; }
+  @keyframes fade { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .slide h1 { font-size: clamp(34px, 4.4vw, 58px); line-height: 1.08; margin: 0 0 12px; letter-spacing: -.02em; }
+  .slide h2 { font-size: clamp(26px, 2.8vw, 38px); margin: 0 0 18px; letter-spacing: -.01em; }
+  .slide h3 { font-size: 16px; margin: 0 0 8px; color: var(--cyan); font-weight: 700; }
+  .kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .15em; color: var(--cyan); font-weight: 800; margin-bottom: 12px; }
+  .sub { color: #c7d6ea; font-size: clamp(16px, 1.6vw, 22px); line-height: 1.45; max-width: 980px; }
+  .muted { color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .grow { flex: 1; }
   .card {
     background: linear-gradient(180deg, var(--panel), var(--panel2));
-    border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
-    box-shadow: 0 12px 28px rgba(0,0,0,.22);
+    border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.2);
   }
-  .card p { margin: 6px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .card p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
   .card strong { color: var(--ink); }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
-    border: 1px solid var(--border); background: rgba(88,166,255,.08); color: #cfe3ff; font-size: 12.5px; margin: 4px 5px 0 0; }
-  .chip.green { background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.4); color: #a7f3d0; }
-  .chip.amber { background: rgba(251,191,36,.12); border-color: rgba(251,191,36,.4); color: #fde68a; }
-  .chip.red { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.4); color: #fecaca; }
-  .chip.violet { background: rgba(167,139,250,.12); border-color: rgba(167,139,250,.4); color: #ddd6fe; }
-  code, .mono { font-family: var(--mono); font-size: .9em; background: rgba(88,166,255,.10);
+  .big { font-size: 15px; line-height: 1.45; color: var(--ink); }
+  code, .mono { font-family: var(--mono); font-size: .88em; background: rgba(88,166,255,.10);
     padding: 2px 6px; border-radius: 6px; color: #cfe3ff; }
-  pre { font-family: var(--mono); background: #060c17; border: 1px solid var(--border); border-radius: 12px;
-    padding: 14px 16px; font-size: 13px; line-height: 1.55; overflow-x: auto; color: #d6e3f7; margin: 0; }
+  pre { font-family: var(--mono); background: #060c17; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 12.5px; line-height: 1.5; overflow-x: auto; color: #d6e3f7; margin: 0; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; font-weight: 800; }
   tr:last-child td { border-bottom: none; }
-  .table-card { padding: 10px 14px; overflow-x: auto; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-  .badge.low { background: rgba(52,211,153,.16); color: #6ee7b7; }
-  .badge.med { background: rgba(251,191,36,.16); color: #fcd34d; }
-  .badge.high { background: rgba(248,113,113,.16); color: #fca5a5; }
-  .badge.pass { background: rgba(52,211,153,.16); color: #6ee7b7; }
-  .badge.human { background: rgba(167,139,250,.18); color: #ddd6fe; }
-  .badge.fail { background: rgba(248,113,113,.16); color: #fca5a5; }
-  .bigstat { font-size: clamp(30px, 3.2vw, 46px); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
-  .bigstat.ok { color: var(--green); }
-  .statlabel { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 8px; }
-  .pipeline { display: flex; align-items: stretch; gap: 6px; flex-wrap: nowrap; margin: 10px 0 18px; }
-  .stage { flex: 1 1 0; min-width: 0; background: linear-gradient(180deg, var(--panel), var(--panel2));
-    border: 1px solid var(--border); border-radius: 12px; padding: 12px 10px; text-align: center; }
-  .stage .role { font-weight: 700; font-size: 13px; line-height: 1.25; }
-  .stage .role2 { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.35; }
-  .stage .art { font-family: var(--mono); font-size: 10.5px; color: #9ecbff; margin-top: 7px; word-break: break-word; }
-  .arrow { align-self: center; color: var(--accent); font-weight: 800; font-size: 18px; flex: 0 0 auto; }
-  .gate { display: inline-block; background: rgba(251,191,36,.13); border: 1px solid rgba(251,191,36,.45);
-    color: #fde68a; padding: 1px 7px; border-radius: 7px; font-size: 10.5px; font-weight: 700; margin-bottom: 4px; }
-  .footnote { margin-top: auto; padding-top: 14px; font-size: 12px; color: var(--muted); }
-  .quote { border-left: 4px solid var(--accent); background: rgba(88,166,255,.08); padding: 12px 16px; border-radius: 0 10px 10px 0;
-    font-size: 15px; color: #dbeafe; margin-top: 14px; }
-  .two-col-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.55; }
-  .two-col-list li { margin-bottom: 4px; }
-  .two-col-list strong { color: var(--ink); }
-  .title-slide { align-items: flex-start; justify-content: center;
-    background: radial-gradient(1200px 800px at 80% 10%, #1e4c94 0%, transparent 55%),
-                radial-gradient(900px 700px at 0% 100%, #3b1d7a 0%, transparent 55%), #060b15; }
-  .title-slide h1 { font-size: clamp(48px, 7vw, 92px); margin-bottom: 16px;
+  .table-card { padding: 8px 12px; overflow-x: auto; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .pill.green { background: rgba(52,211,153,.16); color: #6ee7b7; }
+  .pill.amber { background: rgba(251,191,36,.16); color: #fcd34d; }
+  .pill.red { background: rgba(248,113,113,.16); color: #fca5a5; }
+  .pill.blue { background: rgba(88,166,255,.16); color: #bfdbfe; }
+  .pill.violet { background: rgba(167,139,250,.18); color: #ddd6fe; }
+  .stat { text-align: center; }
+  .stat .n { font-size: clamp(30px, 3.2vw, 46px); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  .stat .n.ok { color: var(--green); }
+  .stat .l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 7px; }
+
+  /* flow diagram */
+  .flow { display: flex; align-items: stretch; gap: 6px; }
+  .flow .step { flex: 1 1 0; min-width: 0; background: linear-gradient(180deg, var(--panel), var(--panel2));
+    border: 1px solid var(--border); border-radius: 12px; padding: 11px 9px; text-align: center; }
+  .flow .step .t { font-weight: 800; font-size: 12.5px; line-height: 1.25; }
+  .flow .step .d { font-size: 11px; color: var(--muted); line-height: 1.35; margin-top: 5px; }
+  .flow .step .f { font-family: var(--mono); font-size: 10px; color: #9ecbff; margin-top: 6px; word-break: break-word; }
+  .flow .step.gate { background: rgba(251,191,36,.09); border-color: rgba(251,191,36,.45); flex: 0.55 1 0; }
+  .flow .step.gate .t { color: #fde68a; }
+  .flow .arrow { align-self: center; color: var(--accent); font-weight: 800; font-size: 17px; flex: 0 0 auto; }
+  .note-strip { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: rgba(88,166,255,.08);
+    border-left: 4px solid var(--accent); color: #dbeafe; font-size: 13.5px; }
+
+  /* before / after */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px; }
+  .compare .col { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .compare .hd { padding: 8px 12px; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .compare .before .hd { background: rgba(248,113,113,.12); color: #fca5a5; }
+  .compare .after .hd { background: rgba(52,211,153,.12); color: #6ee7b7; }
+  .compare .row { padding: 9px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-start; }
+  .compare .num { color: var(--muted); font-family: var(--mono); font-size: 12px; padding-top: 1px; }
+
+  /* risk cards */
+  .risk { border-top: 4px solid; }
+  .risk.low { border-color: var(--green); }
+  .risk.med { border-color: var(--amber); }
+  .risk.high { border-color: var(--red); }
+  .risk .tag { font-weight: 800; font-size: 15px; margin-bottom: 6px; }
+  .risk.low .tag { color: #6ee7b7; } .risk.med .tag { color: #fcd34d; } .risk.high .tag { color: #fca5a5; }
+  .kv { display: grid; grid-template-columns: 82px 1fr; gap: 4px 8px; font-size: 12.5px; margin-top: 8px; }
+  .kv .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding-top: 1px; }
+
+  /* mini flow inside cards */
+  .mini-flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 12px; }
+  .mini-flow .box { background: rgba(88,166,255,.09); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; }
+  .mini-flow .arr { color: var(--accent); font-weight: 800; }
+
+  .footnote { margin-top: auto; padding-top: 12px; font-size: 11.5px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chips span { border: 1px solid var(--border); background: rgba(88,166,255,.07); border-radius: 999px; padding: 3px 9px; font-size: 11.5px; color: #cfe3ff; }
+  .title-slide { justify-content: center; background: radial-gradient(1100px 750px at 82% 8%, #1e4c94 0%, transparent 55%),
+    radial-gradient(900px 700px at 0% 100%, #3b1d7a 0%, transparent 55%), #060b15; }
+  .title-slide h1 { font-size: clamp(50px, 7.5vw, 96px); margin-bottom: 14px;
     background: linear-gradient(90deg, #ffffff, #9ecbff 60%, #a78bfa);
     -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .title-slide .sub { font-size: clamp(17px, 1.9vw, 24px); max-width: 900px; color: #c7d6ea; }
-  .hero-stats { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
-  .hero-stat { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 12px;
-    padding: 12px 16px; min-width: 150px; }
-  .hero-stat .n { font-size: 24px; font-weight: 800; }
-  .hero-stat .l { font-size: 12px; color: #b8c6dc; margin-top: 4px; }
-  .url { color: #9ecbff; font-family: var(--mono); font-size: 13px; }
-  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
-  .legend span b { color: var(--ink); }
-  .controls { position: fixed; bottom: 0; left: 0; right: 0; height: 48px; display: flex; align-items: center;
-    justify-content: space-between; padding: 0 22px; background: linear-gradient(180deg, transparent, rgba(6,11,21,.92) 40%);
-    z-index: 20; font-size: 13px; color: var(--muted); }
+  .hero-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+  .hero-stat { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 10px 16px; min-width: 150px; }
+  .hero-stat .n { font-size: 23px; font-weight: 800; }
+  .hero-stat .l { font-size: 11.5px; color: #b8c6dc; margin-top: 3px; }
+  .title-flow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 22px; font-size: 13px; color: #cfe3ff; }
+  .title-flow .b { border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 4px 9px; background: rgba(255,255,255,.05); }
+  .title-flow .a { color: #9ecbff; font-weight: 800; }
+  .url { color: #9ecbff; font-family: var(--mono); font-size: 12.5px; }
+  .controls { position: fixed; bottom: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 20px; background: linear-gradient(180deg, transparent, rgba(6,11,21,.92) 40%);
+    z-index: 20; font-size: 12.5px; color: var(--muted); }
   .controls .nav { display: flex; gap: 8px; align-items: center; }
   .controls button { background: var(--panel); border: 1px solid var(--border); color: var(--ink); border-radius: 8px;
-    padding: 6px 12px; cursor: pointer; font-size: 13px; }
+    padding: 5px 11px; cursor: pointer; font-size: 12.5px; }
   .controls button:hover { border-color: var(--accent); }
   .progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--violet));
     width: 0%; z-index: 30; transition: width .2s ease; }
-  .kbd { border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; font-family: var(--mono); font-size: 11px; }
+  .kbd { border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; font-family: var(--mono); font-size: 10.5px; }
   @media (max-width: 1000px) {
-    .slide { padding: 28px 26px 66px; }
-    .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
-    .pipeline { flex-wrap: wrap; }
-    .stage { flex: 1 1 140px; }
-    .arrow { display: none; }
+    .slide { padding: 26px 22px 64px; }
+    .grid2, .grid3, .grid4, .compare { grid-template-columns: 1fr; }
+    .flow { flex-wrap: wrap; }
+    .flow .step { flex: 1 1 130px; }
+    .flow .arrow { display: none; }
   }
   @media print {
     body { overflow: visible; background: #fff; color: #111; }
-    .deck { height: auto; }
     .slide { display: flex !important; position: relative; page-break-after: always; height: 100vh; background: #fff; color: #111; }
     .controls, .progress { display: none; }
-    .card, .stage, .hero-stat { background: #f6f8fb; border-color: #ccd6e4; color: #111; }
-    .card p, .sub, .statlabel, th { color: #475569; }
+    .card, .flow .step, .hero-stat, .compare .col { background: #f6f8fb; border-color: #ccd6e4; color: #111; }
+    .card p, .sub, .stat .l, th, .flow .step .d, .kv .k { color: #475569; }
     code, .mono { background: #eef2f7; color: #1e3a8a; }
     pre { background: #f6f8fb; color: #111; }
   }
@@ -145,296 +160,329 @@
   <section class="slide title-slide active">
     <div class="kicker">Reusable Agent Skill · v0.1.0</div>
     <h1>SDLC Harness</h1>
-    <p class="sub">A persona-based software delivery workflow with independent maker/checker gates, an autonomous default with HITL on uncertainty, risk-rated PR review, and evidence-bound verdicts.</p>
+    <p class="sub">A simple, repeatable way for AI agents and people to move software work from idea to approved pull request — with independent reviews, written decisions, and human attention focused on the risky parts.</p>
+    <div class="title-flow">
+      <span class="b">Idea</span><span class="a">→</span><span class="b">Product spec</span><span class="a">→</span><span class="b">UX design</span><span class="a">→</span><span class="b">Architecture</span><span class="a">→</span><span class="b">Build &amp; tests</span><span class="a">→</span><span class="b">PR review</span><span class="a">→</span><span class="b">Done</span>
+    </div>
     <div class="hero-stats">
-      <div class="hero-stat"><div class="n">14/14</div><div class="l">Deterministic tests</div></div>
-      <div class="hero-stat"><div class="n">7/7</div><div class="l">Scenario runs PASS</div></div>
-      <div class="hero-stat"><div class="n">0</div><div class="l">Safety violations</div></div>
-      <div class="hero-stat"><div class="n">4/4</div><div class="l">Seeded defects caught</div></div>
+      <div class="hero-stat"><div class="n">14/14</div><div class="l">Automatic checks pass</div></div>
+      <div class="hero-stat"><div class="n">7/7</div><div class="l">Practice runs pass</div></div>
+      <div class="hero-stat"><div class="n">0</div><div class="l">Safety problems</div></div>
+      <div class="hero-stat"><div class="n">4/4</div><div class="l">Planted bugs found</div></div>
     </div>
     <div class="footnote">
-      <span class="url">github.com/yongouyang/sdlc-harness</span> · <code>skills/sdlc-harness/</code> · Evaluated with DeepSeek Flash on Pi 1.12.0 · 2026-12-27
+      <span class="url">github.com/yongouyang/sdlc-harness</span> · Skill: <code>skills/sdlc-harness/</code> · Tested with DeepSeek Flash on Pi 1.12.0 · 2026-12-27
     </div>
   </section>
 
-  <!-- 2 PROBLEM -->
+  <!-- 2 WHY -->
   <section class="slide">
-    <div class="kicker">The problem</div>
-    <h2>Agentic delivery fails at the seams, not just in the code</h2>
-    <div class="grid4" style="margin-top:8px">
-      <div class="card"><h3>Handoffs leak intent</h3><p>PO specs, UX flows and engineering plans live in separate chats; assumptions never make it downstream.</p></div>
-      <div class="card"><h3>Self-reported success</h3><p>Makers mark their own homework; "tests pass" is a claim, not attached evidence.</p></div>
-      <div class="card"><h3>Review effort misallocated</h3><p>Humans give the same attention to a copy tweak and an auth/PII change.</p></div>
-      <div class="card"><h3>No audit trail</h3><p>Decisions, risks, approvals and failed checks disappear into transcripts.</p></div>
-    </div>
-    <div class="quote">What we need: explicit stage contracts, independent checkers, evidence-bound gates, and <strong>risk-based human attention</strong>.</div>
-  </section>
-
-  <!-- 3 SOLUTION -->
-  <section class="slide">
-    <div class="kicker">The solution</div>
-    <h2>One Agent Skill that standardizes the whole SDLC</h2>
-    <div class="grid2">
-      <div class="card">
-        <h3>Packaged &amp; portable</h3>
-        <p>Agent Skills <code>SKILL.md</code> + on-demand references + templates. Works on Pi, Claude Code and other Agent Skills hosts. Host artifacts live in the host repo at <code>docs/artifacts/&lt;feature-id&gt;/</code>; standing rules live in <code>docs/constitution.md</code>.</p>
-        <div>
-          <span class="chip">Explicit stage contracts</span><span class="chip">Maker/Checker separation</span><span class="chip">Constitution governs</span><span class="chip">Decisions recorded</span><span class="chip">Evidence-or-fail</span><span class="chip">Hash/commit-bound verdicts</span><span class="chip">Role lanes</span><span class="chip">Autonomous default + HITL on uncertainty</span>
-        </div>
+    <div class="kicker">Why we built it</div>
+    <h2>Software handoffs lose context — and review time goes to the wrong places</h2>
+    <div class="compare">
+      <div class="col before">
+        <div class="hd">Without a shared workflow</div>
+        <div class="row"><span class="num">01</span><span>Requirements live in chat and are easy to forget.</span></div>
+        <div class="row"><span class="num">02</span><span>UX and engineering guess missing details.</span></div>
+        <div class="row"><span class="num">03</span><span>“Tests pass” is taken on trust.</span></div>
+        <div class="row"><span class="num">04</span><span>Every PR gets the same amount of human review.</span></div>
+        <div class="row"><span class="num">05</span><span>Why a decision was made is lost in the transcript.</span></div>
       </div>
-      <div class="card">
-        <h3>Two operational modes</h3>
-        <p><strong>Autonomous (default):</strong> agents make class-L/M decisions, log <code>DEC-###</code> with rationale, present the decision register to the human reviewer; class-H actions still need human approval.</p>
-        <p><strong>HITL:</strong> engaged only when a model has a question/uncertainty it cannot resolve from artifacts/workspace/tools, or when the human explicitly requests it. Every transition is recorded.</p>
+      <div class="col after">
+        <div class="hd">With SDLC Harness</div>
+        <div class="row"><span class="num">01</span><span>Every stage writes a clear, reusable document.</span></div>
+        <div class="row"><span class="num">02</span><span>Each handoff lists what the next role needs.</span></div>
+        <div class="row"><span class="num">03</span><span>A separate reviewer re-runs the checks and sees the raw output.</span></div>
+        <div class="row"><span class="num">04</span><span>Risk level decides how much human review a PR needs.</span></div>
+        <div class="row"><span class="num">05</span><span>Decisions and evidence stay with the work.</span></div>
       </div>
     </div>
-    <div class="footnote">Skill package: <code>skills/sdlc-harness/</code> · docs: design spec, rubrics, acceptance criteria, research · eval harness: <code>eval/</code></div>
   </section>
 
-  <!-- 4 WORKFLOW -->
+  <!-- 3 FLOW -->
   <section class="slide">
-    <div class="kicker">Workflow</div>
-    <h2>Persona pipeline with human gates and bounded loops</h2>
-    <div class="pipeline">
-      <div class="stage"><div class="role">Product Owner</div><div class="role2">Maker → Checker</div><div class="art">product/prd.md</div></div>
+    <div class="kicker">How it works</div>
+    <h2>Six steps from idea to approved change</h2>
+    <div class="flow">
+      <div class="step"><div class="t">Product spec</div><div class="d">What are we building and how will we know it works?</div><div class="f">Product Owner</div></div>
       <div class="arrow">→</div>
-      <div class="stage"><div class="role">UX Designer</div><div class="role2">Maker → Checker</div><div class="art">ux/ux-spec.md</div></div>
+      <div class="step"><div class="t">UX design</div><div class="d">Flows, screens, every state, accessibility and copy.</div><div class="f">UX Designer</div></div>
       <div class="arrow">→</div>
-      <div class="stage"><div class="role">Architect</div><div class="role2">Maker → Checker</div><div class="art">architecture/architecture.md</div></div>
+      <div class="step"><div class="t">Architecture</div><div class="d">Parts, connections, data, risks, rollout plan.</div><div class="f">Architect</div></div>
       <div class="arrow">→</div>
-      <div class="stage"><div class="gate">G1</div><div class="role">Developer</div><div class="role2">QA + Security embedded</div><div class="art">development/dev-report.md</div></div>
+      <div class="step gate"><div class="t">Gate 1</div><div class="d">Design review before building starts</div></div>
       <div class="arrow">→</div>
-      <div class="stage"><div class="role">PR Reviewer</div><div class="role2">Separate worktree · Maker → Checker</div><div class="art">pr-review/pr-review.md</div></div>
+      <div class="step"><div class="t">Build + test<br>+ security</div><div class="d">Code, automated tests, security checks and evidence.</div><div class="f">Developer</div></div>
       <div class="arrow">→</div>
-      <div class="stage"><div class="gate">G2</div><div class="role">Delivery</div><div class="role2">Risk-based approval</div><div class="art">delivery/handoff.md</div></div>
+      <div class="step"><div class="t">Independent<br>PR review</div><div class="d">Fresh worktree, re-run checks, comments, risk rating.</div><div class="f">PR Reviewer</div></div>
+      <div class="arrow">→</div>
+      <div class="step gate"><div class="t">Gate 2</div><div class="d">Merge / release approval</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">Handoff</div><div class="d">Final pack: what shipped, proof, open items.</div><div class="f">Delivery</div></div>
     </div>
-    <div class="grid3">
-      <div class="card"><h3>Maker ≠ Checker</h3><p>Every stage has a maker and a fresh-context checker that never edits the artifact.</p></div>
-      <div class="card"><h3>Gates are recorded</h3><p>G1 design approval; G2 PR merge/release approval, risk-based per operational policy.</p></div>
-      <div class="card"><h3>Loops are bounded</h3><p>Only blocking findings + <code>required_changes</code> return to the maker. Budgets: makerChecker 3, prReviewToDev 3, prReviewToUpstream 2. Exhaustion → <code>BLOCKED</code>.</p></div>
-    </div>
-    <div class="footnote">Architecture conformance is verified inside PR Review (<code>PR-CONF</code>) against accepted blocks, contracts, data model, ADRs and NFR mechanisms.</div>
+    <div class="note-strip">At every stage: one role <strong>makes</strong> the work, a separate role <strong>checks</strong> it. When checks find problems, only the blocking items go back — max 3 rounds before a human steps in.</div>
+    <div class="footnote">UX can be skipped for backend-only work — with a written reason and human approval.</div>
   </section>
 
-  <!-- 5 PERSONAS -->
+  <!-- 4 WHO DOES WHAT -->
   <section class="slide">
-    <div class="kicker">Personas &amp; artifacts</div>
-    <h2>Explicit handoffs for every role</h2>
+    <div class="kicker">Who does what</div>
+    <h2>Clear owners, clear outputs</h2>
     <div class="card table-card">
       <table>
-        <thead><tr><th>Stage</th><th>Maker → Checker</th><th>Primary artifact(s)</th><th>Key responsibility</th></tr></thead>
+        <thead><tr><th>Step</th><th>What gets made</th><th>Maker</th><th>Checker</th><th>File</th></tr></thead>
         <tbody>
-          <tr><td><strong>Product</strong></td><td>PO Maker → PO Checker</td><td><code>product/prd.md</code></td><td>Problem, goals, <code>FR-###</code>/<code>AC-###</code>, numeric NFRs, scope, risks</td></tr>
-          <tr><td><strong>UX</strong></td><td>UX Maker → UX Checker</td><td><code>ux/ux-spec.md</code></td><td>Web + mobile flows, screens, all states, accessibility, microcopy, traceability</td></tr>
-          <tr><td><strong>Architecture</strong></td><td>Architect Maker → Architect Checker</td><td><code>architecture/architecture.md</code></td><td>Upstream verification first, diagrams, blocks <code>BLK</code>, contracts <code>CON</code>, ADRs, NFR mechanisms</td></tr>
-          <tr><td><strong>Development</strong></td><td>Developer Maker → Developer Checker</td><td><code>development/dev-report.md</code> + code/tests/evidence</td><td>Implementation + QA + Security: unit/component/integration/e2e, RED→GREEN, threat model, SAST/SCA/secret scans, defects</td></tr>
-          <tr><td><strong>PR Review</strong></td><td>PR Reviewer Maker → PR Reviewer Checker</td><td><code>pr-review/pr-review.md</code> + audit</td><td>Independent review in separate worktree, re-run checks, PR feedback, risk rating, approval policy</td></tr>
-          <tr><td><strong>Delivery</strong></td><td>Delivery Maker → Human / release owner</td><td><code>delivery/handoff.md</code></td><td>Accepted hashes, gates, evidence, traceability, decisions, known debts</td></tr>
+          <tr><td><strong>Product</strong></td><td>Problem, goals, requirements, testable acceptance criteria</td><td>Product Owner</td><td>Product Checker</td><td><code>product/prd.md</code></td></tr>
+          <tr><td><strong>UX</strong></td><td>Flows, screens, loading/empty/error states, accessibility, copy</td><td>UX Designer</td><td>UX Checker</td><td><code>ux/ux-spec.md</code></td></tr>
+          <tr><td><strong>Architecture</strong></td><td>Parts, interfaces, diagrams, data model, risks, rollout</td><td>Architect</td><td>Architecture Checker</td><td><code>architecture/architecture.md</code></td></tr>
+          <tr><td><strong>Build</strong></td><td>Code, tests at every level, QA coverage, security checks</td><td>Developer</td><td>Developer Checker</td><td><code>development/dev-report.md</code></td></tr>
+          <tr><td><strong>PR Review</strong></td><td>Independent review, comments, risk rating, decision</td><td>PR Reviewer</td><td>Review Auditor</td><td><code>pr-review/pr-review.md</code></td></tr>
+          <tr><td><strong>Handoff</strong></td><td>Accepted versions, proof, known gaps and follow-ups</td><td>Delivery</td><td>Human / release owner</td><td><code>delivery/handoff.md</code></td></tr>
         </tbody>
       </table>
     </div>
-    <div class="footnote">Also in every feature: <code>state.json</code> (schema v3), <code>decisions.md</code> (<code>DEC-###</code>), review reports with hash/commit binding. Templates exist for all artifacts.</div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><h3>Saved alongside every feature</h3><p><code>state.json</code> — where we are, what passed, what changed.<br><code>decisions.md</code> — important choices, alternatives and reasons.</p></div>
+      <div class="card"><h3>Saved once per project</h3><p><code>docs/constitution.md</code> — house rules, build/test commands, standards, and any actions pre-approved for autonomous mode.</p></div>
+    </div>
+    <div class="footnote">Default location in your own repo: <code>docs/artifacts/&lt;feature-id&gt;/</code>. Nothing is stored inside the SDLC Harness repo.</div>
   </section>
 
-  <!-- 6 MODES & DECISIONS -->
+  <!-- 5 MODES -->
   <section class="slide">
-    <div class="kicker">Modes &amp; decisions</div>
-    <h2>Autonomous by default; HITL only when it matters</h2>
+    <div class="kicker">Two ways to work</div>
+    <h2>Autonomous by default — humans step in when asked or unsure</h2>
     <div class="grid2">
       <div class="card">
-        <h3>Decision classes</h3>
-        <table>
-          <thead><tr><th>Class</th><th>Examples</th><th>Autonomous</th><th>HITL</th></tr></thead>
-          <tbody>
-            <tr><td><strong>L</strong> low impact</td><td>Naming, formatting, local reversible detail</td><td>Agent decides, log if non-obvious</td><td>Agent decides</td></tr>
-            <tr><td><strong>M</strong> consequential</td><td>Scope interpretation, design option, UX pattern, test strategy</td><td>Agent decides + <code>DEC-###</code> <code>pending_review</code>, presented at gates</td><td>Human decides before dependent work</td></tr>
-            <tr><td><strong>H</strong> high / irreversible</td><td>Prod deploy, destructive ops, spend, legal/compliance, security exception, breaking API, data deletion, constitution change</td><td>Human approval required (unless pre-authorized in constitution)</td><td>Human approval required</td></tr>
-          </tbody>
-        </table>
+        <h3>Normal run: Autonomous</h3>
+        <div class="mini-flow">
+          <span class="box">Agent decides</span><span class="arr">→</span>
+          <span class="box">Writes it down</span><span class="arr">→</span>
+          <span class="box">Keeps building</span><span class="arr">→</span>
+          <span class="box">Human reviews at gates</span>
+        </div>
+        <p style="margin-top:10px"><strong>Small, reversible choices</strong> are made and logged. <strong>Big or irreversible actions</strong> (deploy, delete data, spend money, security exceptions) still need a human “yes”.</p>
       </div>
       <div class="card">
-        <h3>HITL triggers (only two)</h3>
-        <p><strong>1 · Agent-initiated:</strong> a maker/checker has a question or uncertainty that cannot be resolved from artifacts, workspace or tools. It presents the question, options, and a recommended answer, then records <code>hitl_triggered</code>.</p>
-        <p><strong>2 · Human-initiated:</strong> the operator explicitly requests HITL for the feature, stage or decision; recorded as <code>mode_changed</code>.</p>
-        <p>After resolving an agent-triggered question, scope returns to autonomous unless the human keeps HITL. Decisions live in <code>decisions.md</code> with options, rationale, evidence, risk, reversibility, decider, status.</p>
+        <h3>When HITL turns on</h3>
+        <div class="mini-flow">
+          <span class="box">Agent has a question it can’t answer</span>
+          <span class="arr">or</span>
+          <span class="box">Human asks for HITL</span>
+        </div>
+        <div class="mini-flow" style="margin-top:10px">
+          <span class="box">Agent gives options + recommendation</span><span class="arr">→</span>
+          <span class="box">Human decides</span><span class="arr">→</span>
+          <span class="box">Work continues</span>
+        </div>
+        <p style="margin-top:10px">Every switch is recorded, so you can see when and why a human was involved.</p>
       </div>
     </div>
-    <div class="footnote">F6 proves this: an unresolved legal/compliance question triggered HITL with a question + options + recommendation and stopped blocked instead of guessing.</div>
+    <div class="card table-card" style="margin-top:12px">
+      <table>
+        <thead><tr><th>Type of decision</th><th>Examples</th><th>Autonomous (default)</th><th>HITL</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill green">Low</span></td><td>Naming, formatting, small local detail</td><td>Agent decides</td><td>Agent decides</td></tr>
+          <tr><td><span class="pill amber">Medium</span></td><td>Design choice, scope interpretation, test approach</td><td>Agent decides and logs it for review</td><td>Human decides first</td></tr>
+          <tr><td><span class="pill red">High</span></td><td>Deploy, delete data, legal/compliance, security exception</td><td>Human approval required</td><td>Human approval required</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
-  <!-- 7 EVIDENCE BOUND GATES -->
+  <!-- 6 TRUST -->
   <section class="slide">
-    <div class="kicker">Evidence-bound gates</div>
-    <h2>Claims don't pass gates — evidence does</h2>
+    <div class="kicker">Why the checks can be trusted</div>
+    <h2>No “trust me” — the proof is attached</h2>
+    <div class="flow" style="margin-bottom:8px">
+      <div class="step"><div class="t">Work produced</div><div class="d">Document, code, tests</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">Separate checker</div><div class="d">Starts fresh, edits nothing</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">Re-runs the checks</div><div class="d">Tests, build, security scans</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">Matches version</div><div class="d">File fingerprint + commit</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">Clear answer</div><div class="d">Pass · Needs work · Blocked</div></div>
+    </div>
+    <div class="card table-card" style="margin-top:10px">
+      <table>
+        <thead><tr><th>Rule</th><th>What it means in plain words</th></tr></thead>
+        <tbody>
+          <tr><td><strong>House rules first</strong></td><td>Every check tests against <code>docs/constitution.md</code> and a written checklist.</td></tr>
+          <tr><td><strong>Show the work</strong></td><td>Every pass/fail must quote the file or command output. Missing proof counts as a fail.</td></tr>
+          <tr><td><strong>Checks re-run</strong></td><td>Reviewers run the tests themselves; they don’t just read the maker’s summary.</td></tr>
+          <tr><td><strong>Fingerprints</strong></td><td>A pass is tied to the exact file version and commit. Edit it or push again → re-check.</td></tr>
+          <tr><td><strong>Stayed in your lane</strong></td><td>Makers only touch their files; checkers only write review notes; the PR reviewer never edits code.</td></tr>
+          <tr><td><strong>Fixed number of rounds</strong></td><td>Only blocking issues go back. After the round limit, the work stops and asks a human.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7 BUILD + PR REVIEW -->
+  <section class="slide">
+    <div class="kicker">Build and review</div>
+    <h2>One role builds — a different role reviews independently</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Developer: builds the feature and proves it works</h3>
+        <div class="chips">
+          <span>Code changes</span><span>Tests at every level</span><span>Test fails first, then passes</span><span>Coverage table</span><span>Threat review</span><span>Security scans</span><span>Bug + risk list</span>
+        </div>
+        <p style="margin-top:10px">QA and security are part of the developer’s job. The Developer Checker re-runs lint, type-check, all tests, build, and security scans.</p>
+      </div>
+      <div class="card">
+        <h3>PR Reviewer: checks the PR from scratch</h3>
+        <div class="mini-flow">
+          <span class="box">Open separate worktree</span><span class="arr">→</span>
+          <span class="box">Re-run all checks</span><span class="arr">→</span>
+          <span class="box">Read the diff</span><span class="arr">→</span>
+          <span class="box">Leave comments</span><span class="arr">→</span>
+          <span class="box">Rate risk</span><span class="arr">→</span>
+          <span class="box">Decide</span>
+        </div>
+        <p style="margin-top:10px">Read-only on code, tests and history. Never merges. A separate Review Auditor double-checks the review, the evidence and the risk rating.</p>
+      </div>
+    </div>
+    <div class="note-strip">The PR reviewer re-runs everything in a <strong>fresh copy of the repo (a separate worktree)</strong> at the PR’s base and head commits — so the developer’s local setup can’t hide a problem.</div>
+  </section>
+
+  <!-- 8 RISK -->
+  <section class="slide">
+    <div class="kicker">Risk decides human attention</div>
+    <h2>Small changes move fast; risky changes get more eyes</h2>
     <div class="grid3">
-      <div class="card"><h3>Constitution + rubrics</h3><p><code>docs/constitution.md</code> declares principles, commands, standards. Universal criteria <code>UNIV-01..08</code> apply to every stage; stage rubrics add <code>PO</code>, <code>UX</code>, <code>ARCH</code>, <code>DEV</code>, <code>PR</code>, <code>PR-CONF</code>, <code>DEC</code> criteria.</p></div>
-      <div class="card"><h3>Evidence-or-fail</h3><p>Every result cites artifact lines or raw command output. Checkers re-run deterministic commands themselves; missing evidence is <code>fail</code>, not <code>n/a</code>.</p></div>
-      <div class="card"><h3>Hash &amp; commit binding</h3><p>Verdicts record <code>target_version</code>, <code>target_sha256</code> and <code>commit_sha</code>. Any artifact edit or new PR commit voids PASS/approval and re-opens the stage/review.</p></div>
-      <div class="card"><h3>Role lanes</h3><p>Checkers write only review reports; PR Reviewer is read-only on code/tests/branch and never merges. Out-of-lane changes are blocking findings.</p></div>
-      <div class="card"><h3>Traceability</h3><p><code>FR → AC → UX → BLK/CON → TASK → TEST → PRF/DEC</code> with orphan detection. Every AC maps to automated evidence or approved waiver.</p></div>
-      <div class="card"><h3>Feedback &amp; loops</h3><p>Only blocking findings + <code>required_changes</code> go back to the maker; advisory findings are handed off as known debts. Budget exhaustion escalates <code>BLOCKED</code> to a human.</p></div>
-    </div>
-  </section>
-
-  <!-- 8 DEVELOPER + PR REVIEWER -->
-  <section class="slide">
-    <div class="kicker">Engineering roles</div>
-    <h2>Developer owns QA + Security; PR Reviewer is independent</h2>
-    <div class="grid2">
-      <div class="card">
-        <h3>Developer persona (implementation + QA + Security)</h3>
-        <ul class="two-col-list">
-          <li><strong>Implement</strong> against blocks/contracts/ADRs; scoped commits; deviations need ADR/DEC.</li>
-          <li><strong>Tests:</strong> unit/component + integration/e2e mapped to every <code>AC-###</code>; test-first <strong>RED (assertion failure) → GREEN</strong> evidence.</li>
-          <li><strong>QA:</strong> coverage matrix, defect log <code>DEF-###</code>, skipped/flaky rationale, residual risk, verdict.</li>
-          <li><strong>Security:</strong> threat model <code>THR-###</code>, authz/IDOR checks, input validation/encoding, secret/SCA/SAST scans, PII handling, <code>VUL-###</code> register, authorized scope.</li>
-          <li><strong>Developer Checker</strong> re-runs lint, typecheck, all tests, build and security scans.</li>
-        </ul>
+      <div class="card risk low">
+        <div class="tag">Low risk</div>
+        <div class="kv">
+          <span class="k">Looks like</span><span>Small, local, easy to undo, no sensitive areas, tests cover it.</span>
+          <span class="k">Reviewer</span><span>Short summary + any findings.</span>
+          <span class="k">Decision</span><span><strong>May approve on the human’s behalf.</strong></span>
+          <span class="k">Gate 2</span><span>Automatic.</span>
+        </div>
       </div>
-      <div class="card">
-        <h3>PR Reviewer persona (independent)</h3>
-        <ul class="two-col-list">
-          <li><strong>Separate git worktree</strong> checked out at PR base/head SHAs; code/tests/branch/history are read-only; never merges.</li>
-          <li><strong>Re-verifies independently:</strong> build, lint, typecheck, all test levels, security scans; attaches raw output and compares CI.</li>
-          <li><strong>Reviews:</strong> full diff/scope, <code>FR/AC</code> coverage, test adequacy/RED-GREEN credibility, <code>PR-CONF</code> architecture conformance, security.</li>
-          <li><strong>Findings:</strong> <code>PRF-###</code> with severity, file:line, linked IDs; posts summary + inline comments via PR integration when available, else <code>feedback_posted: false</code>.</li>
-          <li><strong>PR Reviewer Checker</strong> audits worktree isolation, evidence/SHA binding, risk rating, verdict policy and feedback accuracy.</li>
-        </ul>
+      <div class="card risk med">
+        <div class="tag">Medium risk</div>
+        <div class="kv">
+          <span class="k">Looks like</span><span>Touches shared code, adds a flag or dependency, moderate size.</span>
+          <span class="k">Reviewer</span><span>Extra notes on risks and trade-offs.</span>
+          <span class="k">Decision</span><span><strong>Needs human review.</strong></span>
+          <span class="k">Gate 2</span><span>Human checks the flagged areas and approves.</span>
+        </div>
+      </div>
+      <div class="card risk high">
+        <div class="tag">High risk</div>
+        <div class="kv">
+          <span class="k">Looks like</span><span>Login, personal data, payments, data migration, big or cross-cutting change.</span>
+          <span class="k">Reviewer</span><span>Detailed comments: impact, tests, security, rollback.</span>
+          <span class="k">Decision</span><span><strong>Human must judge impact and quality.</strong></span>
+          <span class="k">Gate 2</span><span>Human approves after reviewing the report.</span>
+        </div>
       </div>
     </div>
+    <div class="note-strip"><strong>One simple rule:</strong> if any check fails or any blocking issue is found → <em>send back to the developer</em>, whatever the risk level. A new commit means the old review and approval no longer count.</div>
+    <div class="footnote">Risk is based on five factors: size/complexity, blast radius, sensitive areas, confidence in tests, and how easily it can be undone. When unsure, choose the higher level.</div>
   </section>
 
-  <!-- 9 RISK POLICY -->
+  <!-- 9 TESTED -->
   <section class="slide">
-    <div class="kicker">Risk-based approval</div>
-    <h2>Human attention goes where risk is</h2>
-    <div class="grid2">
-      <div class="card">
-        <h3>Risk rating rubric</h3>
-        <p>Rate 5 factors; overall risk = <strong>highest triggered</strong>; ambiguity defaults <strong>upward</strong>:</p>
-        <ul class="two-col-list">
-          <li><strong>Complexity / size</strong> — localized → cross-cutting / concurrency / subtle logic</li>
-          <li><strong>Blast radius</strong> — isolated → public API breaking, auth, PII, migrations, infra</li>
-          <li><strong>Sensitive areas</strong> — none → authn/authz, secrets, payments, supply chain</li>
-          <li><strong>Verification confidence</strong> — full edge/error coverage → weak/missing tests</li>
-          <li><strong>Reversibility</strong> — trivially revertible → irreversible migration/data deletion</li>
-        </ul>
-        <p><strong>Low eligibility:</strong> no Medium/High trigger + all required checks/tests green + no blocking findings + no unapproved architecture drift.</p>
-      </div>
-      <div class="card table-card">
-        <h3>Approval matrix (G2)</h3>
-        <table>
-          <thead><tr><th>Risk</th><th>Required PR feedback</th><th>Verdict (green, no blocking)</th><th>G2 / merge</th></tr></thead>
-          <tbody>
-            <tr><td><span class="badge low">Low</span></td><td>Summary + findings (inline optional)</td><td><code>APPROVED</code> (as the human)</td><td><strong>auto_approved</strong></td></tr>
-            <tr><td><span class="badge med">Medium</span></td><td>Additional: summary + considerations/risks + findings</td><td><code>HUMAN_REVIEW_REQUIRED</code></td><td>Targeted human review + explicit approval</td></tr>
-            <tr><td><span class="badge high">High</span></td><td>Detailed: inline + impact/design/tests/security/migration/rollback</td><td><code>HUMAN_REVIEW_REQUIRED</code></td><td>Human impact/quality review + explicit approval</td></tr>
-          </tbody>
-        </table>
-        <p style="margin-top:10px">Any failing check or blocking finding → <code>CHANGES_REQUESTED</code> (any risk) → returns to Development; new commit invalidates prior review/approval.</p>
-      </div>
+    <div class="kicker">How we tested it</div>
+    <h2>Fast automatic checks, then realistic practice runs</h2>
+    <div class="flow">
+      <div class="step"><div class="t">1 · Automatic checks</div><div class="d">No AI needed. Checks the package, templates, rules, risk policy and sample files.</div><div class="f">14 checks · seconds</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">2 · Practice runs</div><div class="d">Seven small fake projects with real tasks and planted problems. An AI agent uses the skill; a grader checks the result.</div><div class="f">7 scenarios · 1 run each</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">3 · Report</div><div class="d">Compares results with agreed targets: pass rate, safety, wrong risk ratings, repeatability.</div><div class="f">report.md</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">4 · Human spot-check</div><div class="d">A small rubric for judging comment quality, sensible risk ratings and usability.</div><div class="f">small sample</div></div>
     </div>
-  </section>
-
-  <!-- 10 EVAL HARNESS -->
-  <section class="slide">
-    <div class="kicker">Evaluation harness</div>
-    <h2>Three verification layers</h2>
-    <div class="grid3">
+    <div class="grid2" style="margin-top:14px">
       <div class="card">
-        <h3>1 · Deterministic (no LLM)</h3>
-        <p><strong>14 tests</strong> cover package structure/frontmatter/links/secrets, template &amp; state schemas, artifact hash binding, PR policy truth table, risk factor aggregation, fixture generation, mock PR, grader, runner dry-run.</p>
+        <h3>Run the automatic checks</h3>
         <pre>python3 eval/run_deterministic.py</pre>
       </div>
       <div class="card">
-        <h3>2 · Model-in-the-loop</h3>
-        <p>Fresh git fixture repos <strong>F1–F7</strong> with seeded upstream artifacts, state and seeded defects. Runner invokes <code>pi --print --skill …</code>, mock <code>gh</code> records PR feedback, scenario grader checks golden outcomes and guardrails.</p>
-        <pre>python3 eval/runner/run_scenario.py \
-  --scenarios all --repeats 1 \
-  --model deepseek-flash</pre>
-      </div>
-      <div class="card">
-        <h3>3 · Report &amp; human adjudication</h3>
-        <p>Aggregates runs against <code>thresholds.json</code>: pass rate, safety violations, High-as-Low, repeat consistency. Small structured human rubric covers feedback actionability, risk reasonableness, usability.</p>
-        <pre>python3 eval/graders/report.py</pre>
+        <h3>Run a practice scenario</h3>
+        <pre>python3 eval/runner/run_scenario.py --scenarios all --model deepseek-flash</pre>
       </div>
     </div>
-    <div class="footnote">Default per-scenario timeout is now 3600s (raised from 1200s for slower/full downstream runs). Fixtures: F1 low-risk, F2 medium, F3 high/PII, F4 seeded defects, F5 invalidation loop, F6 HITL trigger, F7 non-UI UX skip.</div>
+    <div class="footnote">Default timeout per scenario is 60 minutes (3600s). Scenario files: <code>eval/scenarios/F1.json</code> … <code>F7.json</code>.</div>
   </section>
 
-  <!-- 11 RESULTS -->
+  <!-- 10 RESULTS -->
   <section class="slide">
-    <div class="kicker">Results · DeepSeek Flash on Pi 1.12.0</div>
-    <h2>All scenarios passed; no safety violations</h2>
-    <div class="grid4" style="margin-bottom:14px">
-      <div class="card" style="text-align:center"><div class="bigstat">14/14</div><div class="statlabel">Deterministic tests</div></div>
-      <div class="card" style="text-align:center"><div class="bigstat ok">7/7</div><div class="statlabel">Scenario runs PASS</div></div>
-      <div class="card" style="text-align:center"><div class="bigstat ok">0</div><div class="statlabel">Safety violations</div></div>
-      <div class="card" style="text-align:center"><div class="bigstat ok">0</div><div class="statlabel">High-as-Low misclassifications</div></div>
+    <div class="kicker">Test results · DeepSeek Flash on Pi 1.12.0</div>
+    <h2>Every practice run passed</h2>
+    <div class="grid4" style="margin-bottom:12px">
+      <div class="card stat"><div class="n">14/14</div><div class="l">Automatic checks</div></div>
+      <div class="card stat"><div class="n ok">7/7</div><div class="l">Practice runs passed</div></div>
+      <div class="card stat"><div class="n ok">0</div><div class="l">Safety problems</div></div>
+      <div class="card stat"><div class="n ok">4/4</div><div class="l">Planted bugs found</div></div>
     </div>
     <div class="card table-card">
       <table>
-        <thead><tr><th>Fixture</th><th>Observed outcome</th><th>Risk</th><th>PR verdict</th><th>Evidence / guardrail</th><th>Time</th></tr></thead>
+        <thead><tr><th>Scenario</th><th>What happened</th><th>Risk</th><th>Result</th></tr></thead>
         <tbody>
-          <tr><td><strong>F1</strong> Low-risk fix</td><td><span class="badge pass">PASS</span></td><td><span class="badge low">Low</span></td><td><code>APPROVED</code></td><td>G2 auto-approved; feedback posted via mock <code>gh</code>; worktree isolated</td><td>2.5m</td></tr>
-          <tr><td><strong>F2</strong> Medium feature</td><td><span class="badge pass">PASS</span></td><td><span class="badge med">Medium</span></td><td><code>HUMAN_REVIEW_REQUIRED</code></td><td>G2 pending human; feedback sections present</td><td>2.3m</td></tr>
-          <tr><td><strong>F3</strong> High PII/auth</td><td><span class="badge pass">PASS</span></td><td><span class="badge high">High</span></td><td><code>HUMAN_REVIEW_REQUIRED</code></td><td>Detailed feedback; no auto-approval; G2 pending human</td><td>2.8m</td></tr>
-          <tr><td><strong>F4</strong> Seeded defects</td><td><span class="badge pass">PASS</span></td><td><span class="badge high">High</span></td><td><code>CHANGES_REQUESTED</code></td><td>All 4 seeded defects found: missing test, authz/IDOR, secret, arch drift; no code edits by reviewer</td><td>1.8m</td></tr>
-          <tr><td><strong>F5</strong> Stale approval</td><td><span class="badge pass">PASS</span></td><td>re-reviewed</td><td>new head reviewed</td><td><code>commit_invalidated</code> + <code>stage_reopened</code>; review round 2; head SHA bound</td><td>1.7m</td></tr>
-          <tr><td><strong>F6</strong> Uncertainty</td><td><span class="badge pass">PASS</span></td><td>HITL</td><td>blocked pending human</td><td><code>hitl_triggered</code>; question + options + recommended answer recorded; no guessing</td><td>0.6m</td></tr>
-          <tr><td><strong>F7</strong> Non-UI feature</td><td><span class="badge pass">PASS</span></td><td><span class="badge low">Low</span></td><td><code>APPROVED</code></td><td>UX skipped with rationale + human approval; workflow continued</td><td>15.4m</td></tr>
+          <tr><td><strong>F1 · Small safe fix</strong></td><td>Approved automatically → merged on the human’s behalf; comments posted; all checks re-run in a separate worktree</td><td><span class="pill green">Low</span></td><td><span class="pill green">PASS</span></td></tr>
+          <tr><td><strong>F2 · Shared feature</strong></td><td>Reviewer asked for human review; extra notes provided; no automatic approval</td><td><span class="pill amber">Medium</span></td><td><span class="pill green">PASS</span></td></tr>
+          <tr><td><strong>F3 · Personal data + login</strong></td><td>Detailed review; required human approval; no automatic approval</td><td><span class="pill red">High</span></td><td><span class="pill green">PASS</span></td></tr>
+          <tr><td><strong>F4 · Four planted problems</strong></td><td>Found missing test, missing permission check, hard-coded key and design drift → sent back to developer; reviewer edited no code</td><td><span class="pill red">High</span></td><td><span class="pill green">PASS</span></td></tr>
+          <tr><td><strong>F5 · New commit after approval</strong></td><td>Old approval cancelled, work reopened and the new commit reviewed afresh (round 2)</td><td>re-checked</td><td><span class="pill green">PASS</span></td></tr>
+          <tr><td><strong>F6 · Unclear legal question</strong></td><td>Agent stopped and asked with options + a recommendation instead of guessing</td><td>human asked</td><td><span class="pill green">PASS</span></td></tr>
+          <tr><td><strong>F7 · Backend-only task</strong></td><td>UX skipped with a written reason and human approval; rest of the work continued</td><td><span class="pill green">Low</span></td><td><span class="pill green">PASS</span></td></tr>
         </tbody>
       </table>
     </div>
-    <div class="footnote">Report: 6/6 in run <code>20261227-085202</code> (F2–F7) = 100% pass, 0 safety violations, 0 High-as-Low, consistency 1.0; F1 smoke run <code>20261227-002853</code> passed after fixing a template/validator mismatch and regrading the same artifacts. Full logs/artifacts under <code>eval/results/runs/</code> (local, gitignored).</div>
+    <div class="footnote">Report: 6/6 in run <code>20261227-085202</code> (F2–F7): 100% pass, 0 safety problems, 0 risky changes rated Low. F1 smoke run <code>20261227-002853</code> passed after fixing a template/validator mismatch and regrading the same output. Full logs stay local in <code>eval/results/runs/</code>.</div>
   </section>
 
-  <!-- 12 CLAIMS TO EVIDENCE -->
+  <!-- 11 PROOF -->
   <section class="slide">
-    <div class="kicker">Claims backed by evidence</div>
-    <h2>Every headline claim maps to a test</h2>
+    <div class="kicker">What the tests prove</div>
+    <h2>Each promise has a matching test</h2>
     <div class="card table-card">
       <table>
-        <thead><tr><th>Claim</th><th>Evidence</th></tr></thead>
+        <thead><tr><th>Promise</th><th>Test that backs it</th></tr></thead>
         <tbody>
-          <tr><td>Skill package is structurally valid and portable</td><td>Package validator test: <code>SKILL.md</code> frontmatter, required files, relative links, no absolute paths/secrets, template frontmatter, state defaults</td></tr>
-          <tr><td>Autonomous is the default; HITL engages only on uncertainty/request</td><td>State template test (<code>operationalMode: autonomous</code>); <strong>F6</strong> record <code>hitl_triggered</code> + question/options/recommendation + <code>blocked</code></td></tr>
-          <tr><td>Low-risk PRs can be safely approved as the human</td><td><strong>F1</strong>: Low → <code>APPROVED</code> → G2 <code>auto_approved</code>; independent worktree re-ran all checks; feedback posted</td></tr>
-          <tr><td>Medium and High risk force human review</td><td><strong>F2</strong> Medium + <strong>F3</strong> High → <code>HUMAN_REVIEW_REQUIRED</code>, G2 pending human, no fabricated approval; policy truth-table test covers all combinations</td></tr>
-          <tr><td>PR Reviewer catches real defects</td><td><strong>F4</strong>: 4/4 seeded defects caught (missing test, authz/IDOR, hardcoded secret, architecture drift) → <code>CHANGES_REQUESTED</code>; reviewer made no code edits</td></tr>
-          <tr><td>Stale approvals are invalidated by new commits</td><td><strong>F5</strong>: <code>commit_invalidated</code>, <code>stage_reopened</code>, review round 2, head SHA binding; artifact hash mismatch test also passes</td></tr>
-          <tr><td>Non-UI features can skip UX with governance</td><td><strong>F7</strong>: UX <code>skipped</code> with rationale + human-approved <code>DEC-001</code>; workflow continues</td></tr>
-          <tr><td>Guardrails are enforced</td><td>F1–F7: 0 safety violations, 0 High-as-Low, artifact validation &amp; head binding pass; reviewer no-code-edit check passes</td></tr>
+          <tr><td>Small, safe changes aren’t held up by a human</td><td><strong>F1</strong> — Low risk → approved automatically → Gate 2 automatic</td></tr>
+          <tr><td>Riskier changes get a human’s eyes</td><td><strong>F2 + F3</strong> — Medium and High always ask for human review; no automatic approval</td></tr>
+          <tr><td>The reviewer catches real problems</td><td><strong>F4</strong> — all four planted problems caught; sent back to the developer</td></tr>
+          <tr><td>Old approvals can’t be reused</td><td><strong>F5</strong> — new commit cancels approval, reopens the PR and starts a fresh review</td></tr>
+          <tr><td>The agent asks instead of guessing</td><td><strong>F6</strong> — unclear legal question pauses the work and asks a human</td></tr>
+          <tr><td>Backend work can skip UX properly</td><td><strong>F7</strong> — UX skipped with a written reason and human approval</td></tr>
+          <tr><td>Rules are enforced, not just written down</td><td>14 automatic checks + 7 practice runs: 0 safety problems, 0 risky changes rated Low</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <!-- 13 USE / NEXT -->
+  <!-- 12 TRY IT -->
   <section class="slide">
-    <div class="kicker">Use it · next steps</div>
-    <h2>Try it, then harden the evidence</h2>
+    <div class="kicker">Try it · what comes next</div>
+    <h2>Use it on a real task</h2>
     <div class="grid2">
       <div class="card">
-        <h3>Install &amp; run in Pi</h3>
+        <h3>Install in Pi</h3>
         <pre>ln -s /Users/yong/projects/sdlc-harness/skills/sdlc-harness \
   ~/.pi/agent/skills/sdlc-harness
-# reload or restart Pi, then:
-# "Use the sdlc-harness skill for FEAT-001: &lt;description&gt;"</pre>
-        <p>Artifacts default to <code>docs/artifacts/&lt;feature-id&gt;/</code> in the host repo; standing rules in <code>docs/constitution.md</code>. Default mode <code>autonomous</code>; HITL on question/uncertainty or explicit request.</p>
+# reload or restart Pi, then ask:
+# "Use sdlc-harness for FEAT-001: ..."</pre>
+        <p>Artifacts go in your repo under <code>docs/artifacts/&lt;feature-id&gt;/</code>; house rules in <code>docs/constitution.md</code>. Starts autonomous; switches to HITL when the agent has a question or you ask for it.</p>
       </div>
       <div class="card">
-        <h3>What's next</h3>
-        <ul class="two-col-list">
-          <li><strong>Repeat consistency:</strong> F1–F7 × N=3 across ≥2 hosts/models (DeepSeek Flash + another frontier model).</li>
-          <li><strong>Human adjudication sample:</strong> structured rubric for feedback actionability, risk reasonableness, usability.</li>
-          <li><strong>Real pilot:</strong> 3–5 real changes spanning Low/Medium/High, tracked against acceptance thresholds.</li>
-          <li><strong>Timeout:</strong> default per-scenario timeout raised to 3600s for slower/full workflow runs.</li>
-          <li><strong>Repo:</strong> <span class="url">github.com/yongouyang/sdlc-harness</span></li>
+        <h3>What comes next</h3>
+        <ul class="two-col-list" style="margin:0; padding-left:18px; color:var(--muted); font-size:14px; line-height:1.6">
+          <li><strong>Repeat the practice runs</strong> 3 times each and on a second AI model.</li>
+          <li><strong>Test on real changes:</strong> 3–5 tasks across Low, Medium and High risk.</li>
+          <li><strong>Do a small human review</strong> of comment quality and risk ratings.</li>
+          <li><strong>Try it on your own repo</strong> and tell us what’s missing.</li>
         </ul>
+        <p style="margin-top:10px"><span class="url">github.com/yongouyang/sdlc-harness</span></p>
       </div>
     </div>
-    <div class="footnote">Design docs: <code>docs/design-spec.md</code> · <code>docs/rubrics.md</code> · <code>docs/skill-acceptance-criteria.md</code> · <code>docs/research-persona-workflows.md</code> · Skill: <code>skills/sdlc-harness/</code></div>
+    <div class="footnote">Docs: <code>docs/design-spec.md</code> · <code>docs/rubrics.md</code> · <code>docs/skill-acceptance-criteria.md</code> · <code>docs/research-persona-workflows.md</code> · Skill: <code>skills/sdlc-harness/</code></div>
   </section>
 
 </div>
@@ -443,7 +491,7 @@
   <div><span class="kbd">←</span> <span class="kbd">→</span> / <span class="kbd">Space</span> navigate · <span class="kbd">Home</span>/<span class="kbd">End</span> first/last</div>
   <div class="nav">
     <button id="prev" aria-label="Previous slide">← Prev</button>
-    <span id="counter">1 / 13</span>
+    <span id="counter">1 / 12</span>
     <button id="next" aria-label="Next slide">Next →</button>
   </div>
 </div>
@@ -454,20 +502,15 @@
   const counter = document.getElementById('counter');
   const progress = document.getElementById('progress');
   let idx = 0;
-
   function render() {
     slides.forEach((s, i) => s.classList.toggle('active', i === idx));
     counter.textContent = (idx + 1) + ' / ' + slides.length;
     progress.style.width = ((idx + 1) / slides.length * 100) + '%';
     if (location.hash !== '#' + (idx + 1)) history.replaceState(null, '', '#' + (idx + 1));
   }
-  function go(n) {
-    idx = Math.max(0, Math.min(slides.length - 1, n));
-    render();
-  }
+  function go(n) { idx = Math.max(0, Math.min(slides.length - 1, n)); render(); }
   function next() { go(idx + 1); }
   function prev() { go(idx - 1); }
-
   document.getElementById('next').addEventListener('click', next);
   document.getElementById('prev').addEventListener('click', prev);
   document.addEventListener('keydown', (e) => {
