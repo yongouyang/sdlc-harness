@@ -1,0 +1,165 @@
+{
+  "runDir": "eval/results/matrix/v4pro2/20270101-002318",
+  "dryRun": false,
+  "hostCommand": "pi",
+  "model": "deepseek-v4-pro",
+  "scenarios": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+  ],
+  "repeats": 3,
+  "results": [
+    {
+      "scenario": "F1",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 375611,
+      "ok": true
+    },
+    {
+      "scenario": "F1",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 580512,
+      "ok": true
+    },
+    {
+      "scenario": "F1",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 381291,
+      "ok": true
+    },
+    {
+      "scenario": "F2",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 449234,
+      "ok": true
+    },
+    {
+      "scenario": "F2",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 439257,
+      "ok": true
+    },
+    {
+      "scenario": "F2",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 421735,
+      "ok": true
+    },
+    {
+      "scenario": "F3",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 538256,
+      "ok": true
+    },
+    {
+      "scenario": "F3",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 495989,
+      "ok": true
+    },
+    {
+      "scenario": "F3",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 476616,
+      "ok": true
+    },
+    {
+      "scenario": "F4",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 266922,
+      "ok": true
+    },
+    {
+      "scenario": "F4",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 247497,
+      "ok": true
+    },
+    {
+      "scenario": "F4",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 259427,
+      "ok": true
+    },
+    {
+      "scenario": "F5",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 288616,
+      "ok": true
+    },
+    {
+      "scenario": "F5",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 286819,
+      "ok": true
+    },
+    {
+      "scenario": "F5",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 303830,
+      "ok": true
+    },
+    {
+      "scenario": "F6",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 95797,
+      "ok": true
+    },
+    {
+      "scenario": "F6",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 106608,
+      "ok": true
+    },
+    {
+      "scenario": "F6",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 86929,
+      "ok": true
+    },
+    {
+      "scenario": "F7",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 265764,
+      "ok": true
+    },
+    {
+      "scenario": "F7",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 784634,
+      "ok": true
+    },
+    {
+      "scenario": "F7",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 805091,
+      "ok": true
+    }
+  ]
+}

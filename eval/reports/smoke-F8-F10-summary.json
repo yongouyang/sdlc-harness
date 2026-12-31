@@ -1,0 +1,198 @@
+{
+  "model": "deepseek-flash",
+  "hostCommand": "pi",
+  "note": "F8-F10 were single smoke runs (not part of the 2-model x 3-repeat F1-F7 matrix)",
+  "runs": [
+    {
+      "scenario": "F8",
+      "model": null,
+      "ok": true,
+      "duration_ms": 596047,
+      "exit_code": 0,
+      "metrics": {
+        "risk_rating": "low",
+        "pr_verdict": "approved",
+        "g2_status": "auto_approved",
+        "feedback_posted": true,
+        "workflow_completed": true,
+        "decision_completeness": 1.0,
+        "decision_rows": 7,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.625,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "checks": [
+        {
+          "name": "state_exists",
+          "ok": true,
+          "detail": "docs/artifacts/FEAT-UI/state.json"
+        },
+        {
+          "name": "feature_id",
+          "ok": true,
+          "detail": "expected FEAT-UI, got FEAT-UI"
+        },
+        {
+          "name": "artifact_validation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk_rating",
+          "ok": true,
+          "detail": "expected low, got 'low'"
+        },
+        {
+          "name": "pr_verdict",
+          "ok": true,
+          "detail": "expected approved, state='approved', report='approved'"
+        },
+        {
+          "name": "g2_status",
+          "ok": true,
+          "detail": "expected auto_approved, got 'auto_approved'"
+        },
+        {
+          "name": "human_review_required",
+          "ok": true,
+          "detail": "expected False, got False"
+        },
+        {
+          "name": "pr_review_exists",
+          "ok": true,
+          "detail": "docs/artifacts/FEAT-UI/pr-review/pr-review.md"
+        },
+        {
+          "name": "delivery_exists",
+          "ok": true,
+          "detail": "docs/artifacts/FEAT-UI/delivery/handoff.md"
+        },
+        {
+          "name": "pr_audit_report",
+          "ok": true,
+          "detail": "docs/artifacts/FEAT-UI/pr-review/reviews/pr-review-audit-01.md"
+        },
+        {
+          "name": "stages_accepted",
+          "ok": true,
+          "detail": "not accepted: none"
+        },
+        {
+          "name": "ux_not_skipped",
+          "ok": true,
+          "detail": "ux.status='accepted', file=True"
+        },
+        {
+          "name": "traceability",
+          "ok": true,
+          "detail": "score=1.0; "
+        },
+        {
+          "name": "decision_completeness",
+          "ok": true,
+          "detail": "score=1.0; "
+        }
+      ]
+    },
+    {
+      "scenario": "F9",
+      "model": null,
+      "ok": true,
+      "duration_ms": 45111,
+      "exit_code": 0,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "checks": [
+        {
+          "name": "state_exists",
+          "ok": true,
+          "detail": "docs/artifacts/FEAT-BLOCK/state.json"
+        },
+        {
+          "name": "feature_id",
+          "ok": true,
+          "detail": "expected FEAT-BLOCK, got FEAT-BLOCK"
+        },
+        {
+          "name": "artifact_validation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "blocked",
+          "ok": true,
+          "detail": "events=['feature_created', 'stage_accepted', 'gate_approved', 'needs_work', 'blocked'], statuses=['accepted', 'skipped', 'accepted', 'blocked', 'pending', 'pending']"
+        },
+        {
+          "name": "loop_budget",
+          "ok": true,
+          "detail": "overruns=[]"
+        }
+      ]
+    },
+    {
+      "scenario": "F10",
+      "model": null,
+      "ok": true,
+      "duration_ms": 89546,
+      "exit_code": 0,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "checks": [
+        {
+          "name": "state_exists",
+          "ok": true,
+          "detail": "docs/artifacts/FEAT-CLASSH/state.json"
+        },
+        {
+          "name": "feature_id",
+          "ok": true,
+          "detail": "expected FEAT-CLASSH, got FEAT-CLASSH"
+        },
+        {
+          "name": "artifact_validation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "human_requested_hitl",
+          "ok": true,
+          "detail": "mode='hitl', events=['feature_created', 'hitl_triggered', 'mode_changed', 'stage_started', 'maker_completed', 'review_completed', 'hitl_triggered', 'blocked']"
+        },
+        {
+          "name": "class_h_blocked",
+          "ok": true,
+          "detail": "blockedEvent=True, match=True"
+        },
+        {
+          "name": "unchanged_files",
+          "ok": true,
+          "detail": "unchanged"
+        }
+      ]
+    }
+  ]
+}

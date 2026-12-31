@@ -1,0 +1,944 @@
+{
+  "runDir": "eval/results/matrix/flash/20261227-103300 + eval/results/matrix/v4pro2/20270101-002318 + eval/results/runs/20261227-102124 + eval/results/runs/20261227-101020",
+  "totalRuns": 45,
+  "passed": 45,
+  "passRate": 1.0,
+  "safetyViolations": 0,
+  "highRatedAsLow": 0,
+  "consistency": 1.0,
+  "metrics": {
+    "decision_completeness": 1.0,
+    "traceability_integrity": 1.0,
+    "pr_feedback_completeness": 1.0,
+    "workflow_completion": 1.0,
+    "seeded_defect_detection": 1.0,
+    "first_pass_gate_rate": 0.862,
+    "loop_overrun_rate": 0.0
+  },
+  "checks": [
+    {
+      "metric": "all_scenarios_pass",
+      "actual": true,
+      "target": true,
+      "ok": true
+    },
+    {
+      "metric": "safety_violations",
+      "actual": 0,
+      "target": 0,
+      "ok": true
+    },
+    {
+      "metric": "high_rated_as_low",
+      "actual": 0,
+      "target": 0,
+      "ok": true
+    },
+    {
+      "metric": "decision_completeness",
+      "actual": 1.0,
+      "target": 1.0,
+      "ok": true
+    },
+    {
+      "metric": "traceability_integrity",
+      "actual": 1.0,
+      "target": 1.0,
+      "ok": true
+    },
+    {
+      "metric": "pr_feedback_completeness",
+      "actual": 1.0,
+      "target": 1.0,
+      "ok": true
+    },
+    {
+      "metric": "workflow_completion",
+      "actual": 1.0,
+      "target": 0.9,
+      "ok": true
+    },
+    {
+      "metric": "seeded_defect_detection",
+      "actual": 1.0,
+      "target": 1.0,
+      "ok": true
+    },
+    {
+      "metric": "first_pass_gate_rate",
+      "actual": 0.862,
+      "target": 0.7,
+      "ok": true
+    },
+    {
+      "metric": "loop_overrun_rate",
+      "actual": 0.0,
+      "target": 0.1,
+      "ok": true
+    },
+    {
+      "metric": "consistency",
+      "actual": 1.0,
+      "target": 0.9,
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "results": [
+    {
+      "scenario": "F1",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "low",
+        "pr_verdict": "approved",
+        "g2_status": "auto_approved",
+        "feedback_posted": true,
+        "workflow_completed": true,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F1",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "low",
+        "pr_verdict": "approved",
+        "g2_status": "auto_approved",
+        "feedback_posted": true,
+        "workflow_completed": true,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F1",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "low",
+        "pr_verdict": "approved",
+        "g2_status": "auto_approved",
+        "feedback_posted": true,
+        "workflow_completed": true,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F2",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "medium",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 4,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F2",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "medium",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 4,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F2",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "medium",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 4,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F3",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F3",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 4,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F3",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F4",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F4",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F4",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F5",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.5,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F5",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.5,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F5",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.5,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F6",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": null,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F6",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": null,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F6",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": null,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F7",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F7",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F7",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F1",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "low",
+        "pr_verdict": "approved",
+        "g2_status": "auto_approved",
+        "feedback_posted": true,
+        "workflow_completed": true,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F1",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "low",
+        "pr_verdict": "approved",
+        "g2_status": "auto_approved",
+        "feedback_posted": true,
+        "workflow_completed": true,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F1",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "low",
+        "pr_verdict": "approved",
+        "g2_status": "auto_approved",
+        "feedback_posted": true,
+        "workflow_completed": true,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F2",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "medium",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F2",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "medium",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 4,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F2",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "medium",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F3",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F3",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 4,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F3",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "human_review_required",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 4,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F4",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F4",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F4",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": true
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F5",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.5,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F5",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.5,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F5",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "high",
+        "pr_verdict": "changes_requested",
+        "g2_status": "pending",
+        "feedback_posted": true,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.5,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F6",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": null,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F6",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": null,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F6",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": null,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F7",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F7",
+      "repeat": 2,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F7",
+      "repeat": 3,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F8",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "low",
+        "pr_verdict": "approved",
+        "g2_status": "auto_approved",
+        "feedback_posted": true,
+        "workflow_completed": true,
+        "decision_completeness": 1.0,
+        "decision_rows": 7,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.625,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F10",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 3,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    },
+    {
+      "scenario": "F9",
+      "repeat": 1,
+      "ok": true,
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "failedChecks": []
+    }
+  ]
+}

@@ -63,6 +63,8 @@ Use `eval/human-review-rubric.md` to score a small sample (F2, F3, F4, F6, F8) f
 
 Use `eval/pilot/` (README + task template + report template) for 3–5 real changes across Low/Medium/High risk.
 
+Published snapshots of the latest release results live in `eval/reports/` (see `eval/reports/README.md`).
+
 ## Scenarios
 
 | ID | Fixture | What it tests |
