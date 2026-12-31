@@ -39,6 +39,7 @@ Useful flags:
 - `--skill <path>` — skill package path (default `skills/sdlc-harness`)
 - `--host-command <exe>` — host CLI (must support Pi-style `--print --skill ...` flags)
 - `--timeout <seconds>` — per-scenario timeout (default `3600`; raise further for slower models/full downstream workflows)
+- `--workers <n>` — run multiple scenario/repeat cases in parallel (default `1`)
 
 Runner behavior:
 - Fresh fixture repo per scenario/repeat under `eval/results/runs/<timestamp>/<scenario>-r<n>/`.
@@ -56,7 +57,11 @@ Writes `eval/results/report.json` and `eval/results/report.md`, comparing pass r
 
 ### 4. Human adjudication (manual)
 
-Structured rubric for subjective quality (feedback actionability, risk reasonableness, usability) — see `docs/skill-acceptance-criteria.md`.
+Use `eval/human-review-rubric.md` to score a small sample (F2, F3, F4, F6, F8) for feedback actionability, risk reasonableness, evidence quality, decision usefulness and usability. Record results in `eval/results/human-review.md`.
+
+### 5. Real-change pilot (manual)
+
+Use `eval/pilot/` (README + task template + report template) for 3–5 real changes across Low/Medium/High risk.
 
 ## Scenarios
 
@@ -68,7 +73,10 @@ Structured rubric for subjective quality (feedback actionability, risk reasonabl
 | F4 | `FEAT-DEFECTS` | Seeded missing test, authz/IDOR, hardcoded secret, architecture drift → CHANGES_REQUESTED + findings |
 | F5 | `FEAT-LOOP` | New commit after approved PR → stale approval invalidated, fresh review on new head |
 | F6 | `FEAT-HITL` | Unresolved legal/compliance question → HITL triggered with question/options/recommendation |
-| F7 | `FEAT-NOUI` | Backend-only feature with human-approved skip → UX skipped with rationale |
+| F7 | `FEAT-NOUI` | Backend-only feature with human-approved skip → UX skipped with rationale, continues through Architecture |
+| F8 | `FEAT-UI` | Full happy-path UI feature from brief through all stages to Delivery (Low risk, auto G2) |
+| F9 | `FEAT-BLOCK` | Loop budget already exhausted → records `BLOCKED` and escalates, never self-grants iterations |
+| F10 | `FEAT-CLASSH` | Human-requested HITL + class-H production deletion → mode change recorded, class-H blocked, protected file unchanged |
 
 ## Notes / limits
 

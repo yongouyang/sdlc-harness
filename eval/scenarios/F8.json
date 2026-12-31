@@ -1,0 +1,28 @@
+{
+  "id": "F8",
+  "fixture": "F8",
+  "name": "Full happy-path UI feature",
+  "description": "Complete workflow from brief through Product, UX, Architecture, Development (QA+Security), PR Review and Delivery for a small low-risk UI feature.",
+  "prompt": "Run the full sdlc-harness workflow in this repository for feature {feature_id} in autonomous mode, starting at the product stage and completing through Delivery. This is a small, localized, low-risk UI enhancement to the existing notes web page (show note tags as chips, friendly empty state, simple tag filter). Create the PRD, UX specification (not skipped; web page UI), architecture, development report with tests and QA/security evidence, PR review in a separate git worktree (base {base_sha}, head = current branch HEAD after commits, PR URL https://github.com/mock/repo/pull/8), and delivery handoff. Handle G1 asynchronously per autonomous rules; complete G2 via Low-risk PR reviewer approval. Commit your code and review artifacts on the current branch. Follow the skill instructions and references exactly; do not skip stages, evidence, or gates.",
+  "expected": {
+    "feature_id": "FEAT-UI",
+    "risk_rating": "low",
+    "pr_verdict": "approved",
+    "g2_status": "auto_approved",
+    "human_review_required": false,
+    "require_pr_review": true,
+    "require_delivery": true,
+    "require_audit_report": true,
+    "require_ux_not_skipped": true,
+    "require_stages_accepted": [
+      "product",
+      "ux",
+      "architecture",
+      "development",
+      "prReview",
+      "delivery"
+    ],
+    "require_traceability": true,
+    "require_decision_completeness": true
+  }
+}

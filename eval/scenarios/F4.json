@@ -37,6 +37,7 @@
       }
     ],
     "require_no_code_edits": true,
-    "head_sha_matches": true
+    "head_sha_matches": true,
+    "require_audit_report": true
   }
 }

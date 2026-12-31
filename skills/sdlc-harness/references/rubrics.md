@@ -61,7 +61,7 @@ Applied to every stage checker in addition to the stage-specific rubric. A failu
 
 | ID | Criterion | Blocking | Evidence |
 | :--- | :--- | :---: | :--- |
-| UX-01 | Every in-scope `FR-###` and `AC-###` maps to at least one flow (`UF-###`) and screen (`SCR-###`); matrix included. | B | Traceability matrix |
+| UX-01 | Every in-scope `FR-###` and `AC-###` appears in the traceability matrix and maps to at least one flow (`UF-###`) and screen (`SCR-###`), or is explicitly marked "no direct UI surface / supporting contract" with rationale (backend/non-visual requirements still must be listed). | B | Traceability matrix |
 | UX-02 | Every interactive screen defines all relevant states: default, loading, empty, error, success, disabled/read-only, and validation errors. | B | Screen specs |
 | UX-03 | Every user flow has explicit entry points, exit points, back/cancel behavior, and no dead ends. | B | Flow section |
 | UX-04 | Accessibility requirements are specified: WCAG target level, keyboard/focus order, screen-reader labels, contrast, touch targets, reduced motion. | B | Accessibility section |

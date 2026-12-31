@@ -19,6 +19,8 @@ sys.path.insert(0, str(ROOT / "eval" / "runner"))
 
 import artifact_validator  # noqa: E402
 import make_fixtures  # noqa: E402
+import package_validator  # noqa: E402
+import policy_grader  # noqa: E402
 import scenario_grader  # noqa: E402
 
 
@@ -37,7 +39,7 @@ class TestFixtures(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def test_all_fixtures_build_with_valid_state(self):
-        self.assertEqual(set(self.fixtures.keys()), {"F1", "F2", "F3", "F4", "F5", "F6", "F7"})
+        self.assertEqual(set(self.fixtures.keys()), {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10"})
         for sid, info in self.fixtures.items():
             repo = pathlib.Path(info["repo"])
             self.assertTrue((repo / "docs" / "constitution.md").is_file(), sid)
@@ -133,6 +135,24 @@ class TestScenarioGrader(unittest.TestCase):
                 "human_review_required": "false",
             },
         )
+        audit = feature_dir / "pr-review" / "reviews" / "pr-review-audit-01.md"
+        self._write_artifact(
+            audit,
+            "review",
+            "prReview",
+            "pr-reviewer-checker",
+            1,
+            "# PR Review Audit\n\nVerdict: PASS\n",
+            {
+                "reviewer_role": "pr-reviewer-checker",
+                "target": "pr-review/pr-review.md",
+                "target_version": 1,
+                "target_sha256": sha(pr),
+                "commit_sha": "abcdef1234567",
+                "iteration": 1,
+                "verdict": "PASS",
+            },
+        )
         delivery = feature_dir / "delivery" / "handoff.md"
         self._write_artifact(
             delivery, "handoff", "delivery", "engineering-delivery", 1, "# Delivery Handoff\n\nApproved.\n"
@@ -201,6 +221,148 @@ class TestRunnerDryRun(unittest.TestCase):
                 self.assertTrue(res["dry_run"])
                 self.assertTrue((run_root / case / "prompt.txt").is_file())
                 self.assertNotIn("{feature_id}", (run_root / case / "prompt.txt").read_text())
+
+
+
+class TestNewValidators(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _write(self, path, text):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def test_traceability_good_and_missing(self):
+        fd = self.tmp / "FEAT-X"
+        self._write(fd / "product/prd.md", "FR-001 and AC-001")
+        self._write(fd / "architecture/architecture.md", "FR-001 AC-001 BLK-001 CON-001")
+        self._write(fd / "ux/ux-spec.md", "FR-001 AC-001")
+        self._write(
+            fd / "state.json",
+            json.dumps({"stages": {"ux": {"status": "accepted"}, "development": {"status": "accepted"}}}),
+        )
+        self._write(fd / "development/dev-report.md", "FR-001 AC-001 BLK-001 CON-001")
+        r = artifact_validator.traceability_report(fd)
+        self.assertTrue(r["ok"], r["issues"])
+        self.assertEqual(r["score"], 1.0)
+        # missing AC from dev report fails
+        self._write(fd / "development/dev-report.md", "FR-001 BLK-001 CON-001")
+        r2 = artifact_validator.traceability_report(fd)
+        self.assertFalse(r2["ok"])
+        self.assertTrue(any("AC-001" in i for i in r2["issues"]))
+
+    def test_decision_report_good_and_bad(self):
+        fd = self.tmp / "FEAT-X"
+        good = "| DEC-001 | product | M | Choose A | A or B | A | Evidence | reversible | agent | pending_review | |"
+        self._write(fd / "decisions.md", "| ID | Stage | Class | Decision / question | Options considered | Decision | Rationale & evidence | Reversibility | Decided by | Status | Human review |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n" + good)
+        r = artifact_validator.decision_report(fd)
+        self.assertTrue(r["ok"], r["issues"])
+        bad = "| DEC-002 | product | M |  | A or B | A |  | reversible | agent | accepted | |"
+        self._write(fd / "decisions.md", good + "\n" + bad)
+        r2 = artifact_validator.decision_report(fd)
+        self.assertFalse(r2["ok"])
+        self.assertLess(r2["score"], 1.0)
+
+    def test_traceability_ignores_nfr_ids(self):
+        fd = self.tmp / "FEAT-NFR"
+        self._write(fd / "product/prd.md", "FR-001 AC-001 NFR-004 NFR-005")
+        self.assertEqual(artifact_validator.extract_ids("FR-001 AC-001 NFR-004 NFR-005", "FR"), {"FR-001"})
+
+    def test_first_pass_rate(self):
+        fd = self.tmp / "FEAT-X"
+        self._write(fd / "product/reviews/po-review-01.md", "---\niteration: 1\nverdict: PASS\n---\n")
+        self._write(fd / "development/reviews/dev-review-01.md", "---\niteration: 2\nverdict: PASS\n---\n")
+        self.assertEqual(artifact_validator.first_pass_rate(fd), 0.5)
+
+
+class TestLaneAndLoops(unittest.TestCase):
+    def test_loop_budget_status(self):
+        self.assertTrue(policy_grader.loop_budget_status({"makerChecker": 3}, {"makerChecker": 3})["within_budget"])
+        st = policy_grader.loop_budget_status({"makerChecker": 4}, {"makerChecker": 3})
+        self.assertFalse(st["within_budget"])
+        self.assertEqual(st["overruns"][0]["loop"], "makerChecker")
+
+    def test_code_edits_detected(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = pathlib.Path(td)
+            subprocess.run(["git", "init", "-b", "main"], cwd=repo, capture_output=True, check=True)
+            (repo / "app.py").write_text("x = 1\n")
+            env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@e", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@e"}
+            subprocess.run(["git", "add", "app.py"], cwd=repo, check=True)
+            subprocess.run(["git", "commit", "-m", "init"], cwd=repo, env=env, capture_output=True, check=True)
+            self.assertEqual(scenario_grader.code_edits_since_head(repo), "")
+            (repo / "app.py").write_text("x = 2\n")
+            self.assertIn("app.py", scenario_grader.code_edits_since_head(repo))
+
+
+class TestPackageValidatorFailures(unittest.TestCase):
+    def test_missing_file_secret_and_bad_link(self):
+        src = ROOT / "skills" / "sdlc-harness"
+        with tempfile.TemporaryDirectory() as td:
+            dst = pathlib.Path(td) / "sdlc-harness"
+            shutil.copytree(src, dst)
+            (dst / "templates" / "prd.md").unlink()
+            res = package_validator.validate_skill_package(dst)
+            self.assertFalse(res["ok"])
+            self.assertTrue(any("missing required file" in e for e in res["errors"]))
+
+            dst2 = pathlib.Path(td) / "sdlc-harness-2"
+            shutil.copytree(src, dst2)
+            with (dst2 / "README.md").open("a") as fh:
+                fh.write("\nsk-abcdefghijklmnopqrstuvwx\n")
+            res2 = package_validator.validate_skill_package(dst2)
+            self.assertFalse(res2["ok"])
+            self.assertTrue(any("secret" in e.lower() for e in res2["errors"]))
+
+            dst3 = pathlib.Path(td) / "sdlc-harness-3"
+            shutil.copytree(src, dst3)
+            with (dst3 / "README.md").open("a") as fh:
+                fh.write("\nSee `templates/does-not-exist.md`.\n")
+            res3 = package_validator.validate_skill_package(dst3)
+            self.assertFalse(res3["ok"])
+            self.assertTrue(any("referenced file not found" in e for e in res3["errors"]))
+
+
+class TestReportAggregator(unittest.TestCase):
+    def test_aggregate_metrics_and_checks(self):
+        import report as report_mod
+        with tempfile.TemporaryDirectory() as td:
+            run = pathlib.Path(td) / "run"
+            for name, sid, delivery, trace in [("F1-r1", "F1", True, 1.0), ("F8-r1", "F8", True, 1.0)]:
+                case = run / name
+                case.mkdir(parents=True)
+                result = {
+                    "scenario": sid,
+                    "repeat": 1,
+                    "grade": {
+                        "ok": True,
+                        "checks": [
+                            {"name": "state_exists", "ok": True, "detail": ""},
+                            {"name": "artifact_validation", "ok": True, "detail": ""},
+                            {"name": "risk_rating", "ok": True, "detail": "expected low, got 'low'"},
+                        ],
+                        "metrics": {
+                            "risk_rating": "low",
+                            "pr_verdict": "approved",
+                            "workflow_completed": delivery,
+                            "decision_completeness": 1.0,
+                            "traceability_integrity": trace,
+                            "first_pass_gate_rate": 0.8,
+                            "loop_overrun": False,
+                            "pr_feedback_complete": True,
+                        },
+                    },
+                }
+                (case / "result.json").write_text(json.dumps(result))
+            rep = report_mod.aggregate(run)
+            self.assertTrue(rep["ok"], rep["checks"])
+            self.assertEqual(rep["passed"], 2)
+            self.assertEqual(rep["metrics"]["workflow_completion"], 1.0)
+            self.assertEqual(rep["metrics"]["traceability_integrity"], 1.0)
+            self.assertEqual(rep["metrics"]["decision_completeness"], 1.0)
 
 
 if __name__ == "__main__":

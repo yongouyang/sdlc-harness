@@ -19,6 +19,7 @@
       "Risk Assessment",
       "Approval Decision",
       "Security Review"
-    ]
+    ],
+    "require_audit_report": true
   }
 }

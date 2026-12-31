@@ -11,6 +11,7 @@
     "g2_status": "auto_approved",
     "human_review_required": false,
     "require_pr_review": true,
-    "require_delivery": true
+    "require_delivery": true,
+    "require_audit_report": true
   }
 }

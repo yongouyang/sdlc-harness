@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import datetime
 import json
 import os
@@ -75,6 +76,8 @@ def run_one(scenario: dict, repeat: int, out_dir: pathlib.Path, args) -> dict:
         "fixture_info": info,
         "prompt": prompt,
         "command": cmd,
+        "model": args.model,
+        "hostCommand": args.host_command,
         "dry_run": bool(args.dry_run),
     }
 
@@ -143,6 +146,7 @@ def main() -> int:
     parser.add_argument("--out", default=str(ROOT / "eval" / "results" / "runs"), help="Output root for runs")
     parser.add_argument("--timeout", type=int, default=3600, help="Per-run timeout seconds (default: 3600)")
     parser.add_argument("--dry-run", action="store_true", help="Generate fixtures/prompts only; do not invoke host")
+    parser.add_argument("--workers", type=int, default=1, help="Number of scenarios to run in parallel (default: 1)")
     args = parser.parse_args()
 
     scenarios = scenario_grader.load_all_scenarios()
@@ -164,14 +168,27 @@ def main() -> int:
         pass
     latest.symlink_to(out_dir.name)
 
+    tasks = [(scenario, r) for scenario in scenarios for r in range(1, args.repeats + 1)]
+
+    def work(task):
+        scenario, r = task
+        print(f"[eval] running {scenario['id']} repeat {r}/{args.repeats} ...", flush=True)
+        res = run_one(scenario, r, out_dir, args)
+        status = "DRY" if args.dry_run else ("PASS" if (res.get("grade") or {}).get("ok") else "FAIL")
+        print(f"[eval] {scenario['id']} r{r}: {status}", flush=True)
+        return res
+
     results = []
-    for scenario in scenarios:
-        for r in range(1, args.repeats + 1):
-            print(f"[eval] running {scenario['id']} repeat {r}/{args.repeats} ...", flush=True)
-            res = run_one(scenario, r, out_dir, args)
-            results.append(res)
-            status = "DRY" if args.dry_run else ("PASS" if (res.get("grade") or {}).get("ok") else "FAIL")
-            print(f"[eval] {scenario['id']} r{r}: {status}", flush=True)
+    if args.workers > 1 and len(tasks) > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
+            futures = [pool.submit(work, t) for t in tasks]
+            for fut in concurrent.futures.as_completed(futures):
+                results.append(fut.result())
+        order = {s["id"]: i for i, s in enumerate(scenarios)}
+        results.sort(key=lambda r: (order.get(r["scenario"], 999), r["repeat"]))
+    else:
+        for t in tasks:
+            results.append(work(t))
 
     summary = {
         "runDir": str(out_dir),

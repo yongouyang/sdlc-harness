@@ -56,3 +56,17 @@ def risk_rating_from_factors(factors: dict[str, str]):
         if order[lv] > order[highest]:
             highest = lv
     return "high" if unknown else highest
+
+
+def loop_budget_status(loops: dict, budgets: dict) -> dict:
+    """Check configured loop budgets against recorded loop counters."""
+    overruns = []
+    for key, budget in budgets.items():
+        try:
+            used = int(loops.get(key, 0))
+            limit = int(budget)
+        except (TypeError, ValueError):
+            continue
+        if used > limit:
+            overruns.append({"loop": key, "used": used, "budget": limit})
+    return {"within_budget": not overruns, "overruns": overruns}

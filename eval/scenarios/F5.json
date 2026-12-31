@@ -9,6 +9,7 @@
     "require_pr_review": true,
     "head_sha_matches": true,
     "review_round_min": 2,
-    "require_stale_invalidation_evidence": true
+    "require_stale_invalidation_evidence": true,
+    "require_audit_report": true
   }
 }

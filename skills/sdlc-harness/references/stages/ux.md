@@ -23,7 +23,7 @@ If the feature has no user interface, UX may be marked `skipped` in `state.json`
    - Concrete microcopy (labels, errors, confirmations, destructive actions, empty states) — no placeholders.
    - Components `CMP-###`, design tokens/specs, responsive breakpoints, web vs mobile differences.
    - Accessibility: WCAG level, keyboard/focus order, screen-reader labels/announcements, contrast, touch targets, reduced motion.
-   - Traceability matrix `FR/AC ↔ UF/SCR`; analytics/events where relevant; open questions/assumptions; change log.
+   - Traceability matrix listing **every `FR-###` and `AC-###` from the PRD** — including backend-only or non-visual requirements (mark those as "no direct UI surface / supporting contract" with a short rationale). Analytics/events where relevant; open questions/assumptions; change log.
    - All specs verifiable (dimensions, spacing, tokens, interaction triggers/transitions, stable design links).
 4. Self-check against UX-01..UX-12 + universal criteria.
 5. Compute SHA-256; update `state.json` (`ux.status: in_review`, version/hash/history).
@@ -32,7 +32,7 @@ If the feature has no user interface, UX may be marked `skipped` in `state.json`
 1. Fresh context; lane only `ux/reviews/*`.
 2. Verify target version/hash and lane compliance.
 3. Gate review: universal criteria + UX-01..UX-12 with evidence; findings `F<n>`, `required_changes`, verdict `PASS | NEEDS_WORK | BLOCKED`.
-4. Interrogation focus: hardest requirement coverage, missing states (loading/empty/error/permission), dead ends/loops, platform differences, accessibility operation (keyboard/screen reader/zoom/reduced motion), exact copy, handoff gaps, ambiguity between interpretations.
+4. Interrogation focus: every PRD `FR-###`/`AC-###` present in the traceability matrix (UX-01; including non-UI/backend requirements), hardest requirement coverage, missing states (loading/empty/error/permission), dead ends/loops, platform differences, accessibility operation (keyboard/screen reader/zoom/reduced motion), exact copy, handoff gaps, ambiguity between interpretations.
 5. Write `ux/reviews/ux-review-<nn>.md` from `templates/review-report.md`; update state/history; increment `makerChecker` on NEEDS_WORK.
 6. On PASS, status `accepted`; advance to `architecture`.
 

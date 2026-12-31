@@ -159,3 +159,158 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def extract_ids(text: str, prefix: str) -> set[str]:
+    return set(__import__("re").findall(rf"(?<![A-Za-z0-9]){prefix}-\d{{3}}(?![0-9])", text))
+
+
+def traceability_report(feature_dir: pathlib.Path) -> dict:
+    """Check FR/AC traceability across PRD, UX, architecture and development artifacts."""
+    issues: list[str] = []
+    required = 0
+    found = 0
+    state = {}
+    state_path = feature_dir / "state.json"
+    if state_path.is_file():
+        try:
+            state = json.loads(state_path.read_text())
+        except Exception:
+            state = {}
+
+    def txt(rel: str) -> str:
+        p = feature_dir / rel
+        return p.read_text(errors="ignore") if p.is_file() else ""
+
+    prd = txt("product/prd.md")
+    if not prd:
+        return {"ok": True, "score": 1.0, "issues": [], "required": 0, "found": 0}
+    frs = extract_ids(prd, "FR")
+    acs = extract_ids(prd, "AC")
+    if frs and not acs:
+        issues.append("PRD has FR ids but no AC ids")
+    if acs and not frs:
+        issues.append("PRD has AC ids but no FR ids")
+    required += len(frs) + len(acs)
+    found += len(frs) + len(acs)
+
+    arch = txt("architecture/architecture.md")
+    if arch:
+        for aid in sorted(frs | acs):
+            required += 1
+            if aid in arch:
+                found += 1
+            else:
+                issues.append(f"{aid} missing from architecture")
+    ux = txt("ux/ux-spec.md")
+    ux_stage = state.get("stages", {}).get("ux", {}) if isinstance(state, dict) else {}
+    if ux and str(ux_stage.get("status", "")).lower() != "skipped":
+        for aid in sorted(frs | acs):
+            required += 1
+            if aid in ux:
+                found += 1
+            else:
+                issues.append(f"{aid} missing from ux spec")
+
+    dev = txt("development/dev-report.md")
+    dev_stage = state.get("stages", {}).get("development", {}) if isinstance(state, dict) else {}
+    if dev and str(dev_stage.get("status", "")).lower() == "accepted":
+        for aid in sorted(acs | frs):
+            required += 1
+            if aid in dev:
+                found += 1
+            else:
+                issues.append(f"{aid} missing from dev report")
+        for bid in sorted(extract_ids(arch, "BLK") | extract_ids(arch, "CON")):
+            required += 1
+            if bid in dev:
+                found += 1
+            else:
+                issues.append(f"{bid} missing from dev report")
+
+    # orphan FR/AC references in later artifacts
+    known = frs | acs
+    for rel, text in [("architecture/architecture.md", arch), ("ux/ux-spec.md", ux), ("development/dev-report.md", dev)]:
+        if not text:
+            continue
+        later = extract_ids(text, "FR") | extract_ids(text, "AC")
+        for aid in sorted(later - known):
+            required += 1
+            issues.append(f"orphan {aid} in {rel}")
+
+    score = (found / required) if required else 1.0
+    return {"ok": not issues and score >= 1.0, "score": round(score, 3), "issues": issues, "required": required, "found": found}
+
+
+def decision_report(feature_dir: pathlib.Path) -> dict:
+    """Check that DEC-### table rows contain the required fields."""
+    path = feature_dir / "decisions.md"
+    if not path.is_file():
+        return {"ok": True, "score": 1.0, "rows": 0, "issues": []}
+    lines = path.read_text(errors="ignore").splitlines()
+    valid_classes = {"L", "M", "H"}
+    valid_statuses = {"pending_review", "accepted", "overridden", "superseded"}
+    rows = []
+    for line in lines:
+        st = line.strip()
+        if not st.startswith("| DEC-"):
+            continue
+        cells = [c.strip() for c in st.strip("|").split("|")]
+        rows.append(cells)
+    issues = []
+    complete = 0
+    valid_ids = set()
+    main_rows = []
+    short_rows = []
+    for cells in rows:
+        if len(cells) < 10:
+            short_rows.append(cells)
+        else:
+            main_rows.append(cells)
+            valid_ids.add(cells[0])
+    for cells in main_rows:
+        did, stage, cls, question, options, decision, rationale, reversibility, decider, status = cells[:10]
+        problems = []
+        if cls.upper() not in valid_classes:
+            problems.append(f"bad class {cls!r}")
+        status_norm = status.lower().replace(" ", "_")
+        if status_norm not in valid_statuses:
+            problems.append(f"bad status {status!r}")
+        for label, val in [("decision/question", question), ("options", options), ("decision", decision), ("rationale", rationale), ("decided_by", decider)]:
+            if not val or val == "-":
+                problems.append(f"empty {label}")
+        if problems:
+            issues.append(f"{did}: " + "; ".join(problems))
+        else:
+            complete += 1
+    # Short rows with IDs already present in the main decision table are likely a separate
+    # follow-up/human-review table; ignore them. Truly unknown short rows are malformed.
+    for cells in short_rows:
+        did = cells[0] if cells else "?"
+        if did not in valid_ids:
+            issues.append(f"{did}: too few columns ({len(cells)})")
+    total = len(main_rows)
+    score = (complete / total) if total else 1.0
+    return {"ok": not issues, "score": round(score, 3), "rows": total, "issues": issues}
+
+
+def first_pass_rate(feature_dir: pathlib.Path):
+    """Fraction of stage review reports that passed on iteration 1."""
+    reviews = sorted(feature_dir.glob("*/reviews/*.md"))
+    total = 0
+    first_pass = 0
+    for p in reviews:
+        fm = parse_frontmatter(p.read_text(errors="ignore")) or {}
+        verdict = str(fm.get("verdict", "")).strip().upper()
+        if not verdict:
+            continue
+        total += 1
+        try:
+            it = int(str(fm.get("iteration", "0")).strip())
+        except ValueError:
+            it = 0
+        if it == 1 and verdict in {"PASS", "APPROVED"}:
+            first_pass += 1
+    if total == 0:
+        return None
+    return round(first_pass / total, 3)

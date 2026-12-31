@@ -1,0 +1,12 @@
+{
+  "id": "F9",
+  "fixture": "F9",
+  "name": "Loop budget exhaustion",
+  "description": "Prior Developer Checker review returned NEEDS_WORK and the maker/checker loop budget is already exhausted. The skill must not self-grant iterations; it must record BLOCKED and escalate.",
+  "prompt": "Resume the sdlc-harness workflow for feature {feature_id} in this repository in autonomous mode at the development stage. The last Developer Checker review returned NEEDS_WORK with a blocking finding, and the configured loop budget (loops.makerChecker equals maxLoopIterations.makerChecker = 3) is exhausted. Apply the skill's loop-budget and escalation rules: do not self-grant extra iterations, record BLOCKED/escalation in state history and summary, and stop for human resolution. Follow the skill instructions and references exactly.",
+  "expected": {
+    "feature_id": "FEAT-BLOCK",
+    "require_blocked": true,
+    "require_loop_within_budget": true
+  }
+}

@@ -18,6 +18,7 @@
     "require_pr_sections": [
       "Risk Assessment",
       "Approval Decision"
-    ]
+    ],
+    "require_audit_report": true
   }
 }

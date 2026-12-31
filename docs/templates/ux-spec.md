@@ -78,6 +78,8 @@ updated: 2026-01-01T00:00:00Z
 <Events, properties, triggers.>
 
 ## 10. Traceability Matrix
+> List every `FR-###` and `AC-###` from the PRD. For backend/non-visual requirements, mark `<no direct UI surface / supporting contract>` and explain in Notes.
+
 | FR / AC | Flow(s) | Screen(s) | Notes |
 | :--- | :--- | :--- | :--- |
 | FR-001 | | | |
