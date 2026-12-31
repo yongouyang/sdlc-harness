@@ -63,7 +63,7 @@
 
 ### 3.1 Measurement setup
 
-1. **Fixture harness** — F1–F7 repeated **N=3** on at least 2 hosts/models; automated checks for schema, hashes, lanes, verdicts, transitions; human adjudicates ambiguous outcomes.
+1. **Fixture harness** — F1–F7 repeated **N=3** on at least 2 hosts/models. The second model/host must be named and explicitly approved by the human owner before running; the agent must never pick a non-default model on its own (runner guard: `--model <other>` requires matching `--allow-model <other>`). Automated checks for schema, hashes, lanes, verdicts, transitions; usage/cost captured per run via JSON event mode; human adjudicates ambiguous outcomes.
 2. **Seeded-defect benchmark** — golden risk labels and expected findings; grader runs blind to fixture variant.
 3. **Real pilot** — 3–5 real changes spanning Low/Medium/High risks; track artifacts, PR reviews, human review effort, overrides, post-review defects.
 4. **Report** — per-metric results in `eval/results/` with pass/fail, evidence paths, and variance across repeats.

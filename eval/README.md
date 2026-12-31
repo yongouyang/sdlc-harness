@@ -28,7 +28,9 @@ Scenario definitions live in `scenarios/F*.json` (prompt template + golden expec
 Run against Pi (default) or another Agent Skills host:
 
 ```bash
-python3 eval/runner/run_scenario.py --scenarios all --repeats 1 --host-command pi --model <model>
+python3 eval/runner/run_scenario.py --scenarios all --repeats 1 --host-command pi
+# default model (deepseek-flash); for another model, explicitly approve it:
+python3 eval/runner/run_scenario.py --scenarios F1 --model deepseek-v4-pro --allow-model deepseek-v4-pro
 ```
 
 Useful flags:
@@ -37,9 +39,18 @@ Useful flags:
 - `--dry-run` — generate fixtures/prompts without invoking the host
 - `--out <dir>` — run output root (default `eval/results/runs`)
 - `--skill <path>` — skill package path (default `skills/sdlc-harness`)
-- `--host-command <exe>` — host CLI (must support Pi-style `--print --skill ...` flags)
+- `--host-command <exe>` — host CLI (must support Pi-style `--mode json --skill ...` flags)
 - `--timeout <seconds>` — per-scenario timeout (default `3600`; raise further for slower models/full downstream workflows)
 - `--workers <n>` — run multiple scenario/repeat cases in parallel (default `1`)
+- `--allow-model <model>` — explicit approval required to run any non-default model.
+
+### Model approval guard
+
+The runner defaults to the host model (`deepseek-flash` by default). If `--model` names a different model, the runner refuses to start unless `--allow-model <model>` exactly matches it. This prevents accidental expensive model usage; the model, scenario count, repeats, and total run count are printed at startup.
+
+### Usage capture
+
+The runner uses Pi JSON event mode (`--mode json`), parses assistant messages and records token/cost usage per run in `result.json` (`usage`) and in `summary.json` (aggregated `usage` and per-run usage). Assistant text is reconstructed into `stdout.log`; raw JSONL events are kept in `events.jsonl`. Reports aggregate usage totals and per-model breakdowns.
 
 Runner behavior:
 - Fresh fixture repo per scenario/repeat under `eval/results/runs/<timestamp>/<scenario>-r<n>/`.

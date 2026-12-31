@@ -21,6 +21,7 @@ import artifact_validator  # noqa: E402
 import make_fixtures  # noqa: E402
 import package_validator  # noqa: E402
 import policy_grader  # noqa: E402
+import run_scenario  # noqa: E402
 import scenario_grader  # noqa: E402
 
 
@@ -337,6 +338,8 @@ class TestReportAggregator(unittest.TestCase):
                 result = {
                     "scenario": sid,
                     "repeat": 1,
+                    "model": "deepseek-flash",
+                    "usage": {"input": 10, "output": 5, "cacheRead": 2, "cacheWrite": 1, "totalTokens": 18, "cost_total": 0.01},
                     "grade": {
                         "ok": True,
                         "checks": [
@@ -363,6 +366,89 @@ class TestReportAggregator(unittest.TestCase):
             self.assertEqual(rep["metrics"]["workflow_completion"], 1.0)
             self.assertEqual(rep["metrics"]["traceability_integrity"], 1.0)
             self.assertEqual(rep["metrics"]["decision_completeness"], 1.0)
+            self.assertEqual(rep["usage"]["totals"]["runsWithUsage"], 2)
+            self.assertEqual(rep["usage"]["totals"]["totalTokens"], 36)
+            self.assertIn("deepseek-flash", rep["usage"]["byModel"])
+
+
+class TestRunnerSafeguards(unittest.TestCase):
+    def test_model_approval_guard(self):
+        default = run_scenario.get_default_model()
+        self.assertIsNone(run_scenario.check_model_approval(None, None))
+        self.assertIsNone(run_scenario.check_model_approval(default, None))
+        msg = run_scenario.check_model_approval("deepseek-v4-pro", None)
+        self.assertIsNotNone(msg)
+        self.assertIn("--allow-model", msg)
+        self.assertIsNone(run_scenario.check_model_approval("deepseek-v4-pro", "deepseek-v4-pro"))
+        self.assertIsNotNone(run_scenario.check_model_approval("deepseek-v4-pro", "something-else"))
+
+    def test_parse_pi_json_stream_usage_and_text(self):
+        raw = "\n".join(
+            [
+                json.dumps({"type": "session", "version": 3, "id": "x"}),
+                json.dumps({"type": "message_end", "message": {"role": "user", "content": "hi"}}),
+                json.dumps(
+                    {
+                        "type": "message_end",
+                        "message": {
+                            "role": "assistant",
+                            "content": [{"type": "thinking", "thinking": "x"}, {"type": "text", "text": "Hello"}, {"type": "text", "text": "world"}],
+                            "usage": {"input": 10, "output": 2, "cacheRead": 3, "cacheWrite": 1, "totalTokens": 16, "cost": {"total": 0.5}},
+                        },
+                    }
+                ),
+                json.dumps(
+                    {
+                        "type": "message_end",
+                        "message": {
+                            "role": "assistant",
+                            "content": [{"type": "text", "text": "Second"}],
+                            "usage": {"input": 5, "output": 1, "cacheRead": 0, "cacheWrite": 0, "totalTokens": 6, "cost": {"total": 0.25}},
+                        },
+                    }
+                ),
+            ]
+        )
+        parsed = run_scenario.parse_pi_json_stream(raw)
+        self.assertTrue(parsed["ok"])
+        self.assertEqual(parsed["text"], "Hello\nworld\nSecond")
+        self.assertEqual(parsed["assistantMessages"], 2)
+        u = parsed["usage"]
+        self.assertEqual(u["input"], 15)
+        self.assertEqual(u["output"], 3)
+        self.assertEqual(u["totalTokens"], 22)
+        self.assertAlmostEqual(u["cost_total"], 0.75)
+
+    def test_runner_blocks_nondefault_model_without_approval(self):
+        with tempfile.TemporaryDirectory() as td:
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "eval/runner/run_scenario.py"),
+                    "--scenarios", "F1",
+                    "--model", "deepseek-v4-pro",
+                    "--dry-run",
+                    "--out", td,
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 2, msg=proc.stdout + proc.stderr)
+            self.assertIn("--allow-model", proc.stderr)
+            proc2 = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "eval/runner/run_scenario.py"),
+                    "--scenarios", "F1",
+                    "--model", "deepseek-v4-pro",
+                    "--allow-model", "deepseek-v4-pro",
+                    "--dry-run",
+                    "--out", td,
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc2.returncode, 0, msg=proc2.stdout + proc2.stderr)
 
 
 if __name__ == "__main__":

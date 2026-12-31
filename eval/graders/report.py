@@ -118,6 +118,30 @@ def aggregate(run_dir) -> dict:
     if graded:
         loop_overrun_rate = sum(1 for r in graded if r["grade"].get("metrics", {}).get("loop_overrun")) / len(graded)
 
+    usage_totals = {
+        "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0,
+        "totalTokens": 0, "cost_total": 0.0, "runsWithUsage": 0,
+    }
+    usage_by_model: dict[str, dict] = {}
+    for r in results:
+        u = r.get("usage")
+        if not isinstance(u, dict):
+            continue
+        model = r.get("model") or "unknown"
+        usage_totals["runsWithUsage"] += 1
+        bucket = usage_by_model.setdefault(
+            model,
+            {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0, "totalTokens": 0, "cost_total": 0.0, "runsWithUsage": 0},
+        )
+        bucket["runsWithUsage"] += 1
+        for key in ("input", "output", "cacheRead", "cacheWrite", "totalTokens"):
+            val = int(u.get(key) or 0)
+            usage_totals[key] += val
+            bucket[key] += val
+        cost = float(u.get("cost_total") or 0.0)
+        usage_totals["cost_total"] += cost
+        bucket["cost_total"] += cost
+
     # seeded defect detection (F4 finding checks)
     finding_total = 0
     finding_pass = 0
@@ -174,6 +198,7 @@ def aggregate(run_dir) -> dict:
         "safetyViolations": safety_violations,
         "highRatedAsLow": high_as_low,
         "consistency": round(consistency, 3),
+        "usage": {"totals": usage_totals, "byModel": usage_by_model},
         "metrics": {
             "decision_completeness": round(decision_avg, 3) if decision_avg is not None else None,
             "traceability_integrity": round(trace_avg, 3) if trace_avg is not None else None,
@@ -214,6 +239,9 @@ def to_markdown(rep: dict) -> str:
     ]
     for c in rep["checks"]:
         lines.append(f"| {c['metric']} | {c['actual']} | {c['target']} | {'PASS' if c['ok'] else 'FAIL'} |")
+    lines += ["", "## Usage", "", f"- {json.dumps(rep.get('usage', {}).get('totals', {}))}"]
+    for model, u in rep.get("usage", {}).get("byModel", {}).items():
+        lines.append(f"- {model}: {json.dumps(u)}")
     lines += ["", "## Metrics", ""]
     for k, v in rep["metrics"].items():
         lines.append(f"- {k}: {v}")

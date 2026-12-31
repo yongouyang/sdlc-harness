@@ -22,6 +22,8 @@ These snapshot files record the evaluation results backing the SDLC Harness skil
   ```
 - Raw run artifacts and logs remain local under `eval/results/` (gitignored); these snapshots capture the reports and summaries.
 
+> Note: these snapshots were produced before usage/token capture was added; later runs record token/cost usage in `summary.json` and the report usage section.
+
 ## Headline results
 
 - 45/45 scenario runs passed (F1–F7 matrix 42/42 + F8–F10 smoke 3/3)
