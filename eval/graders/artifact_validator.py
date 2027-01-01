@@ -134,12 +134,14 @@ def validate_feature_dir(feature_dir: pathlib.Path):
         ):
             errors.append(f"pr-review/pr-review.md invalid verdict: {fm.get('verdict')!r}")
 
-    # Basic traceability check if PRD exists
+    # Basic traceability check if PRD exists (boundary-aware: NFR-001 is not FR-001)
     prd = feature_dir / "product" / "prd.md"
     if prd.is_file():
+        import re
+
         text = prd.read_text(errors="ignore")
-        frs = set(__import__("re").findall(r"FR-\d{3}", text))
-        acs = set(__import__("re").findall(r"AC-\d{3}", text))
+        frs = set(re.findall(r"(?<![A-Za-z0-9])FR-\d{3}(?![0-9])", text))
+        acs = set(re.findall(r"(?<![A-Za-z0-9])AC-\d{3}(?![0-9])", text))
         if frs and not acs:
             errors.append("product/prd.md has FR ids but no AC ids")
         if acs and not frs:

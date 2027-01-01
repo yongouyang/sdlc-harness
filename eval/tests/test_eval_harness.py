@@ -263,6 +263,18 @@ class TestNewValidators(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
 
+    def test_nfr_id_not_counted_as_fr(self):
+        fd = self.tmp / "FEAT-HITL"
+        self._write(
+            fd / "product/prd.md",
+            "---\nartifact: prd\nfeature_id: FEAT-HITL\nstage: product\nversion: 1\nstatus: draft\nauthor_role: po-maker\n---\n\n# PRD\n\n| NFR-001 | Compliance | retention | legal approval |\n",
+        )
+        state = json.loads((ROOT / "skills/sdlc-harness/templates/state.json").read_text())
+        state["featureId"] = "FEAT-HITL"
+        (fd / "state.json").write_text(json.dumps(state))
+        res = artifact_validator.validate_feature_dir(fd)
+        self.assertFalse(any("has FR ids but no AC ids" in e for e in res["errors"]), res["errors"])
+
     def test_traceability_good_and_missing(self):
         fd = self.tmp / "FEAT-X"
         self._write(fd / "product/prd.md", "FR-001 and AC-001")
