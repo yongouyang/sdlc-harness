@@ -220,6 +220,19 @@ class TestTaskGraphGrader(unittest.TestCase):
         self.assertTrue(parsed["ok"], parsed)
         self.assertEqual(parsed["mode"], "sequential")
 
+    def test_execution_records_backticked_sequential_with_parenthetical_parallel(self):
+        rows = [
+            "| TASK-001 | Slice A | BLK-001 | FR-001 | — | Demo A | — | app.py | done |",
+        ]
+        text = self._report(
+            rows,
+            mode="`sequential` fallback (default when parallel capabilities are incomplete)",
+            fallback="worktree yes, no subagents; sequential fallback selected",
+        )
+        parsed = scenario_grader.parse_execution_records(text)
+        self.assertTrue(parsed["ok"], parsed)
+        self.assertEqual(parsed["mode"], "sequential")
+
     def test_execution_records_parallel_requires_worktree_and_merge(self):
         rows = [
             "| TASK-001 | Slice A | BLK-001 | FR-001 | — | Demo A | — | app.py | done |",

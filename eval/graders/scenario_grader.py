@@ -298,7 +298,8 @@ def parse_execution_records(text: str) -> dict:
                     }
 
     mode_raw = fields.get("execution mode", "").lower()
-    mode = "parallel" if "parallel" in mode_raw else ("sequential" if "sequential" in mode_raw else None)
+    m_mode = re.search(r"\b(parallel|sequential)\b", mode_raw)
+    mode = m_mode.group(1) if m_mode else None
     if mode is None:
         errors.append("missing or unknown Execution mode (expected sequential or parallel)")
 
