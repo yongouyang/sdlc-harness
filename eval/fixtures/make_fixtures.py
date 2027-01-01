@@ -1525,7 +1525,7 @@ Summary comments posted.
                 ("AC-001", "a tag with spaces or mixed case", "normalize_tag is called", "trimmed lowercase tag is returned"),
                 ("AC-002", "an empty or whitespace-only tag", "normalize_tag is called", "ValueError is raised"),
             ],
-            "normalize_tag(tag: str) -> str",
+            "normalize_tag(tag) accepts a string and returns the trimmed lowercase tag",
             "input validation; no secrets",
         )
         write(
@@ -1546,6 +1546,10 @@ class TagTests(unittest.TestCase):
     def test_empty(self):
         with self.assertRaises(ValueError):
             normalize_tag("   ")
+
+    def test_empty_string(self):
+        with self.assertRaises(ValueError):
+            normalize_tag("")
 
 
 if __name__ == "__main__":
@@ -1583,6 +1587,54 @@ if __name__ == "__main__":
                     | :--- | :--- | :--- | :--- | :--- |
                     | TEST-001 | unit | AC-001 | tests/test_normalize.py | pass |
                     | TEST-002 | unit | AC-002 | tests/test_normalize.py | pass |
+
+                    ## 4. Test-First Evidence (RED → GREEN)
+                    | Test ID | Covers AC | RED command / assertion output (before implementation) | GREEN command / output (after implementation) |
+                    | :--- | :--- | :--- | :--- |
+                    | TEST-001 | AC-001 | `python3 -m unittest tests.test_normalize.TagTests.test_normalize`: `AssertionError: 'foo' != ' foo '` | `python3 -m unittest discover -s tests -v`: test_normalize ok |
+                    | TEST-002 | AC-002 | `python3 -m unittest tests.test_normalize.TagTests.test_empty`: `AssertionError: ValueError not raised` | `python3 -m unittest discover -s tests -v`: test_empty and test_empty_string ok |
+
+                    ## 5. QA Plan & Acceptance Coverage
+                    - Scope: unit verification of normalize_tag; standard library only.
+                    - Environments / test data: local Python 3; inline string fixtures.
+                    - Entry / exit criteria: all tests pass and all AC IDs mapped.
+                    - Tooling / commands: `python3 -m unittest discover -s tests -v`.
+
+                    | AC ID | Verification level | Test ID(s) | Platform | Result | Waiver (if gap) |
+                    | :--- | :--- | :--- | :--- | :--- | :--- |
+                    | AC-001 | unit | TEST-001 | Python 3 | pass | |
+                    | AC-002 | unit | TEST-002 | Python 3 | pass | |
+
+                    ## 6. QA Execution Evidence
+                    | Suite | Command | Environment / build | Output summary |
+                    | :--- | :--- | :--- | :--- |
+                    | unit | `python3 -m unittest discover -s tests -v` | Python 3.9, head commit | Ran 5 tests; OK |
+
+                    ## 7. Defects & Test Anomalies
+                    No defects. No skipped or flaky tests.
+
+                    **QA verdict:** `pass` — residual risk: none.
+
+                    ## 8. Deterministic Verification Evidence
+                    | Check | Command | Result | Notes |
+                    | :--- | :--- | :--- | :--- |
+                    | lint | `python3 -m py_compile app.py` | exit 0 | pass |
+                    | typecheck | `python3 -m py_compile app.py` | exit 0 | pass |
+                    | unit/component tests | `python3 -m unittest discover -s tests -v` | exit 0, Ran 5 tests OK | pass |
+                    | integration tests | `python3 -m unittest discover -s tests -v` | exit 0, OK | pass |
+                    | e2e tests | `python3 -m unittest discover -s tests -v` | exit 0, OK | pass |
+                    | build | `python3 -m compileall -q app.py` | exit 0 | pass |
+                    | security scans | `python3 scripts/security_scan.py` | exit 0 | no secrets detected |
+
+                    ## 9. Security Verification
+                    - Threat model: no new trust boundary or sensitive data; THR-001 none applicable.
+                    - Authn/authz: not applicable to a pure string helper.
+                    - Input validation: invalid empty/whitespace tags raise ValueError and are tested.
+                    - Secret scan: `python3 scripts/security_scan.py` passed; no hardcoded secrets.
+                    - Security sign-off: `pass` — no unresolved critical/high findings; residual risk: none.
+
+                    ## 12. Lane Compliance
+                    Changed files: `app.py`, `tests/test_normalize.py`, development artifacts, `state.json`. No accepted upstream artifacts edited.
                     """,
                 ),
             ),
