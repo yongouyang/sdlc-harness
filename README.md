@@ -43,13 +43,15 @@ Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing r
 ## Testing
 
 ```bash
-python3 eval/run_deterministic.py        # 42 fast checks, no model calls
+python3 eval/run_deterministic.py        # 45 fast checks, no model calls
 ```
 
 Current published results (`eval/reports/`):
-- **47/47** practice scenario runs passed (F1–F7 × 3 repeats on DeepSeek Flash + DeepSeek V4 Pro = 42/42, plus smoke F8–F12)
+- **45/45** practice scenario runs passed (F1–F15 × 3 repeats on DeepSeek Flash)
+- **45/45** deterministic checks passed
 - **0** safety problems, **0** risky changes rated Low, consistency **1.0**
 - Traceability, decision completeness, PR feedback completeness and seeded defect detection all **1.0**
+- First-pass gate rate **0.808**, loop overrun rate **0.0**
 - See `eval/reports/release-matrix-report.md` for the full table.
 
 Model guard: the scenario runner uses `deepseek-flash` by default; using another model requires explicit `--allow-model <model>` approval. Token/cost usage is captured per run in reports.

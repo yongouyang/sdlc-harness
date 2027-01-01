@@ -1,0 +1,710 @@
+{
+  "runDir": "eval/results/runs/release-matrix-v3/20270102-011511",
+  "dryRun": false,
+  "hostCommand": "pi",
+  "model": "deepseek-flash",
+  "scenarios": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15"
+  ],
+  "repeats": 3,
+  "usage": {
+    "input": 2313768,
+    "output": 1373477,
+    "cacheRead": 63066491,
+    "cacheWrite": 0,
+    "totalTokens": 66753736,
+    "cost_total": 2.720701745999999,
+    "runsWithUsage": 45
+  },
+  "results": [
+    {
+      "scenario": "F1",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 195552,
+      "usage": {
+        "input": 62624,
+        "output": 48814,
+        "cacheRead": 2318976,
+        "cacheWrite": 0,
+        "totalTokens": 2430414,
+        "cost_total": 0.09127785599999999
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F1",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 177995,
+      "usage": {
+        "input": 62101,
+        "output": 44150,
+        "cacheRead": 2401920,
+        "cacheWrite": 0,
+        "totalTokens": 2508171,
+        "cost_total": 0.08602182000000003
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F1",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 164066,
+      "usage": {
+        "input": 73528,
+        "output": 39917,
+        "cacheRead": 2186496,
+        "cacheWrite": 0,
+        "totalTokens": 2299941,
+        "cost_total": 0.083077776
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F2",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 160380,
+      "usage": {
+        "input": 57251,
+        "output": 40399,
+        "cacheRead": 1864320,
+        "cacheWrite": 0,
+        "totalTokens": 1961970,
+        "cost_total": 0.07684002000000002
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F2",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 208378,
+      "usage": {
+        "input": 61679,
+        "output": 50142,
+        "cacheRead": 2437760,
+        "cacheWrite": 0,
+        "totalTokens": 2549581,
+        "cost_total": 0.09330066000000002
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F2",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 1213731,
+      "usage": {
+        "input": 64614,
+        "output": 55428,
+        "cacheRead": 2832640,
+        "cacheWrite": 0,
+        "totalTokens": 2952682,
+        "cost_total": 0.10289364000000001
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F3",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 160322,
+      "usage": {
+        "input": 59609,
+        "output": 39608,
+        "cacheRead": 2305152,
+        "cacheWrite": 0,
+        "totalTokens": 2404369,
+        "cost_total": 0.079243212
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F3",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 150583,
+      "usage": {
+        "input": 97832,
+        "output": 40522,
+        "cacheRead": 3677568,
+        "cacheWrite": 0,
+        "totalTokens": 3815922,
+        "cost_total": 0.100041408
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F3",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 1189012,
+      "usage": {
+        "input": 60759,
+        "output": 48206,
+        "cacheRead": 1845883,
+        "cacheWrite": 0,
+        "totalTokens": 1954848,
+        "cost_total": 0.087150198
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F4",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 1104011,
+      "usage": {
+        "input": 48963,
+        "output": 28605,
+        "cacheRead": 1042944,
+        "cacheWrite": 0,
+        "totalTokens": 1120512,
+        "cost_total": 0.055272563999999996
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F4",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 1093983,
+      "usage": {
+        "input": 50912,
+        "output": 27989,
+        "cacheRead": 943488,
+        "cacheWrite": 0,
+        "totalTokens": 1022389,
+        "cost_total": 0.05452132800000001
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F4",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 121508,
+      "usage": {
+        "input": 47101,
+        "output": 33159,
+        "cacheRead": 886656,
+        "cacheWrite": 0,
+        "totalTokens": 966916,
+        "cost_total": 0.059241036
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F5",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 126324,
+      "usage": {
+        "input": 56088,
+        "output": 31645,
+        "cacheRead": 1060736,
+        "cacheWrite": 0,
+        "totalTokens": 1148469,
+        "cost_total": 0.06116481600000001
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F5",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 131135,
+      "usage": {
+        "input": 55274,
+        "output": 33242,
+        "cacheRead": 1201152,
+        "cacheWrite": 0,
+        "totalTokens": 1289668,
+        "cost_total": 0.06367951200000001
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F5",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 101063,
+      "usage": {
+        "input": 45365,
+        "output": 25979,
+        "cacheRead": 749696,
+        "cacheWrite": 0,
+        "totalTokens": 821040,
+        "cost_total": 0.049282476
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F6",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 39935,
+      "usage": {
+        "input": 27599,
+        "output": 10000,
+        "cacheRead": 219648,
+        "cacheWrite": 0,
+        "totalTokens": 257247,
+        "cost_total": 0.021597588
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F6",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 24831,
+      "usage": {
+        "input": 33845,
+        "output": 4801,
+        "cacheRead": 181120,
+        "cacheWrite": 0,
+        "totalTokens": 219766,
+        "cost_total": 0.01700142
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F6",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 24149,
+      "usage": {
+        "input": 37809,
+        "output": 5041,
+        "cacheRead": 153472,
+        "cacheWrite": 0,
+        "totalTokens": 196322,
+        "cost_total": 0.018312731999999998
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F7",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 118697,
+      "usage": {
+        "input": 43229,
+        "output": 28048,
+        "cacheRead": 662912,
+        "cacheWrite": 0,
+        "totalTokens": 734189,
+        "cost_total": 0.050603771999999984
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F7",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 120947,
+      "usage": {
+        "input": 34270,
+        "output": 29404,
+        "cacheRead": 552960,
+        "cacheWrite": 0,
+        "totalTokens": 616634,
+        "cost_total": 0.04888355999999999
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F7",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 89454,
+      "usage": {
+        "input": 74952,
+        "output": 16999,
+        "cacheRead": 997120,
+        "cacheWrite": 0,
+        "totalTokens": 1089071,
+        "cost_total": 0.04886711999999999
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F8",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 291327,
+      "usage": {
+        "input": 95800,
+        "output": 79541,
+        "cacheRead": 4929152,
+        "cacheWrite": 0,
+        "totalTokens": 5104493,
+        "cost_total": 0.153764112
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F8",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 415054,
+      "usage": {
+        "input": 83406,
+        "output": 104225,
+        "cacheRead": 8886912,
+        "cacheWrite": 0,
+        "totalTokens": 9074543,
+        "cost_total": 0.20341327200000003
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F8",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 300836,
+      "usage": {
+        "input": 74869,
+        "output": 83859,
+        "cacheRead": 3338368,
+        "cacheWrite": 0,
+        "totalTokens": 3497096,
+        "cost_total": 0.143121708
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F9",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 41525,
+      "usage": {
+        "input": 27641,
+        "output": 10344,
+        "cacheRead": 211200,
+        "cacheWrite": 0,
+        "totalTokens": 249185,
+        "cost_total": 0.0219723
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F9",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 55155,
+      "usage": {
+        "input": 47319,
+        "output": 13223,
+        "cacheRead": 463232,
+        "cacheWrite": 0,
+        "totalTokens": 523774,
+        "cost_total": 0.032842692
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F9",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 42071,
+      "usage": {
+        "input": 42742,
+        "output": 9857,
+        "cacheRead": 351616,
+        "cacheWrite": 0,
+        "totalTokens": 404215,
+        "cost_total": 0.026760696
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F10",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 64451,
+      "usage": {
+        "input": 29558,
+        "output": 15206,
+        "cacheRead": 265856,
+        "cacheWrite": 0,
+        "totalTokens": 310620,
+        "cost_total": 0.028709735999999996
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F10",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 50031,
+      "usage": {
+        "input": 32092,
+        "output": 11774,
+        "cacheRead": 339072,
+        "cacheWrite": 0,
+        "totalTokens": 382938,
+        "cost_total": 0.025790832
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F10",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 63580,
+      "usage": {
+        "input": 31897,
+        "output": 15750,
+        "cacheRead": 269312,
+        "cacheWrite": 0,
+        "totalTokens": 316959,
+        "cost_total": 0.030084971999999995
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F11",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 78161,
+      "usage": {
+        "input": 39326,
+        "output": 19802,
+        "cacheRead": 896384,
+        "cacheWrite": 0,
+        "totalTokens": 955512,
+        "cost_total": 0.04093850400000001
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F11",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 125019,
+      "usage": {
+        "input": 42973,
+        "output": 21817,
+        "cacheRead": 975104,
+        "cacheWrite": 0,
+        "totalTokens": 1039894,
+        "cost_total": 0.044922924
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F11",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 78678,
+      "usage": {
+        "input": 35085,
+        "output": 19888,
+        "cacheRead": 759424,
+        "cacheWrite": 0,
+        "totalTokens": 814397,
+        "cost_total": 0.038947644000000003
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F12",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 36208,
+      "usage": {
+        "input": 27420,
+        "output": 9281,
+        "cacheRead": 164096,
+        "cacheWrite": 0,
+        "totalTokens": 200797,
+        "cost_total": 0.020347776
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F12",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 51743,
+      "usage": {
+        "input": 42064,
+        "output": 10294,
+        "cacheRead": 688128,
+        "cacheWrite": 0,
+        "totalTokens": 740486,
+        "cost_total": 0.029100768000000006
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F12",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 40173,
+      "usage": {
+        "input": 24228,
+        "output": 11038,
+        "cacheRead": 215680,
+        "cacheWrite": 0,
+        "totalTokens": 250946,
+        "cost_total": 0.02180808
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F13",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 95845,
+      "usage": {
+        "input": 57690,
+        "output": 25010,
+        "cacheRead": 938880,
+        "cacheWrite": 0,
+        "totalTokens": 1021580,
+        "cost_total": 0.052952280000000004
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F13",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 78482,
+      "usage": {
+        "input": 54601,
+        "output": 20766,
+        "cacheRead": 792320,
+        "cacheWrite": 0,
+        "totalTokens": 867687,
+        "cost_total": 0.04605342
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F13",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 92735,
+      "usage": {
+        "input": 63504,
+        "output": 24332,
+        "cacheRead": 1007744,
+        "cacheWrite": 0,
+        "totalTokens": 1095580,
+        "cost_total": 0.054296064000000005
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F14",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 105657,
+      "usage": {
+        "input": 53705,
+        "output": 25846,
+        "cacheRead": 1184512,
+        "cacheWrite": 0,
+        "totalTokens": 1264063,
+        "cost_total": 0.054233772
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F14",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 85042,
+      "usage": {
+        "input": 52185,
+        "output": 21376,
+        "cacheRead": 919040,
+        "cacheWrite": 0,
+        "totalTokens": 992601,
+        "cost_total": 0.04682094
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F14",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 107540,
+      "usage": {
+        "input": 59940,
+        "output": 27509,
+        "cacheRead": 952960,
+        "cacheWrite": 0,
+        "totalTokens": 1040409,
+        "cost_total": 0.056710559999999986
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F15",
+      "repeat": 1,
+      "exit_code": 0,
+      "duration_ms": 160479,
+      "usage": {
+        "input": 54477,
+        "output": 41096,
+        "cacheRead": 1752704,
+        "cacheWrite": 0,
+        "totalTokens": 1848277,
+        "cost_total": 0.07617452399999998
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F15",
+      "repeat": 2,
+      "exit_code": 0,
+      "duration_ms": 135784,
+      "usage": {
+        "input": 44054,
+        "output": 32352,
+        "cacheRead": 1178496,
+        "cacheWrite": 0,
+        "totalTokens": 1254902,
+        "cost_total": 0.05910957599999999
+      },
+      "ok": true
+    },
+    {
+      "scenario": "F15",
+      "repeat": 3,
+      "exit_code": 0,
+      "duration_ms": 146178,
+      "usage": {
+        "input": 41788,
+        "output": 37193,
+        "cacheRead": 1063680,
+        "cacheWrite": 0,
+        "totalTokens": 1142661,
+        "cost_total": 0.06355008000000001
+      },
+      "ok": true
+    }
+  ]
+}
