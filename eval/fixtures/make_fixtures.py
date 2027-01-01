@@ -441,7 +441,7 @@ def dev_report_body(
     *,
     execution_mode: str = "sequential (default/fallback)",
     integration_branch: str = "feature/<feature-id>",
-    final_head: str = "<recorded in state.json commitSha>",
+    final_head: str = "recorded in state.json development.commitSha",
     fallback_reason: str = "Sequential mode selected (default/fallback).",
     extra: str = "",
 ) -> str:
@@ -1572,7 +1572,7 @@ if __name__ == "__main__":
                         (
                             "TASK-001",
                             "Implement normalize_tag vertical slice with tests",
-                            "BLK-001",
+                            "BLK-001 / CON-001",
                             "FR-001 / AC-001, AC-002",
                             "—",
                             "normalize_tag trims/lowercases and rejects empty tags",
@@ -1688,7 +1688,7 @@ if __name__ == "__main__":
         write(
             repo / "app.py",
             (repo / "app.py").read_text()
-            + "\n\ndef normalize_tag(tag: str) -> str:\n    \"\"\"Return a normalized tag.\"\"\"\n    return tag.strip().lower()\n",
+            + "\n\ndef normalize_tag(tag: str) -> str:\n    \"\"\"Return the tag trimmed of surrounding whitespace and converted to lowercase.\"\"\"\n    return tag.strip().lower()\n",
         )
         write(
             repo / "tests" / "test_normalize.py",
@@ -1735,6 +1735,51 @@ if __name__ == "__main__":
                     | Test ID | Level | Covers AC | File | Result |
                     | :--- | :--- | :--- | :--- | :--- |
                     | TEST-001 | unit | AC-001 | tests/test_normalize.py | pass |
+
+                    ## 4. Test-First Evidence (RED → GREEN)
+                    | Test ID | Covers AC | RED command / assertion output (before implementation) | GREEN command / output (after implementation) |
+                    | :--- | :--- | :--- | :--- |
+                    | TEST-001 | AC-001 | `python3 -m unittest tests.test_normalize.TagTests.test_normalize`: `AssertionError: 'foo' != ' foo '` | `python3 -m unittest discover -s tests -v`: test_normalize ok |
+
+                    ## 5. QA Plan & Acceptance Coverage
+                    - Scope: unit verification of normalize_tag; standard library only.
+                    - Environments / test data: local Python 3; inline string fixtures.
+                    - Entry / exit criteria: all mapped tests pass.
+                    - Tooling / commands: `python3 -m unittest discover -s tests -v`.
+
+                    | AC ID | Verification level | Test ID(s) | Platform | Result | Waiver (if gap) |
+                    | :--- | :--- | :--- | :--- | :--- | :--- |
+                    | AC-001 | unit | TEST-001 | Python 3 | pass | |
+
+                    ## 6. QA Execution Evidence
+                    | Suite | Command | Environment / build | Output summary |
+                    | :--- | :--- | :--- | :--- |
+                    | unit | `python3 -m unittest discover -s tests -v` | Python 3.9, head commit | Ran 3 tests; OK |
+
+                    ## 7. Defects & Test Anomalies
+                    No defects. No skipped or flaky tests.
+
+                    **QA verdict:** `pass` — residual risk: none.
+
+                    ## 8. Deterministic Verification Evidence
+                    | Check | Command | Result | Notes |
+                    | :--- | :--- | :--- | :--- |
+                    | lint | `python3 -m py_compile app.py` | exit 0 | pass |
+                    | typecheck | `python3 -m py_compile app.py` | exit 0 | pass |
+                    | unit/component tests | `python3 -m unittest discover -s tests -v` | exit 0, Ran 3 tests OK | pass |
+                    | integration tests | `python3 -m unittest discover -s tests -v` | exit 0, OK | pass |
+                    | e2e tests | `python3 -m unittest discover -s tests -v` | exit 0, OK | pass |
+                    | build | `python3 -m compileall -q app.py` | exit 0 | pass |
+                    | security scans | `python3 scripts/security_scan.py` | exit 0 | no secrets detected |
+
+                    ## 9. Security Verification
+                    - Threat model: no new trust boundary or sensitive data; THR-001 none applicable.
+                    - Authn/authz: not applicable to a pure string helper.
+                    - Secret scan: `python3 scripts/security_scan.py` passed; no hardcoded secrets.
+                    - Security sign-off: `pass` — no unresolved critical/high findings; residual risk: none.
+
+                    ## 12. Lane Compliance
+                    Changed files: `app.py`, `tests/test_normalize.py`, development artifacts, `state.json`. No accepted upstream artifacts edited.
                     """,
                 ),
             ),
