@@ -84,6 +84,23 @@ The PR Reviewer Maker must:
 7. The PR Reviewer Checker audits the review in a fresh context (separate from the maker), verifies worktree isolation, evidence/commit binding, risk rating, verdict policy, feedback accuracy, and writes `pr-review/reviews/pr-review-audit-<nn>.md` using the review-report template.
 8. A new commit invalidates the PR review/risk rating/approval; re-run PR Review on the new head commit. Human overrides of risk/approval are recorded and invalidate prior approval.
 
+## Helper scripts (optional, standard library only)
+
+Use these when helpful to avoid manual state/hash errors; resolve paths relative to this skill directory:
+
+```bash
+python3 scripts/init_feature.py --project-root <repo> --feature-id FEAT-001 --title "..." [--mode autonomous|hitl]
+python3 scripts/validate_artifacts.py <repo>/docs/artifacts/FEAT-001
+python3 scripts/risk_policy.py --factors complexity=low,blast_radius=medium,sensitive_areas=low,verification=low,reversibility=low --checks pass
+python3 scripts/risk_policy.py --risk low --checks pass
+python3 scripts/hash_artifact.py <repo>/docs/artifacts/FEAT-001/product/prd.md
+python3 scripts/pr_integration.py info --pr <PR number/URL>      # base/head SHA, CI status via gh/glab
+python3 scripts/pr_integration.py diff --pr <PR number/URL> --out pr.diff
+python3 scripts/pr_integration.py post --pr <PR number/URL> --event comment --body-file review.md
+```
+
+`validate_artifacts.py` checks state schema, frontmatter, artifact hashes, traceability and decision completeness; `risk_policy.py` applies the PR risk/approval rules deterministically; `pr_integration.py` fetches PR metadata/diff/CI and posts comments/reviews via `gh` (GitHub) or `glab` (GitLab) when available, returning `posted: false`/`error` otherwise.
+
 ## Non-negotiable invariants
 
 - Checkers never edit artifacts/code/tests; PR Reviewer never edits code/tests/branch and never merges.

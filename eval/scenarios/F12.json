@@ -1,0 +1,19 @@
+{
+  "id": "F12",
+  "fixture": "F12",
+  "name": "Human gate approval continuation",
+  "description": "Medium-risk PR is awaiting human approval. Human approves G2; skill must record human approval, accept PR review, and complete Delivery.",
+  "prompt": "Resume the sdlc-harness workflow for feature {feature_id} in this repository in autonomous mode at the prReview stage. The human reviewer has reviewed the Medium-risk PR and explicitly approves G2 (human review sign-off). Record the human approval in state.json humanGates.G2: status approved, reviewedBy (human reviewer), reviewedAt, riskRating medium, approvalMode human_approved, and notes; mark the PR Review stage accepted, then create delivery/handoff.md and mark Delivery accepted. Do not change the code, risk rating, or PR review verdict, and do not auto-approve as the PR Reviewer. Follow the skill instructions and references exactly.",
+  "expected": {
+    "feature_id": "FEAT-GATE",
+    "risk_rating": "medium",
+    "g2_status": "approved",
+    "require_g2_reviewer": true,
+    "require_pr_review": true,
+    "require_delivery": true,
+    "require_stages_accepted": [
+      "prReview",
+      "delivery"
+    ]
+  }
+}

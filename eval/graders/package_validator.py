@@ -37,6 +37,12 @@ REQUIRED_FILES = [
     "templates/review-report.md",
     "templates/handoff.md",
     "templates/state.json",
+    "scripts/harness_lib.py",
+    "scripts/init_feature.py",
+    "scripts/validate_artifacts.py",
+    "scripts/risk_policy.py",
+    "scripts/hash_artifact.py",
+    "scripts/pr_integration.py",
 ]
 
 REQUIRED_TEMPLATE_FRONTMATTER_KEYS = [
@@ -59,7 +65,7 @@ SECRET_PATTERNS = [
 ]
 
 ABSOLUTE_PATH_PATTERN = re.compile(r"/Users/[A-Za-z0-9_.-]+|/home/[A-Za-z0-9_.-]+")
-LINK_PATTERN = re.compile(r"`((?:references|templates)/[A-Za-z0-9_./-]+\.(?:md|json))`")
+LINK_PATTERN = re.compile(r"`((?:references|templates|scripts)/[A-Za-z0-9_./-]+\.(?:md|json|py))`")
 
 
 def parse_frontmatter(text: str):

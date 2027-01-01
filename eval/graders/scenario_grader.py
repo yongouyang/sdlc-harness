@@ -252,6 +252,34 @@ def grade_scenario(scenario: dict, repo: pathlib.Path, info: dict | None = None,
     if exp.get("require_loop_within_budget"):
         add("loop_budget", loop_status["within_budget"], f"overruns={loop_status['overruns']}")
 
+    if exp.get("require_g2_reviewer"):
+        g2_obj = state.get("humanGates", {}).get("G2", {}) if state else {}
+        reviewer = str(g2_obj.get("reviewedBy") or "").strip()
+        add("g2_human_reviewer", bool(reviewer), f"reviewedBy={reviewer!r}, status={g2_obj.get('status')!r}")
+
+    if exp.get("require_loop_then_pass"):
+        stage_name = exp["require_loop_then_pass"] if isinstance(exp["require_loop_then_pass"], str) else "development"
+        rev_dir = feature_dir / stage_name / "reviews"
+        entries = []
+        if rev_dir.is_dir():
+            for rp in sorted(rev_dir.glob("*.md")):
+                fm = artifact_validator.parse_frontmatter(rp.read_text(errors="ignore")) or {}
+                verdict = str(fm.get("verdict", "")).strip().upper()
+                try:
+                    it = int(str(fm.get("iteration", "0")).strip())
+                except ValueError:
+                    it = 0
+                entries.append((it, rp.name, verdict))
+        entries.sort(key=lambda e: (e[0], e[1]))
+        seen_needs = False
+        passed_after = False
+        for it, name, verdict in entries:
+            if verdict == "NEEDS_WORK":
+                seen_needs = True
+            elif seen_needs and verdict in ("PASS", "APPROVED"):
+                passed_after = True
+        add("loop_then_pass", seen_needs and passed_after, f"reviews={entries}")
+
     if exp.get("require_human_requested_hitl"):
         history = state.get("history", []) if state else []
         hitl_mode = norm(state.get("operationalMode")) == "hitl"

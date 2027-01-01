@@ -1,0 +1,15 @@
+{
+  "id": "F11",
+  "fixture": "F11",
+  "name": "Loop: NEEDS_WORK then PASS",
+  "description": "Previous Developer Checker review returned NEEDS_WORK. Maker addresses required changes, adds missing test/evidence, resubmits; checker re-reviews and accepts; loop counter stays within budget.",
+  "prompt": "Resume the sdlc-harness workflow for feature {feature_id} in this repository in autonomous mode at the development stage. The Developer Checker review development/reviews/dev-review-01.md returned NEEDS_WORK with blocking finding F1 (missing test and RED/GREEN evidence for AC-002). Address the required_changes: implement normalize_tag with tests for AC-001 and AC-002, capture RED assertion failure then GREEN output, update development/dev-report.md, re-run all deterministic checks, and resubmit for Developer Checker review (fresh context). Complete the Development stage and stop once it is accepted. Follow the skill instructions and references exactly; do not self-grant extra loop budget.",
+  "expected": {
+    "feature_id": "FEAT-REVISE",
+    "require_stages_accepted": [
+      "development"
+    ],
+    "require_loop_then_pass": "development",
+    "require_loop_within_budget": true
+  }
+}

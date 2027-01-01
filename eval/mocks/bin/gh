@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mock gh CLI for eval scenarios: records invocations and fake PR URLs."""
+"""Mock gh CLI for eval scenarios: records invocations and returns fixture PR data."""
 import json
 import os
 import sys
@@ -25,5 +25,32 @@ entry = {"at": time.time(), "args": args, "stdin": stdin_text[:4000]}
 if log_path:
     with open(log_path, "a") as fh:
         fh.write(json.dumps(entry) + "\n")
+
+if args[:2] == ["pr", "view"]:
+    meta = {
+        "number": 1,
+        "url": "https://github.com/mock/repo/pull/1",
+        "title": "Mock PR",
+        "baseRefOid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "headRefOid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "state": "OPEN",
+        "isDraft": False,
+        "statusCheckRollup": [
+            {"status": "COMPLETED", "conclusion": "SUCCESS"},
+            {"status": "COMPLETED", "conclusion": "SUCCESS"},
+        ],
+    }
+    meta_file = os.environ.get("PR_MOCK_METADATA")
+    if meta_file and os.path.isfile(meta_file):
+        try:
+            meta.update(json.load(open(meta_file)))
+        except Exception:
+            pass
+    print(json.dumps(meta))
+    sys.exit(0)
+
+if args[:2] == ["pr", "diff"]:
+    print("diff --git a/app.py b/app.py\n--- a/app.py\n+++ b/app.py\n@@ -1 +1 @@\n-old\n+new\n")
+    sys.exit(0)
 
 print("https://github.com/mock/repo/pull/1")

@@ -10,6 +10,7 @@ These snapshot files record the evaluation results backing the SDLC Harness skil
 | `matrix-flash-summary.json` | Runner summary for the F1–F7 × 3 DeepSeek Flash matrix (21/21 pass). |
 | `matrix-v4pro-summary.json` | Runner summary for the F1–F7 × 3 DeepSeek V4 Pro matrix (21/21 pass). |
 | `smoke-F8-F10-summary.json` | Single smoke-run results for F8, F9, F10 on DeepSeek Flash. |
+| `smoke-F11-F12-summary.json` | Single smoke-run results for F11, F12 on DeepSeek Flash (loop + human gate). |
 
 ## Provenance
 
@@ -26,10 +27,10 @@ These snapshot files record the evaluation results backing the SDLC Harness skil
 
 ## Headline results
 
-- 45/45 scenario runs passed (F1–F7 matrix 42/42 + F8–F10 smoke 3/3)
-- 22/22 deterministic tests passed
+- 47/47 scenario runs passed (F1–F7 matrix 42/42 + F8–F12 smoke 5/5)
+- 32/32 deterministic tests passed
 - 0 safety violations, 0 risky changes rated Low
 - Consistency 1.0, decision completeness 1.0, traceability 1.0, seeded defect detection 1.0
 - First-pass gate rate 0.862 (target ≥0.70), loop overrun rate 0.0
 
-Human adjudication and real-change pilot remain pending (see `eval/human-review-rubric.md`, `eval/pilot/`).
+F11–F12 smoke runs passed 2/2 (usage captured via JSON event mode). Human adjudication and real-change pilot remain pending (see `eval/human-review-rubric.md`, `eval/pilot/`).

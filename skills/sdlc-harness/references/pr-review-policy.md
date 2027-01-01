@@ -67,3 +67,19 @@ The PR review report must provide:
 
 Use `templates/pr-review.md`:
 frontmatter with `base_commit_sha`, `head_commit_sha`, `worktree`, `pr_url`, `feedback_posted`, `risk_rating`, `verdict`, `human_review_required`; sections for summary/scope, independent verification, findings, requirement/test adequacy, architecture conformance, security review, risk assessment, approval decision/human package, feedback posted, limitations, change log.
+
+
+## 6. PR integration helper
+
+Optional deterministic helper: `scripts/pr_integration.py` (uses `gh` for GitHub or `glab` for GitLab when installed/authenticated; standard library only).
+
+```bash
+python3 scripts/pr_integration.py info --pr <PR number/URL> [--repo owner/repo] [--provider auto|github|gitlab]
+python3 scripts/pr_integration.py status --pr <PR number/URL>
+python3 scripts/pr_integration.py diff --pr <PR number/URL> --out pr.diff
+python3 scripts/pr_integration.py post --pr <PR number/URL> --event comment|approve|request-changes --body-file review.md
+```
+
+Use `info` to obtain `baseSha`, `headSha`, `url`, and `ciStatus` before creating the review worktree (still verify commits yourself). Use `diff` to inspect the PR diff. Use `post` to publish the summary/inline feedback and (for Low-risk approvals only) the approval review; record the returned URL/status in `feedback_posted` and the report.
+
+If the helper returns `posted: false` or no PR integration is configured, set `feedback_posted: false`, deliver the structured report to the human reviewer, and never claim feedback was posted. The helper never merges and never edits code.

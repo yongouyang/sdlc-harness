@@ -36,6 +36,8 @@ Artifacts live in the **host project/repo**, not in the `sdlc-harness` skill rep
 
 ## 2. Initialization checklist
 
+Optional helper: `python3 scripts/init_feature.py --project-root <repo> --feature-id <id> --title "<title>"` creates the folders, `state.json`, `decisions.md` and a constitution draft if missing. Validate with `python3 scripts/validate_artifacts.py <feature-dir>`; compute hashes with `python3 scripts/hash_artifact.py <file>`.
+
 1. Create artifact root and `<feature-id>/` directories.
 2. `docs/constitution.md`: if missing, copy `templates/constitution.md`, populate project stack/commands from repository evidence, and record `DEC` pending review (amendments are class-H).
 3. Copy `templates/state.json` to `<feature-id>/state.json`; set `featureId`, `title`, `operationalMode` (default `autonomous`), `config.artifactRoot`, initialize `currentStage: "product"`, stages, loops, gates; append `feature_created` history.

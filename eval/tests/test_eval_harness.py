@@ -40,7 +40,7 @@ class TestFixtures(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def test_all_fixtures_build_with_valid_state(self):
-        self.assertEqual(set(self.fixtures.keys()), {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10"})
+        self.assertEqual(set(self.fixtures.keys()), {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"})
         for sid, info in self.fixtures.items():
             repo = pathlib.Path(info["repo"])
             self.assertTrue((repo / "docs" / "constitution.md").is_file(), sid)

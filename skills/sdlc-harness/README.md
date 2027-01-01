@@ -56,6 +56,7 @@ PR risk policy:
 | `references/rubrics.md` | Universal + stage rubrics |
 | `references/stages/*.md` | Stage procedures (product, ux, architecture, development, pr-review, delivery) |
 | `templates/*` | Artifact and state templates |
+| `scripts/*` | Optional stdlib helpers: init feature, validate artifacts, risk policy, hash artifact, PR integration (gh/glab) |
 | `CHANGELOG.md` | Package history |
 
 ## Validation

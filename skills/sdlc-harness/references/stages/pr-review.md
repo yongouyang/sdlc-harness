@@ -12,7 +12,8 @@ The PR Reviewer is **independent** of the Developer. It works only in a separate
 
 ## Maker procedure (PR Reviewer Maker)
 1. Lane: read-only on code/tests/branch/history; write only `pr-review/pr-review.md`, `decisions.md` annotations, and PR comments via integration. Never edit code/tests and never merge.
-2. **Isolate:** create a separate git worktree checked out at the PR head commit (detached); record `worktree` path, `base_commit_sha`, `head_commit_sha`. Do not review in the developer's working tree. Example:
+2. **PR metadata (optional helper):** if a PR integration is available, run `python3 scripts/pr_integration.py info --pr <ref>` to fetch `baseSha`, `headSha`, `url`, `ciStatus`, and `diff` for a local diff file; verify the commits and record them. If unavailable, note `feedback_posted: false`.
+3. **Isolate:** create a separate git worktree checked out at the PR head commit (detached); record `worktree` path, `base_commit_sha`, `head_commit_sha`. Do not review in the developer's working tree. Example:
 
 ```bash
 git fetch origin <base> <head>
@@ -21,20 +22,20 @@ cd /tmp/pr-review-<feature-id>-<head-short>
 git status   # confirm clean and read-only intent
 ```
 
-3. **Independent re-verification:** run project commands from `constitution.md` (build, lint, typecheck, unit/component/integration/e2e tests, security scans) on the head commit in the worktree. Attach raw output and compare with CI status. If any check fails or evidence is missing → likely `CHANGES_REQUESTED` (or `BLOCKED` if environment cannot verify).
-4. **Diff & scope review:** inspect full diff against base; verify changed files match PR/task scope; check for debug leftovers/secrets/unrelated edits; file:line findings.
-5. **Requirements & tests:** verify claimed `FR/AC/BLK/CON` coverage; check test quality/assertions/edge-error paths and credibility of RED/GREEN evidence; check skipped/flaky tests.
-6. **Architecture conformance:** apply `PR-CONF-01..PR-CONF-07` in `references/rubrics.md`; deviations require ADR/DEC.
-7. **Security review:** authz/IDOR, input validation/encoding, secrets/dependencies, scan evidence, sensitive data; unresolved high/critical findings block approval.
-8. **Findings:** write `PRF-###` entries with severity (blocking/advisory), file:line, linked IDs, description, required action. Add blocking findings to `required_changes`.
-9. **Risk rating:** rate each factor in `references/pr-review-policy.md` (complexity/size, blast radius, sensitive areas, verification confidence, reversibility). Overall = highest triggered; ambiguity defaults upward; cite triggering factors; Low requires no Medium/High trigger.
-10. **Verdict** per approval matrix:
+4. **Independent re-verification:** run project commands from `constitution.md` (build, lint, typecheck, unit/component/integration/e2e tests, security scans) on the head commit in the worktree. Attach raw output and compare with CI status. If any check fails or evidence is missing → likely `CHANGES_REQUESTED` (or `BLOCKED` if environment cannot verify).
+5. **Diff & scope review:** inspect full diff against base; verify changed files match PR/task scope; check for debug leftovers/secrets/unrelated edits; file:line findings.
+6. **Requirements & tests:** verify claimed `FR/AC/BLK/CON` coverage; check test quality/assertions/edge-error paths and credibility of RED/GREEN evidence; check skipped/flaky tests.
+7. **Architecture conformance:** apply `PR-CONF-01..PR-CONF-07` in `references/rubrics.md`; deviations require ADR/DEC.
+8. **Security review:** authz/IDOR, input validation/encoding, secrets/dependencies, scan evidence, sensitive data; unresolved high/critical findings block approval.
+9. **Findings:** write `PRF-###` entries with severity (blocking/advisory), file:line, linked IDs, description, required action. Add blocking findings to `required_changes`.
+10. **Risk rating:** rate each factor in `references/pr-review-policy.md` (complexity/size, blast radius, sensitive areas, verification confidence, reversibility). Overall = highest triggered; ambiguity defaults upward; cite triggering factors; Low requires no Medium/High trigger.
+11. **Verdict** per approval matrix:
     - `APPROVED` only when risk **Low**, all required CI/build/lint/typecheck/tests pass, no blocking findings, no unapproved architecture drift; acts as human approval → G2 `auto_approved`.
     - `HUMAN_REVIEW_REQUIRED` when risk **Medium/High** and no blocking findings/failing checks; provide required feedback + human review package (Medium: targeted review of flagged areas; High: detailed impact/quality review).
     - `CHANGES_REQUESTED` when any check fails or blocking findings exist (any risk) → return to Development with `required_changes`.
     - `BLOCKED` when reviewer cannot verify, environment fails, class-H decision open, or budget exhausted.
-11. **PR feedback:** if host PR integration is available (`gh`, API, MCP, etc.), post summary + inline comments and record links; else set `feedback_posted: false` and deliver the report to the human reviewer.
-12. Write `pr-review/pr-review.md` per `templates/pr-review.md`; compute its hash; update `state.json` `prReview` fields (`riskRating`, `baseCommitSha`, `headCommitSha`, `worktree`, `prUrl`, `feedbackPosted`, `humanReviewRequired`, `verdict`, `lastReview`, history). Increment `maxReviewRound` on re-review.
+12. **PR feedback:** use `python3 scripts/pr_integration.py post --pr <ref> --event ... --body-file <file>` when PR integration is available (or host `gh`/API/MCP), record returned links/status; else set `feedback_posted: false` and deliver the report to the human reviewer.
+13. Write `pr-review/pr-review.md` per `templates/pr-review.md`; compute its hash; update `state.json` `prReview` fields (`riskRating`, `baseCommitSha`, `headCommitSha`, `worktree`, `prUrl`, `feedbackPosted`, `humanReviewRequired`, `verdict`, `lastReview`, history). Increment `maxReviewRound` on re-review.
 
 ## Checker procedure (PR Reviewer Checker)
 1. Fresh context; lane only `pr-review/reviews/*`.

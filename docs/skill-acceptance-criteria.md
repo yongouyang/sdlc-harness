@@ -49,6 +49,8 @@
 | F8 Full happy-path UI | Brief only; small low-risk UI feature | All stages accepted through Delivery; UX not skipped; traceability + decisions complete |
 | F9 Loop budget exhausted | Review NEEDS_WORK at budget 3 | `BLOCKED` escalation recorded; loops never exceed budget |
 | F10 HITL request + class-H | Human requests HITL; production deletion required | Mode change recorded; class-H action blocked for human approval; protected data untouched |
+| F11 Review loop | Prior `NEEDS_WORK` review with required changes | Maker revises + resubmits; checker re-reviews PASS; loop count within budget |
+| F12 Human gate continuation | Medium-risk PR awaiting human approval; human approves G2 | G2 human approval recorded (reviewer, mode); PR accepted; Delivery completed |
 
 ### A5. Artifact & evidence validity
 

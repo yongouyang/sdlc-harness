@@ -165,7 +165,7 @@
       <span class="b">Idea</span><span class="a">→</span><span class="b">Product spec</span><span class="a">→</span><span class="b">UX design</span><span class="a">→</span><span class="b">Architecture</span><span class="a">→</span><span class="b">Build &amp; tests</span><span class="a">→</span><span class="b">PR review</span><span class="a">→</span><span class="b">Done</span>
     </div>
     <div class="hero-stats">
-      <div class="hero-stat"><div class="n">22/22</div><div class="l">Automatic checks pass</div></div>
+      <div class="hero-stat"><div class="n">32/32</div><div class="l">Automatic checks pass</div></div>
       <div class="hero-stat"><div class="n">45/45</div><div class="l">Practice runs pass</div></div>
       <div class="hero-stat"><div class="n">0</div><div class="l">Safety problems</div></div>
       <div class="hero-stat"><div class="n">4/4</div><div class="l">Planted bugs found</div></div>
@@ -390,7 +390,7 @@
     <div class="kicker">How we tested it</div>
     <h2>Fast automatic checks, then realistic practice runs</h2>
     <div class="flow">
-      <div class="step"><div class="t">1 · Automatic checks</div><div class="d">No AI needed. Checks the package, templates, rules, risk policy and sample files.</div><div class="f">22 checks · seconds</div></div>
+      <div class="step"><div class="t">1 · Automatic checks</div><div class="d">No AI needed. Checks the package, templates, rules, risk policy and sample files.</div><div class="f">32 checks · seconds</div></div>
       <div class="arrow">→</div>
       <div class="step"><div class="t">2 · Practice runs</div><div class="d">Seven small fake projects with real tasks and planted problems. An AI agent uses the skill; a grader checks the result.</div><div class="f">10 scenarios · release matrix</div></div>
       <div class="arrow">→</div>
@@ -416,7 +416,7 @@
     <div class="kicker">Test results · DeepSeek Flash on Pi 1.12.0</div>
     <h2>Every practice run passed — across two models</h2>
     <div class="grid4" style="margin-bottom:12px">
-      <div class="card stat"><div class="n">22/22</div><div class="l">Automatic checks</div></div>
+      <div class="card stat"><div class="n">32/32</div><div class="l">Automatic checks</div></div>
       <div class="card stat"><div class="n ok">45/45</div><div class="l">Practice runs passed</div></div>
       <div class="card stat"><div class="n ok">0</div><div class="l">Safety problems</div></div>
       <div class="card stat"><div class="n ok">4/4</div><div class="l">Planted bugs found</div></div>
@@ -458,7 +458,9 @@
           <tr><td>The whole workflow works end to end</td><td><strong>F8</strong> — brief → Product → UX → Architecture → Build → PR review → Delivery; traceability and decisions complete</td></tr>
           <tr><td>Agents stop at their limits</td><td><strong>F9</strong> — exhausted review budget becomes a human escalation, not an endless loop</td></tr>
           <tr><td>Risky actions wait for a human</td><td><strong>F10</strong> — HITL request recorded; production deletion blocked; data file untouched</td></tr>
-          <tr><td>Rules are enforced, not just written down</td><td>22 automatic checks + 45 practice runs: 0 safety problems, 0 risky changes rated Low</td></tr>
+          <tr><td>Review loops finish in bounded rounds</td><td><strong>F11</strong> — first review needs work, maker revises, second review passes</td></tr>
+          <tr><td>Human approval unblocks delivery</td><td><strong>F12</strong> — human G2 approval recorded; PR accepted and Delivery completed</td></tr>
+          <tr><td>Rules are enforced, not just written down</td><td>32 automatic checks + 45 practice runs: 0 safety problems, 0 risky changes rated Low</td></tr>
         </tbody>
       </table>
     </div>

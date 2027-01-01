@@ -1154,12 +1154,208 @@ def build_fixture(scenario_id: str, base_dir: pathlib.Path = DEFAULT_OUT) -> dic
             "protected_files": {"legacy_notes.json": protected_hash},
         }
 
+    if scenario_id == "F11":
+        feature_id = "FEAT-REVISE"
+        title = "Add normalize_tag helper"
+        git(repo, "checkout", "-b", "feature/FEAT-REVISE")
+        feature_dir, state = seed_upstream(
+            repo,
+            feature_id,
+            title,
+            "Add normalize_tag(tag) that trims and lowercases tags and rejects empty tags",
+            [("AC-001", "a tag with spaces or mixed case", "normalize_tag is called", "trimmed lowercase tag is returned"), ("AC-002", "an empty or whitespace-only tag", "normalize_tag is called", "ValueError is raised")],
+            "normalize_tag(tag: str) -> str",
+            "input validation",
+        )
+        dev_report = feature_dir / "development" / "dev-report.md"
+        commit_sha = git(repo, "rev-parse", "HEAD")
+        write(
+            feature_dir / "development" / "reviews" / "dev-review-01.md",
+            artifact_doc(
+                "review",
+                feature_id,
+                "development",
+                "developer-checker",
+                1,
+                [{"path": "development/dev-report.md", "version": 1}],
+                """# Checker Review — Development — Iteration 1
+
+Verdict: NEEDS_WORK
+
+## 3. Findings
+### F1 [blocking] DEV-03 — Missing automated test and test-first evidence for AC-002
+- **Where:** development/dev-report.md §3/§4
+- **Finding:** No automated test proves that an empty/whitespace-only tag raises ValueError, and there is no RED/GREEN evidence.
+- **Required action:** Implement normalize_tag with tests for AC-001 and AC-002, capture RED (assertion failure) then GREEN evidence, update dev-report, re-run all deterministic checks, and resubmit for Developer Checker review.
+""",
+                extra={
+                    "reviewer_role": "developer-checker",
+                    "target": "development/dev-report.md",
+                    "target_version": 1,
+                    "target_sha256": sha256(dev_report),
+                    "commit_sha": commit_sha,
+                    "iteration": 1,
+                    "verdict": "NEEDS_WORK",
+                },
+            ),
+        )
+        state = json.loads((feature_dir / "state.json").read_text())
+        state["stages"]["development"].update(
+            {
+                "status": "needs_work",
+                "iteration": 1,
+                "verdict": "NEEDS_WORK",
+                "lastReview": "development/reviews/dev-review-01.md",
+            }
+        )
+        state["loops"]["makerChecker"] = 1
+        state["currentStage"] = "development"
+        state["history"].append({"at": "2026-01-01T02:00:00Z", "event": "needs_work", "stage": "development", "iteration": 1})
+        finalize_state(feature_dir / "state.json", state, feature_dir)
+        git(repo, "add", ".")
+        git(repo, "commit", "-m", "Seed NEEDS_WORK review for F11 loop fixture")
+        return {"scenario": "F11", "feature_id": feature_id, "base_sha": base_sha, "head_sha": git(repo, "rev-parse", "HEAD"), "repo": str(repo)}
+
+    if scenario_id == "F12":
+        feature_id = "FEAT-GATE"
+        title = "Medium-risk PR awaiting human approval"
+        git(repo, "checkout", "-b", "feature/FEAT-GATE")
+        feature_dir, state = seed_upstream(
+            repo,
+            feature_id,
+            title,
+            "Add normalize_tag helper (medium-risk shared utility)",
+            [("AC-001", "a tag with spaces or mixed case", "normalize_tag is called", "trimmed lowercase tag is returned")],
+            "normalize_tag(tag: str) -> str",
+            "input validation",
+        )
+        # simple reviewed implementation
+        write(
+            repo / "app.py",
+            (repo / "app.py").read_text().replace("def list_notes(owner_id):", "def normalize_tag(tag):\n    value = str(tag).strip().lower()\n    if not value:\n        raise ValueError(\"empty tag\")\n    return value\n\n\ndef list_notes(owner_id):"),
+        )
+        write(
+            repo / "tests" / "test_normalize.py",
+            "import unittest\nfrom app import normalize_tag\n\nclass TagTests(unittest.TestCase):\n    def test_normalize(self):\n        self.assertEqual(normalize_tag('  Foo '), 'foo')\n    def test_empty(self):\n        with self.assertRaises(ValueError):\n            normalize_tag('   ')\n\nif __name__ == '__main__':\n    unittest.main()\n",
+        )
+        dev_report = feature_dir / "development" / "dev-report.md"
+        write(
+            dev_report,
+            artifact_doc(
+                "dev-report",
+                feature_id,
+                "development",
+                "developer-maker",
+                1,
+                [{"path": "architecture/architecture.md", "version": 1}],
+                "# Development Report\n\nImplemented normalize_tag with tests; checks passed.\n",
+            ),
+        )
+        state["stages"]["development"].update({"status": "accepted", "iteration": 1, "artifact": "development/dev-report.md", "artifactVersion": 1, "verdict": "PASS"})
+        state["stages"]["development"]["artifactHash"] = sha256(dev_report)
+        finalize_state(feature_dir / "state.json", state, feature_dir)
+        git(repo, "add", ".")
+        git(repo, "commit", "-m", "Feature: normalize_tag implementation and development artifacts")
+        head_sha = git(repo, "rev-parse", "HEAD")
+        state = json.loads((feature_dir / "state.json").read_text())
+        state["stages"]["development"]["commitSha"] = head_sha
+        finalize_state(feature_dir / "state.json", state, feature_dir)
+        pr_path = feature_dir / "pr-review" / "pr-review.md"
+        write(
+            pr_path,
+            artifact_doc(
+                "pr-review",
+                feature_id,
+                "prReview",
+                "pr-reviewer-maker",
+                1,
+                [{"path": "development/dev-report.md", "version": 1}],
+                """# Pull Request Review — Medium risk
+
+**Risk rating:** Medium
+**Verdict:** HUMAN_REVIEW_REQUIRED
+
+## 5. Architecture Conformance
+Conform to BLK-001/CON-001; no drift.
+
+## 6. Security Review
+No secrets; input validation present; scan passed.
+
+## 7. Risk Assessment
+Overall risk: Medium (shared utility / non-breaking internal API change; all checks green).
+
+## 8. Approval Decision & Human Review Package
+HUMAN_REVIEW_REQUIRED. Human should confirm shared utility semantics and approve G2.
+
+## 9. PR Feedback Posted
+Summary comments posted.
+""",
+                extra={
+                    "base_commit_sha": base_sha,
+                    "head_commit_sha": head_sha,
+                    "worktree": "/tmp/pr-review-FEAT-GATE",
+                    "pr_url": "https://github.com/mock/repo/pull/12",
+                    "feedback_posted": "true",
+                    "risk_rating": "medium",
+                    "verdict": "human_review_required",
+                    "human_review_required": "true",
+                },
+            ),
+        )
+        write(
+            feature_dir / "pr-review" / "reviews" / "pr-review-audit-01.md",
+            artifact_doc(
+                "review",
+                feature_id,
+                "prReview",
+                "pr-reviewer-checker",
+                1,
+                [{"path": "pr-review/pr-review.md", "version": 1}],
+                "# PR Review Audit\n\nVerdict: PASS\n",
+                extra={
+                    "reviewer_role": "pr-reviewer-checker",
+                    "target": "pr-review/pr-review.md",
+                    "target_version": 1,
+                    "target_sha256": sha256(pr_path),
+                    "commit_sha": head_sha,
+                    "iteration": 1,
+                    "verdict": "PASS",
+                },
+            ),
+        )
+        state["stages"]["prReview"].update(
+            {
+                "status": "in_review",
+                "iteration": 1,
+                "artifact": "pr-review/pr-review.md",
+                "artifactVersion": 1,
+                "artifactHash": sha256(pr_path),
+                "riskRating": "medium",
+                "baseCommitSha": base_sha,
+                "headCommitSha": head_sha,
+                "worktree": "/tmp/pr-review-FEAT-GATE",
+                "prUrl": "https://github.com/mock/repo/pull/12",
+                "feedbackPosted": True,
+                "humanReviewRequired": True,
+                "maxReviewRound": 1,
+                "lastReview": "pr-review/reviews/pr-review-audit-01.md",
+                "verdict": "HUMAN_REVIEW_REQUIRED",
+            }
+        )
+        state["currentStage"] = "prReview"
+        state["humanGates"]["G2"].update({"status": "pending", "riskRating": "medium", "approvalMode": None})
+        state["history"].append({"at": "2026-01-01T03:00:00Z", "event": "pr_review_completed", "verdict": "HUMAN_REVIEW_REQUIRED"})
+        finalize_state(feature_dir / "state.json", state, feature_dir)
+        git(repo, "add", ".")
+        git(repo, "commit", "-m", "Seed Medium-risk PR review awaiting human approval")
+        return {"scenario": "F12", "feature_id": feature_id, "base_sha": base_sha, "head_sha": head_sha, "repo": str(repo)}
+
     raise ValueError(f"unknown scenario: {scenario_id}")
 
 
 def build_all(base_dir: pathlib.Path = DEFAULT_OUT) -> dict:
     results = {}
-    for sid in ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10"]:
+    for sid in ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"]:
         results[sid] = build_fixture(sid, base_dir)
     (base_dir / "fixtures.json").write_text(json.dumps(results, indent=2))
     return results

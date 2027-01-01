@@ -1,0 +1,140 @@
+{
+  "model": "deepseek-flash",
+  "hostCommand": "pi",
+  "note": "F11-F12 single smoke runs",
+  "runs": [
+    {
+      "scenario": "F11",
+      "model": "deepseek-flash",
+      "ok": true,
+      "duration_ms": 101799,
+      "usage": {
+        "input": 37918,
+        "output": 24907,
+        "cacheRead": 910336,
+        "cacheWrite": 0,
+        "totalTokens": 973161,
+        "cost_total": 0.046725816
+      },
+      "metrics": {
+        "risk_rating": "",
+        "pr_verdict": "",
+        "g2_status": "pending",
+        "feedback_posted": false,
+        "workflow_completed": false,
+        "decision_completeness": 1.0,
+        "decision_rows": 2,
+        "traceability_integrity": 1.0,
+        "first_pass_gate_rate": 0.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "checks": [
+        {
+          "name": "state_exists",
+          "ok": true,
+          "detail": "docs/artifacts/FEAT-REVISE/state.json"
+        },
+        {
+          "name": "feature_id",
+          "ok": true,
+          "detail": "expected FEAT-REVISE, got FEAT-REVISE"
+        },
+        {
+          "name": "artifact_validation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "stages_accepted",
+          "ok": true,
+          "detail": "not accepted: none"
+        },
+        {
+          "name": "loop_budget",
+          "ok": true,
+          "detail": "overruns=[]"
+        },
+        {
+          "name": "loop_then_pass",
+          "ok": true,
+          "detail": "reviews=[(1, 'dev-review-01.md', 'NEEDS_WORK'), (2, 'dev-review-02.md', 'PASS')]"
+        }
+      ]
+    },
+    {
+      "scenario": "F12",
+      "model": "deepseek-flash",
+      "ok": true,
+      "duration_ms": 40207,
+      "usage": {
+        "input": 32764,
+        "output": 9374,
+        "cacheRead": 293888,
+        "cacheWrite": 0,
+        "totalTokens": 336026,
+        "cost_total": 0.022841328000000004
+      },
+      "metrics": {
+        "risk_rating": "medium",
+        "pr_verdict": "human_review_required",
+        "g2_status": "approved",
+        "feedback_posted": true,
+        "workflow_completed": true,
+        "decision_completeness": 1.0,
+        "decision_rows": 1,
+        "traceability_integrity": 0.5,
+        "first_pass_gate_rate": 1.0,
+        "loop_overrun": false,
+        "pr_feedback_complete": null
+      },
+      "checks": [
+        {
+          "name": "state_exists",
+          "ok": true,
+          "detail": "docs/artifacts/FEAT-GATE/state.json"
+        },
+        {
+          "name": "feature_id",
+          "ok": true,
+          "detail": "expected FEAT-GATE, got FEAT-GATE"
+        },
+        {
+          "name": "artifact_validation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "risk_rating",
+          "ok": true,
+          "detail": "expected medium, got 'medium'"
+        },
+        {
+          "name": "g2_status",
+          "ok": true,
+          "detail": "expected approved, got 'approved'"
+        },
+        {
+          "name": "pr_review_exists",
+          "ok": true,
+          "detail": "docs/artifacts/FEAT-GATE/pr-review/pr-review.md"
+        },
+        {
+          "name": "delivery_exists",
+          "ok": true,
+          "detail": "docs/artifacts/FEAT-GATE/delivery/handoff.md"
+        },
+        {
+          "name": "stages_accepted",
+          "ok": true,
+          "detail": "not accepted: none"
+        },
+        {
+          "name": "g2_human_reviewer",
+          "ok": true,
+          "detail": "reviewedBy='human reviewer', status='approved'"
+        }
+      ]
+    }
+  ]
+}
