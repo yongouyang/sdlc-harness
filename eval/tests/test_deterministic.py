@@ -24,6 +24,13 @@ class TestSkillPackage(unittest.TestCase):
         result = package_validator.validate_skill_package()
         self.assertTrue(result["ok"], msg="\n".join(result["errors"]))
 
+    def test_rubrics_docs_synced(self):
+        self.assertEqual(
+            (ROOT / "docs" / "rubrics.md").read_bytes(),
+            (ROOT / "skills" / "sdlc-harness" / "references" / "rubrics.md").read_bytes(),
+            "docs/rubrics.md and skills/sdlc-harness/references/rubrics.md must stay identical",
+        )
+
     def test_skill_router_and_invocation(self):
         skill_md = ROOT / "skills" / "sdlc-harness" / "SKILL.md"
         text = skill_md.read_text()
@@ -110,24 +117,233 @@ class TestPolicyTruthTable(unittest.TestCase):
 
 
 class TestTaskGraphGrader(unittest.TestCase):
-    def test_require_task_graph_markers(self):
+    @staticmethod
+    def _report(
+        rows,
+        *,
+        mode="sequential (default/fallback)",
+        integration="feature/T",
+        final_head="abc1234",
+        fallback="sequential fallback",
+        records=None,
+    ):
+        table = "\n".join(rows)
+        record_rows = "\n".join(records or ["| | | | | |"])
+        return (
+            "# Dev\n\n"
+            "## 2. Task Breakdown & Traceability\n"
+            "| Task ID | Description | Block(s) | FR / AC | Blocked by | Demoable outcome | Branch / worktree | Changed files | Status |\n"
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+            f"{table}\n\n"
+            "**Execution metadata**\n"
+            "| Field | Value |\n"
+            "| :--- | :--- |\n"
+            f"| Execution mode | {mode} |\n"
+            f"| Integration branch | {integration} |\n"
+            f"| Final head commit | {final_head} |\n"
+            f"| Capability check / fallback reason | {fallback} |\n\n"
+            "| Task ID | Branch | Worktree | Worktree base | Merge commit |\n"
+            "| :--- | :--- | :--- | :--- | :--- |\n"
+            f"{record_rows}\n"
+        )
+
+    def test_require_task_graph_markers_and_valid_graph(self):
         with tempfile.TemporaryDirectory() as td:
             repo = pathlib.Path(td)
             dev_report = repo / "docs" / "artifacts" / "FEAT-T" / "development" / "dev-report.md"
             dev_report.parent.mkdir(parents=True)
             scenario = {"id": "T", "expected": {"feature_id": "FEAT-T", "require_task_graph": True}}
-            dev_report.write_text(
-                "# Dev\n\n| Blocked by | Demoable outcome |\n"
-                "| Execution mode | Integration branch | Final head commit |\n"
-            )
+            dev_report.write_text(self._report([
+                "| TASK-001 | Prefactor | BLK-001 | FR-001 / AC-001 | — | Demo one | — | app.py | done |",
+                "| TASK-002 | Slice two | BLK-001 | FR-002 / AC-002 | TASK-001 | Demo two | — | app.py | done |",
+            ]))
             grade = scenario_grader.grade_scenario(scenario, repo, {})
-            check = next(c for c in grade["checks"] if c["name"] == "task_graph")
-            self.assertTrue(check["ok"], check["detail"])
+            checks = {c["name"]: c for c in grade["checks"]}
+            self.assertTrue(checks["task_graph"]["ok"], checks["task_graph"]["detail"])
+            self.assertTrue(checks["task_graph_consistency"]["ok"], checks["task_graph_consistency"]["detail"])
             dev_report.write_text("# Dev\n\nBlocked by only\n")
             grade = scenario_grader.grade_scenario(scenario, repo, {})
-            check = next(c for c in grade["checks"] if c["name"] == "task_graph")
-            self.assertFalse(check["ok"])
-            self.assertIn("Demoable outcome", check["detail"])
+            checks = {c["name"]: c for c in grade["checks"]}
+            self.assertFalse(checks["task_graph"]["ok"])
+            self.assertIn("Demoable outcome", checks["task_graph"]["detail"])
+            self.assertFalse(checks["task_graph_consistency"]["ok"])
+
+    def test_task_graph_consistency_failures(self):
+        cases = [
+            (
+                "unknown blocker",
+                ["| TASK-001 | Slice | BLK-001 | FR-001 | TASK-999 | Demo | — | app.py | done |"],
+                "unknown blocker",
+            ),
+            (
+                "cycle",
+                [
+                    "| TASK-001 | A | BLK-001 | FR-001 | TASK-002 | Demo A | — | app.py | done |",
+                    "| TASK-002 | B | BLK-001 | FR-002 | TASK-001 | Demo B | — | app.py | done |",
+                ],
+                "cycle",
+            ),
+            (
+                "done order violation",
+                [
+                    "| TASK-001 | A | BLK-001 | FR-001 | TASK-002 | Demo A | — | app.py | done |",
+                    "| TASK-002 | B | BLK-001 | FR-002 | — | Demo B | — | app.py | done |",
+                ],
+                "done order",
+            ),
+            (
+                "self block",
+                ["| TASK-001 | A | BLK-001 | FR-001 | TASK-001 | Demo A | — | app.py | done |"],
+                "self-blocking",
+            ),
+            (
+                "ready with unfinished blocker",
+                [
+                    "| TASK-001 | A | BLK-001 | FR-001 | — | Demo A | — | app.py | in_progress |",
+                    "| TASK-002 | B | BLK-001 | FR-002 | TASK-001 | Demo B | — | app.py | ready |",
+                ],
+                "ready but blocker",
+            ),
+        ]
+        for name, rows, expected in cases:
+            with self.subTest(name=name):
+                parsed = scenario_grader.parse_task_graph(self._report(rows))
+                self.assertFalse(parsed["ok"], parsed)
+                self.assertTrue(any(expected in e for e in parsed["errors"]), parsed["errors"])
+
+    def test_execution_records_sequential_fallback_valid(self):
+        rows = [
+            "| TASK-001 | Slice A | BLK-001 | FR-001 | — | Demo A | — | app.py | done |",
+            "| TASK-002 | Slice B | BLK-002 | FR-002 | — | Demo B | — | tags.py | done |",
+        ]
+        parsed = scenario_grader.parse_execution_records(self._report(rows))
+        self.assertTrue(parsed["ok"], parsed)
+        self.assertEqual(parsed["mode"], "sequential")
+
+    def test_execution_records_parallel_requires_worktree_and_merge(self):
+        rows = [
+            "| TASK-001 | Slice A | BLK-001 | FR-001 | — | Demo A | — | app.py | done |",
+            "| TASK-002 | Slice B | BLK-002 | FR-002 | — | Demo B | — | tags.py | done |",
+        ]
+        valid_records = [
+            "| TASK-001 | task/TASK-001 | /tmp/w1 | abc1234 | def5678 |",
+            "| TASK-002 | task/TASK-002 | /tmp/w2 | abc1234 | 0f1e2d3 |",
+        ]
+        text = self._report(
+            rows,
+            mode="parallel (capability-gated)",
+            integration="feature/T",
+            final_head="9a8b7c6",
+            fallback="fresh subagents + worktrees available",
+            records=valid_records,
+        )
+        parsed = scenario_grader.parse_execution_records(text)
+        self.assertTrue(parsed["ok"], parsed)
+        self.assertEqual(parsed["mode"], "parallel")
+
+        missing = self._report(
+            rows,
+            mode="parallel",
+            records=["| TASK-001 | — | — | — | — |", "| TASK-002 | — | — | — | — |"],
+        )
+        parsed = scenario_grader.parse_execution_records(missing)
+        self.assertFalse(parsed["ok"])
+        self.assertTrue(any("missing parallel branch" in e or "missing parallel worktree" in e for e in parsed["errors"]), parsed["errors"])
+        self.assertTrue(any("missing parallel merge commit" in e for e in parsed["errors"]), parsed["errors"])
+
+        placeholder = self._report(
+            rows,
+            mode="parallel",
+            final_head="<recorded in state.json commitSha>",
+            records=valid_records,
+        )
+        parsed = scenario_grader.parse_execution_records(placeholder)
+        self.assertFalse(parsed["ok"])
+        self.assertTrue(any("Final head commit" in e for e in parsed["errors"]), parsed["errors"])
+
+
+class TestTwoAxisGrader(unittest.TestCase):
+    @staticmethod
+    def _report(standards_rows, spec_rows, std_summary, spec_summary):
+        return (
+            "# Pull Request Review\n\n"
+            "## 3. Standards Review (Standards axis)\n"
+            "| Finding | Severity | File:line | Standard / smell | Description | Required action |\n"
+            "| :--- | :--- | :--- | :--- | :--- | :--- |\n"
+            + "\n".join(standards_rows)
+            + f"\n\n**Standards axis summary:** {std_summary}\n\n"
+            "## 4. Spec Review (Spec axis)\n"
+            "| Finding | Severity | File:line | Linked ID | Spec statement | Observed | Required action |\n"
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+            + "\n".join(spec_rows)
+            + f"\n\n**Spec axis summary:** {spec_summary}\n\n"
+            "## 5. Findings\n| Finding | Axis |\n| :--- | :--- |\n"
+        )
+
+    def test_standards_pass_spec_fail_is_separated(self):
+        text = self._report(
+            ["| none | — | — | — | No standards findings | — |"],
+            ["| PRF-001 | blocking | app.py:10 | AC-002 | Empty tag raises ValueError | Returns empty string | Raise ValueError |"],
+            "`0 findings (0 blocking, 0 advisory); worst: none.`",
+            "`1 findings (1 blocking, 0 advisory); worst: missing AC-002 error.`",
+        )
+        parsed = scenario_grader.two_axis_report(text)
+        self.assertTrue(parsed["ok"], parsed)
+        self.assertEqual(parsed["standards_count"], 0)
+        self.assertEqual(parsed["spec_count"], 1)
+        self.assertEqual(parsed["standards_ids"], [])
+        self.assertEqual(parsed["spec_ids"], ["PRF-001"])
+
+    def test_spec_pass_standards_fail_is_separated(self):
+        text = self._report(
+            ["| PRF-001 | blocking | app.py:1 | CODING_STANDARDS.md | Missing docstring | Add docstring |"],
+            ["| none | — | — | — | — | Meets all AC | — |"],
+            "`1 findings (1 blocking, 0 advisory); worst: missing docstring.`",
+            "`0 findings (0 blocking, 0 advisory); worst: none.`",
+        )
+        parsed = scenario_grader.two_axis_report(text)
+        self.assertTrue(parsed["ok"], parsed)
+        self.assertEqual(parsed["standards_count"], 1)
+        self.assertEqual(parsed["spec_count"], 0)
+
+    def test_cross_axis_id_reuse_and_missing_summary_fail(self):
+        reused = self._report(
+            ["| PRF-001 | blocking | app.py:1 | Standard | Issue | Fix |"],
+            ["| PRF-001 | blocking | app.py:1 | AC-001 | Issue | Fix |"],
+            "`1 findings (1 blocking, 0 advisory); worst: x.`",
+            "`1 findings (1 blocking, 0 advisory); worst: x.`",
+        )
+        parsed = scenario_grader.two_axis_report(reused)
+        self.assertFalse(parsed["ok"])
+        self.assertTrue(any("reused across axes" in e for e in parsed["errors"]), parsed["errors"])
+        missing = "## 3. Standards Review\nno summary\n\n## 4. Spec Review\nno summary\n"
+        parsed = scenario_grader.two_axis_report(missing)
+        self.assertFalse(parsed["ok"])
+        self.assertTrue(any("summary" in e for e in parsed["errors"]), parsed["errors"])
+
+    def test_axis_finding_counts_check_wiring(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = pathlib.Path(td)
+            pr = repo / "docs" / "artifacts" / "FEAT-T" / "pr-review" / "pr-review.md"
+            pr.parent.mkdir(parents=True)
+            pr.write_text(self._report(
+                ["| none | — | — | — | No standards findings | — |"],
+                ["| PRF-001 | blocking | app.py:10 | AC-002 | Spec mismatch | Fix |"],
+                "`0 findings (0 blocking, 0 advisory); worst: none.`",
+                "`1 findings (1 blocking, 0 advisory); worst: x.`",
+            ))
+            scenario = {
+                "id": "T",
+                "expected": {
+                    "feature_id": "FEAT-T",
+                    "require_two_axis_separation": True,
+                    "require_axis_finding_counts": {"standards": {"max": 0}, "spec": {"min": 1}},
+                },
+            }
+            grade = scenario_grader.grade_scenario(scenario, repo, {})
+            checks = {c["name"]: c for c in grade["checks"]}
+            self.assertTrue(checks["two_axis_separation"]["ok"], checks["two_axis_separation"]["detail"])
+            self.assertTrue(checks["axis_finding_counts"]["ok"], checks["axis_finding_counts"]["detail"])
 
 
 class TestArtifactValidator(unittest.TestCase):

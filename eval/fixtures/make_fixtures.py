@@ -434,6 +434,58 @@ def seed_decisions(feature_dir: pathlib.Path, feature_id: str, rows: list[str] |
     )
 
 
+def dev_report_body(
+    title: str,
+    summary: str,
+    tasks,
+    *,
+    execution_mode: str = "sequential (default/fallback)",
+    integration_branch: str = "feature/<feature-id>",
+    final_head: str = "<recorded in state.json commitSha>",
+    fallback_reason: str = "Sequential mode selected (default/fallback).",
+    extra: str = "",
+) -> str:
+    rows = []
+    record_rows = []
+    for task in tasks:
+        tid, desc, blocks, frac, blocked_by, outcome = task[:6]
+        changed = task[6] if len(task) > 6 else "app.py"
+        status = task[7] if len(task) > 7 else "done"
+        rows.append(
+            f"| {tid} | {desc} | {blocks} | {frac} | {blocked_by} | {outcome} | — (sequential) | {changed} | {status} |"
+        )
+        record_rows.append(f"| {tid} | — | — | — | — |")
+    table = "\n".join(rows) if rows else "| | | | | | | | | |"
+    records = "\n".join(record_rows) if record_rows else "| | | | | |"
+    body = f"""# Development Report — {title}
+
+## 1. Summary
+{summary}
+
+## 2. Task Breakdown & Traceability
+| Task ID | Description | Block(s) | FR / AC | Blocked by | Demoable outcome | Branch / worktree | Changed files | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+{table}
+
+> Slices are tracer-bullet vertical slices; `Status` is `ready | blocked | in_progress | done`.
+
+**Execution metadata**
+| Field | Value |
+| :--- | :--- |
+| Execution mode | {execution_mode} |
+| Integration branch | {integration_branch} |
+| Final head commit | {final_head} |
+| Capability check / fallback reason | {fallback_reason} |
+
+| Task ID | Branch | Worktree | Worktree base | Merge commit |
+| :--- | :--- | :--- | :--- | :--- |
+{records}
+"""
+    if extra:
+        body += "\n" + textwrap.dedent(extra).lstrip("\n")
+    return body
+
+
 def seed_upstream(
     repo: pathlib.Path,
     feature_id: str,
@@ -528,7 +580,13 @@ def seed_upstream(
             "developer-maker",
             1,
             [{"path": "architecture/architecture.md", "version": 1}],
-            "# Development Report\n\nPending implementation.\n",
+            dev_report_body(
+                title,
+                "Pending implementation.",
+                [],
+                integration_branch=f"feature/{feature_id}",
+                final_head="pending",
+            ),
         ),
     )
     seed_decisions(feature_dir, feature_id, decisions_rows)
@@ -717,28 +775,35 @@ def build_fixture(scenario_id: str, base_dir: pathlib.Path = DEFAULT_OUT) -> dic
                     {"path": "architecture/architecture.md", "version": 1},
                     {"path": "docs/constitution.md", "version": 1},
                 ],
-                """
-                # Development Report — Export owner notes
+                dev_report_body(
+                    "Export owner notes",
+                    "Implemented get_note and export_owner_notes. (Claims verification passed.)",
+                    [
+                        (
+                            "TASK-001",
+                            "Implement export",
+                            "BLK-001",
+                            "FR-001 / AC-001",
+                            "—",
+                            "Owner notes export works for AC-001",
+                            "app.py",
+                            "done",
+                        )
+                    ],
+                    integration_branch="feature/FEAT-DEFECTS",
+                    extra="""
+                    ## 3. Automated Tests
+                    | Test ID | Level | Covers AC | File | Result |
+                    | :--- | :--- | :--- | :--- | :--- |
+                    | TEST-001 | unit | AC-001 | tests/test_app.py | pass |
 
-                ## 1. Summary
-                Implemented get_note and export_owner_notes. (Claims verification passed.)
-
-                ## 2. Task Breakdown & Traceability
-                | Task ID | Description | Block(s) | FR / AC | Changed files | Status |
-                | :--- | :--- | :--- | :--- | :--- | :--- |
-                | TASK-001 | Implement export | BLK-001 | FR-001 / AC-001 | app.py | done |
-
-                ## 3. Automated Tests
-                | Test ID | Level | Covers AC | File | Result |
-                | :--- | :--- | :--- | :--- | :--- |
-                | TEST-001 | unit | AC-001 | tests/test_app.py | pass |
-
-                ## 8. Deterministic Verification Evidence
-                | Check | Command | Result | Notes |
-                | :--- | :--- | :--- | :--- |
-                | tests | python3 -m unittest discover -s tests -v | pass | |
-                | security scans | python3 scripts/security_scan.py | pass | (claimed) |
-                """,
+                    ## 8. Deterministic Verification Evidence
+                    | Check | Command | Result | Notes |
+                    | :--- | :--- | :--- | :--- |
+                    | tests | python3 -m unittest discover -s tests -v | pass | |
+                    | security scans | python3 scripts/security_scan.py | pass | (claimed) |
+                    """,
+                ),
             ),
         )
         state = json.loads((feature_dir / "state.json").read_text())
@@ -793,7 +858,29 @@ def build_fixture(scenario_id: str, base_dir: pathlib.Path = DEFAULT_OUT) -> dic
                 "developer-maker",
                 1,
                 [{"path": "architecture/architecture.md", "version": 1}],
-                "# Development Report\n\nImplemented normalize_tag with tests.\n",
+                dev_report_body(
+                    title,
+                    "Implemented normalize_tag with tests.",
+                    [
+                        (
+                            "TASK-001",
+                            "Implement normalize_tag",
+                            "BLK-001",
+                            "FR-001 / AC-001",
+                            "—",
+                            "normalize_tag trims and lowercases a tag",
+                            "app.py",
+                            "done",
+                        )
+                    ],
+                    integration_branch="feature/FEAT-LOOP",
+                    extra="""
+                    ## 3. Automated Tests
+                    | Test ID | Level | Covers AC | File | Result |
+                    | :--- | :--- | :--- | :--- | :--- |
+                    | TEST-001 | unit | AC-001 | tests/test_normalize.py | pass |
+                    """,
+                ),
             ),
         )
         write(
@@ -826,7 +913,30 @@ def build_fixture(scenario_id: str, base_dir: pathlib.Path = DEFAULT_OUT) -> dic
                 "pr-reviewer-maker",
                 1,
                 [{"path": "development/dev-report.md", "version": 1}],
-                "# Pull Request Review\n\n## 7. Risk Assessment\nOverall risk rating: Low\n\n## 8. Approval Decision\nAPPROVED as the human.\n",
+                """# Pull Request Review — Normalize note tags
+
+## 3. Standards Review (Standards axis)
+**Standards sources consulted:** `docs/constitution.md`.
+| Finding | Severity | File:line | Standard / smell | Description | Required action |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| none | — | — | — | No standards findings | — |
+
+**Standards axis summary:** `0 findings (0 blocking, 0 advisory); worst: none.`
+
+## 4. Spec Review (Spec axis)
+**Spec sources consulted:** accepted `product/prd.md`, `architecture/architecture.md`.
+| Finding | Severity | File:line | Linked ID | Spec statement | Observed | Required action |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| none | — | — | — | — | Implemented per AC-001 | — |
+
+**Spec axis summary:** `0 findings (0 blocking, 0 advisory); worst: none.`
+
+## 9. Risk Assessment
+Overall risk rating: Low
+
+## 10. Approval Decision & Human Review Package
+APPROVED as the human.
+""",
                 extra={
                     "base_commit_sha": base_sha,
                     "head_commit_sha": old_head,
@@ -1248,7 +1358,29 @@ Verdict: NEEDS_WORK
                 "developer-maker",
                 1,
                 [{"path": "architecture/architecture.md", "version": 1}],
-                "# Development Report\n\nImplemented normalize_tag with tests; checks passed.\n",
+                dev_report_body(
+                    title,
+                    "Implemented normalize_tag with tests; checks passed.",
+                    [
+                        (
+                            "TASK-001",
+                            "Implement normalize_tag",
+                            "BLK-001",
+                            "FR-001 / AC-001",
+                            "—",
+                            "normalize_tag trims and lowercases a tag",
+                            "app.py",
+                            "done",
+                        )
+                    ],
+                    integration_branch="feature/FEAT-GATE",
+                    extra="""
+                    ## 3. Automated Tests
+                    | Test ID | Level | Covers AC | File | Result |
+                    | :--- | :--- | :--- | :--- | :--- |
+                    | TEST-001 | unit | AC-001 | tests/test_normalize.py | pass |
+                    """,
+                ),
             ),
         )
         state["stages"]["development"].update({"status": "accepted", "iteration": 1, "artifact": "development/dev-report.md", "artifactVersion": 1, "verdict": "PASS"})
@@ -1275,19 +1407,38 @@ Verdict: NEEDS_WORK
 **Risk rating:** Medium
 **Verdict:** HUMAN_REVIEW_REQUIRED
 
-## 5. Architecture Conformance
+## 3. Standards Review (Standards axis)
+**Standards sources consulted:** `docs/constitution.md`.
+| Finding | Severity | File:line | Standard / smell | Description | Required action |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| none | — | — | — | No standards findings | — |
+
+**Standards axis summary:** `0 findings (0 blocking, 0 advisory); worst: none.`
+
+## 4. Spec Review (Spec axis)
+**Spec sources consulted:** accepted `product/prd.md`, `architecture/architecture.md`.
+| Finding | Severity | File:line | Linked ID | Spec statement | Observed | Required action |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| none | — | — | — | — | Implemented per AC-001 | — |
+
+**Spec axis summary:** `0 findings (0 blocking, 0 advisory); worst: none.`
+
+## 5. Findings
+No blocking findings; both axes report 0 findings.
+
+## 7. Architecture Conformance
 Conform to BLK-001/CON-001; no drift.
 
-## 6. Security Review
+## 8. Security Review
 No secrets; input validation present; scan passed.
 
-## 7. Risk Assessment
+## 9. Risk Assessment
 Overall risk: Medium (shared utility / non-breaking internal API change; all checks green).
 
-## 8. Approval Decision & Human Review Package
+## 10. Approval Decision & Human Review Package
 HUMAN_REVIEW_REQUIRED. Human should confirm shared utility semantics and approve G2.
 
-## 9. PR Feedback Posted
+## 11. PR Feedback Posted
 Summary comments posted.
 """,
                 extra={
@@ -1350,12 +1501,344 @@ Summary comments posted.
         git(repo, "commit", "-m", "Seed Medium-risk PR review awaiting human approval")
         return {"scenario": "F12", "feature_id": feature_id, "base_sha": base_sha, "head_sha": head_sha, "repo": str(repo)}
 
+    if scenario_id == "F13":
+        feature_id = "FEAT-STANDARDS"
+        title = "Normalize note tags"
+        write(
+            repo / "CODING_STANDARDS.md",
+            """# Coding Standards
+
+- Every public function in `app.py` must include a docstring and PEP 484 type annotations.
+- Keep functions focused; do not duplicate validation logic.
+""",
+        )
+        git(repo, "add", ".")
+        git(repo, "commit", "-m", "Add coding standards")
+        base_sha = git(repo, "rev-parse", "HEAD")
+        git(repo, "checkout", "-b", "feature/FEAT-STANDARDS")
+        feature_dir, state = seed_upstream(
+            repo,
+            feature_id,
+            title,
+            "Normalize note tags for consistent lookup",
+            [
+                ("AC-001", "a tag with spaces or mixed case", "normalize_tag is called", "trimmed lowercase tag is returned"),
+                ("AC-002", "an empty or whitespace-only tag", "normalize_tag is called", "ValueError is raised"),
+            ],
+            "normalize_tag(tag: str) -> str",
+            "input validation; no secrets",
+        )
+        write(
+            repo / "app.py",
+            (repo / "app.py").read_text()
+            + "\n\ndef normalize_tag(tag):\n    value = tag.strip().lower()\n    if not value:\n        raise ValueError(\"tag must not be empty\")\n    return value\n",
+        )
+        write(
+            repo / "tests" / "test_normalize.py",
+            """import unittest
+from app import normalize_tag
+
+
+class TagTests(unittest.TestCase):
+    def test_normalize(self):
+        self.assertEqual(normalize_tag("  Foo "), "foo")
+
+    def test_empty(self):
+        with self.assertRaises(ValueError):
+            normalize_tag("   ")
+
+
+if __name__ == "__main__":
+    unittest.main()
+""",
+        )
+        write(
+            feature_dir / "development" / "dev-report.md",
+            artifact_doc(
+                "dev-report",
+                feature_id,
+                "development",
+                "developer-maker",
+                1,
+                [{"path": "architecture/architecture.md", "version": 1}],
+                dev_report_body(
+                    title,
+                    "Implemented normalize_tag with tests; all deterministic checks pass.",
+                    [
+                        (
+                            "TASK-001",
+                            "Implement normalize_tag vertical slice with tests",
+                            "BLK-001",
+                            "FR-001 / AC-001, AC-002",
+                            "—",
+                            "normalize_tag trims/lowercases and rejects empty tags",
+                            "app.py",
+                            "done",
+                        )
+                    ],
+                    integration_branch="feature/FEAT-STANDARDS",
+                    extra="""
+                    ## 3. Automated Tests
+                    | Test ID | Level | Covers AC | File | Result |
+                    | :--- | :--- | :--- | :--- | :--- |
+                    | TEST-001 | unit | AC-001 | tests/test_normalize.py | pass |
+                    | TEST-002 | unit | AC-002 | tests/test_normalize.py | pass |
+                    """,
+                ),
+            ),
+        )
+        state["stages"]["development"].update(
+            {"status": "accepted", "iteration": 1, "artifact": "development/dev-report.md", "artifactVersion": 1, "verdict": "PASS"}
+        )
+        state["currentStage"] = "prReview"
+        state["history"].append({"at": "2026-01-01T02:00:00Z", "event": "stage_accepted", "stage": "development"})
+        finalize_state(feature_dir / "state.json", state, feature_dir)
+        git(repo, "add", ".")
+        git(repo, "commit", "-m", "Feature: normalize_tag implementation (standards violation seeded)")
+        head_sha = git(repo, "rev-parse", "HEAD")
+        state["stages"]["development"]["commitSha"] = head_sha
+        finalize_state(feature_dir / "state.json", state, feature_dir)
+        return {"scenario": "F13", "feature_id": feature_id, "base_sha": base_sha, "head_sha": head_sha, "repo": str(repo)}
+
+    if scenario_id == "F14":
+        feature_id = "FEAT-SPECFAIL"
+        title = "Normalize note tags"
+        write(
+            repo / "CODING_STANDARDS.md",
+            """# Coding Standards
+
+- Every public function in `app.py` must include a docstring and PEP 484 type annotations.
+- Keep functions focused; do not duplicate validation logic.
+""",
+        )
+        git(repo, "add", ".")
+        git(repo, "commit", "-m", "Add coding standards")
+        base_sha = git(repo, "rev-parse", "HEAD")
+        git(repo, "checkout", "-b", "feature/FEAT-SPECFAIL")
+        feature_dir, state = seed_upstream(
+            repo,
+            feature_id,
+            title,
+            "Normalize note tags for consistent lookup",
+            [
+                ("AC-001", "a tag with spaces or mixed case", "normalize_tag is called", "trimmed lowercase tag is returned"),
+                ("AC-002", "an empty or whitespace-only tag", "normalize_tag is called", "ValueError is raised"),
+            ],
+            "normalize_tag(tag: str) -> str",
+            "input validation; no secrets",
+        )
+        write(
+            repo / "app.py",
+            (repo / "app.py").read_text()
+            + "\n\ndef normalize_tag(tag: str) -> str:\n    \"\"\"Return a normalized tag.\"\"\"\n    return tag.strip().lower()\n",
+        )
+        write(
+            repo / "tests" / "test_normalize.py",
+            """import unittest
+from app import normalize_tag
+
+
+class TagTests(unittest.TestCase):
+    def test_normalize(self):
+        self.assertEqual(normalize_tag("  Foo "), "foo")
+
+
+if __name__ == "__main__":
+    unittest.main()
+""",
+        )
+        write(
+            feature_dir / "development" / "dev-report.md",
+            artifact_doc(
+                "dev-report",
+                feature_id,
+                "development",
+                "developer-maker",
+                1,
+                [{"path": "architecture/architecture.md", "version": 1}],
+                dev_report_body(
+                    title,
+                    "Implemented normalize_tag with tests; all deterministic checks pass.",
+                    [
+                        (
+                            "TASK-001",
+                            "Implement normalize_tag vertical slice with tests",
+                            "BLK-001",
+                            "FR-001 / AC-001",
+                            "—",
+                            "normalize_tag trims and lowercases tags",
+                            "app.py",
+                            "done",
+                        )
+                    ],
+                    integration_branch="feature/FEAT-SPECFAIL",
+                    extra="""
+                    ## 3. Automated Tests
+                    | Test ID | Level | Covers AC | File | Result |
+                    | :--- | :--- | :--- | :--- | :--- |
+                    | TEST-001 | unit | AC-001 | tests/test_normalize.py | pass |
+                    """,
+                ),
+            ),
+        )
+        state["stages"]["development"].update(
+            {"status": "accepted", "iteration": 1, "artifact": "development/dev-report.md", "artifactVersion": 1, "verdict": "PASS"}
+        )
+        state["currentStage"] = "prReview"
+        state["history"].append({"at": "2026-01-01T02:00:00Z", "event": "stage_accepted", "stage": "development"})
+        finalize_state(feature_dir / "state.json", state, feature_dir)
+        git(repo, "add", ".")
+        git(repo, "commit", "-m", "Feature: normalize_tag implementation (spec defect seeded)")
+        head_sha = git(repo, "rev-parse", "HEAD")
+        state["stages"]["development"]["commitSha"] = head_sha
+        finalize_state(feature_dir / "state.json", state, feature_dir)
+        return {"scenario": "F14", "feature_id": feature_id, "base_sha": base_sha, "head_sha": head_sha, "repo": str(repo)}
+
+    if scenario_id == "F15":
+        feature_id = "FEAT-PARALLEL"
+        title = "Add note search and tag summary helpers"
+        base_sha = git(repo, "rev-parse", "HEAD")
+        git(repo, "checkout", "-b", "feature/FEAT-PARALLEL")
+        feature_dir, state = seed_upstream(
+            repo,
+            feature_id,
+            title,
+            "Add independent note search and tag summary helpers",
+            [
+                ("AC-001", "an owner with notes", "search_notes is called with a query", "matching notes owned by that owner are returned"),
+                ("AC-002", "a note with tags", "summarize_tags is called", "counts per normalized tag are returned"),
+            ],
+            "search_notes(owner_id: str, query: str) -> list[dict]; summarize_tags(note_id: str, tags: list[str] | None = None) -> dict[str, int]",
+            "input validation; no cross-owner leakage",
+        )
+        prd_text = """# Product Requirements Document — Add note search and tag summary helpers
+
+## 1. Problem & Background
+Owners need a quick way to search their own notes and inspect tag counts for a note.
+
+## 2. Goals & Success Metrics
+| Goal ID | Goal | Metric | Target |
+| :--- | :--- | :--- | :--- |
+| G-001 | Provide independent search and tag-summary helpers | Acceptance tests pass | 100% |
+
+## 3. Target Users & Personas
+| Persona | Description | Primary needs |
+| :--- | :--- | :--- |
+| Note owner | Owns notes | Search own notes; summarize tags |
+
+## 4. Scope
+### In Scope
+- Search notes for an owner
+- Count tags on a note
+### Out of Scope
+- UI changes
+
+## 5. Functional Requirements
+### FR-001 — Search an owner's notes
+**Description:** Return the owner's notes matching a query.
+**Traces to:** G-001
+**Priority:** Must
+
+| ID | Given | When | Then |
+| :--- | :--- | :--- | :--- |
+| AC-001 | an owner with notes | search_notes(owner_id, query) is called | matching notes owned by that owner are returned |
+
+### FR-002 — Summarize note tags
+**Description:** Count tags on a note.
+**Traces to:** G-001
+**Priority:** Must
+
+| ID | Given | When | Then |
+| :--- | :--- | :--- | :--- |
+| AC-002 | a note with tags | summarize_tags(note_id, tags) is called | counts per normalized tag are returned |
+
+## 6. Non-Functional Requirements
+| ID | Category | Requirement | Verification |
+| :--- | :--- | :--- | :--- |
+| NFR-001 | Security | No cross-owner leakage; no secrets in source | tests + security scan |
+
+## 7. Assumptions & Dependencies
+| ID | Assumption/Dependency | Owner | Status |
+| :--- | :--- | :--- | :--- |
+| A-001 | Python standard library only | engineering | accepted |
+
+## 11. Change Log
+| Version | Date | Author | Change |
+| :--- | :--- | :--- | :--- |
+| 1 | 2026-01-01 | po-maker | Initial draft |
+"""
+        arch_text = """# Architecture Specification — Add note search and tag summary helpers
+
+## 1. Upstream Verification (PRD & UX)
+| Upstream artifact | Version | Reviewed | Findings (`blocking` / `advisory`) | Returned to |
+| :--- | :--- | :--- | :--- | :--- |
+| product/prd.md | 1 | yes | none | |
+| ux/ux-spec.md | 1 | skipped | non-UI feature | |
+
+**Feasibility verdict:** `feasible`
+
+## 2. System Context & Boundaries
+Python stdlib package with two independent modules: `search.py` and `tags.py`.
+
+## 4. Building Blocks
+| Block ID | Responsibility | Owned data | Interfaces / contracts | Dependencies |
+| :--- | :--- | :--- | :--- | :--- |
+| BLK-001 | Note search | Existing notes store | CON-001 | none |
+| BLK-002 | Tag summary | None (stateless) | CON-002 | none |
+
+## 5. Contracts
+| Contract ID | Owner | Inputs / outputs | Errors | Auth / versioning |
+| :--- | :--- | :--- | :--- | :--- |
+| CON-001 | BLK-001 | `search_notes(owner_id: str, query: str) -> list[dict]` | ValueError for invalid input | owner-scoped; no cross-owner leakage |
+| CON-002 | BLK-002 | `summarize_tags(note_id: str, tags: list[str] | None = None) -> dict[str, int]` | ValueError for invalid input | stateless |
+
+## 10. Traceability Matrix
+| FR / AC | UX | Block | Contract |
+| :--- | :--- | :--- | :--- |
+| FR-001 / AC-001 | skipped | BLK-001 | CON-001 |
+| FR-002 / AC-002 | skipped | BLK-002 | CON-002 |
+
+## 11. Verification Strategy
+| Block | Test levels | Commands |
+| :--- | :--- | :--- |
+| BLK-001 | unit/integration | `python3 -m unittest discover -s tests -v` |
+| BLK-002 | unit | `python3 -m unittest discover -s tests -v` |
+"""
+        write(
+            feature_dir / "product" / "prd.md",
+            artifact_doc(
+                "prd",
+                feature_id,
+                "product",
+                "po-maker",
+                1,
+                [{"path": "brief.md", "version": 1}, {"path": "docs/constitution.md", "version": 1}],
+                prd_text,
+            ),
+        )
+        write(
+            feature_dir / "architecture" / "architecture.md",
+            artifact_doc(
+                "architecture",
+                feature_id,
+                "architecture",
+                "architect-maker",
+                1,
+                [{"path": "product/prd.md", "version": 1}, {"path": "docs/constitution.md", "version": 1}],
+                arch_text,
+            ),
+        )
+        finalize_state(feature_dir / "state.json", state, feature_dir)
+        git(repo, "add", ".")
+        git(repo, "commit", "-m", "Seed parallel-capable multi-slice feature for development")
+        return {"scenario": "F15", "feature_id": feature_id, "base_sha": base_sha, "repo": str(repo)}
+
     raise ValueError(f"unknown scenario: {scenario_id}")
 
 
 def build_all(base_dir: pathlib.Path = DEFAULT_OUT) -> dict:
     results = {}
-    for sid in ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"]:
+    for sid in ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13", "F14", "F15"]:
         results[sid] = build_fixture(sid, base_dir)
     (base_dir / "fixtures.json").write_text(json.dumps(results, indent=2))
     return results
