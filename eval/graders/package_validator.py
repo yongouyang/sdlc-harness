@@ -18,6 +18,8 @@ REQUIRED_FILES = [
     "references/decision-governance.md",
     "references/pr-review-policy.md",
     "references/interrogation.md",
+    "references/domain-modeling.md",
+    "references/roles-and-capabilities.md",
     "references/rubrics.md",
     "references/state-and-artifacts.md",
     "references/stages/product.md",

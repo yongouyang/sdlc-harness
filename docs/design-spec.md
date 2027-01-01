@@ -215,12 +215,12 @@ Every check has two layers:
 
 After the gate review, the checker interviews the artifact's author (or human stakeholder) to resolve decisions that cannot be derived from artifacts or workspace.
 
-- **Facts are the checker's job.** Look them up in files/docs/tools first.
+- **Facts are the checker's job.** Look them up in files/docs/tools first; dispatch a fresh-context subagent when a frontier question needs environment facts.
 - **Decisions go to the decision owner** per the operational mode: in HITL, class-M/H decisions go to the human; in Autonomous, the author agent answers and logs consequential resolutions as `DEC-###` (`pending_review`).
-- **Rounds.** Batch independent questions; dependent questions go to later rounds.
+- **Design tree and frontier.** Map open decisions as a tree; the frontier is every decision whose prerequisites are settled. Ask the whole frontier in one round; dependent questions go to later rounds.
 - **Format.** `Q1`, `Q2`, with title, body, options, and a recommended answer that "yes" accepts.
-- **Recording.** Record questions, answers, resolutions in the review report; answers changing the artifact trigger a maker revision and re-check.
-- **Termination.** Done when every open decision is settled or explicitly deferred with an owner and date.
+- **Recording.** Record questions, answers, resolutions in the review report; answers changing the artifact trigger a maker revision and re-check. Do not act on decisions until shared understanding is confirmed where a human is in the loop.
+- **Termination.** Done when the frontier is empty: every branch visited, every fact looked up, every open decision settled or explicitly deferred with an owner and date.
 
 For PR Review, equivalent interaction happens through PR review comments/discussion (when integration exists) plus the structured PR review report; the PR Reviewer Checker confirms feedback is accurate, specific, and based on the current head commit. The protocol mirrors the `grilling` skill's design-tree/frontier-round format.
 
@@ -364,17 +364,21 @@ Full example: [`templates/state.json`](templates/state.json).
 
 Target format: Agent Skills (`SKILL.md` directory), portable across Pi, Claude Code, and other Agent Skills hosts.
 
-Implemented layout (package v0.1.0):
+Implemented layout (package v0.2.0):
 
 ```text
 skills/sdlc-harness/
 ├── SKILL.md                      # entry/router: mode selection, stage & role, next step
 ├── README.md
 ├── CHANGELOG.md
+├── agents/
+│   └── openai.yaml               # Codex UI metadata (model-invoked)
 ├── references/
 │   ├── operational-modes.md
 │   ├── decision-governance.md
 │   ├── pr-review-policy.md
+│   ├── domain-modeling.md        # host GLOSSARY.md + ADR discipline
+│   ├── roles-and-capabilities.md # lane matrix, role contracts, host enforcement
 │   ├── stages/product.md
 │   ├── stages/ux.md
 │   ├── stages/architecture.md
@@ -400,9 +404,10 @@ skills/sdlc-harness/
 
 Packaging rules:
 
-- Single entry skill with on-demand references so only the active stage/rubric loads.
-- Context budget: each role loads its contract, rubric, templates, `constitution.md`, `decisions.md` (filtered to its stage), and only the upstream artifacts it needs. Project commands live once in `constitution.md`.
-- Role lanes and mode rules are stated in each role prompt; host-level hooks/permissions enforce them where available and are documented as a host capability.
+- Single user-reachable, model-invoked entry skill (`SKILL.md`) that acts as a router with a branch-based "read only what the current step needs" pointer table; references stay loaded only on demand.
+- Context budget: each role loads its contract (`roles-and-capabilities.md`), stage reference, rubric, template, `constitution.md`, `decisions.md` (filtered to its stage), host `GLOSSARY.md`/ADRs when relevant, and only the upstream artifacts it needs. Project commands live once in `constitution.md`.
+- Writing discipline: steps in the entry/stage reference, detail behind pointers, single source of truth per meaning, positive target instructions with hard guardrails kept explicit, and a checkable completion criterion per procedure.
+- Role lanes, role-agent dispatch contracts, and mode rules are stated in `roles-and-capabilities.md`; each review records whether lane compliance was host-enforced or audited. Host-level tools/permissions/worktrees enforce where available, otherwise the checker audits.
 - PR Review requires a **separate git worktree** (base/head commits) and read-only code access. PR feedback is posted via host PR integration (`gh`/API/MCP) when available; otherwise `feedback_posted: false` and the report is delivered to the human reviewer.
 - Mode is part of the entry skill: default `autonomous`; trigger/request `hitl` only when the model has a question/uncertainty or the human operator explicitly asks for it. Record mode transitions in `state.json` history and apply decision classes and gates. Risk-based PR approval applies in both modes.
 

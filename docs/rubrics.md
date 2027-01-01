@@ -13,7 +13,7 @@ Applied to every stage checker in addition to the stage-specific rubric. A failu
 | UNIV-01 | **Constitution conformance:** the artifact conforms to `docs/constitution.md`; any deviation is recorded as a `DEC-###`/ADR with rationale. | B | Constitution check in review report |
 | UNIV-02 | **Decision recording:** every consequential decision or assumption made in this stage has a `DEC-###` entry with options, decision, rationale, evidence, risk, owner, and status. No silent decisions. | B | `decisions.md` filter |
 | UNIV-03 | **Evidence-or-fail:** every criterion result cites artifact lines or raw command output; the checker re-runs deterministic commands itself and attaches its own output. Missing evidence is `fail`, not `n/a`. | B | Review report evidence |
-| UNIV-04 | **Lane compliance:** maker changed only paths allowed by the Role Capability Matrix; checker wrote only its review report. | B | Diff / changed-files check |
+| UNIV-04 | **Lane compliance:** maker changed only paths allowed by the Role Capability Matrix; checker wrote only its review report. The review records whether lane compliance was host-enforced or audited. | B | Diff / changed-files check; enforced/audited record |
 | UNIV-05 | **Version/hash binding:** review records `target_version`, `target_sha256` (and `commit_sha` for code stages); hash matches the artifact reviewed. | B | Review frontmatter |
 | UNIV-06 | **Required changes:** blocking findings are summarized in `required_changes`; the maker resolves each or defers with an approved `DEC-###`. | B | Review report + next version |
 | UNIV-07 | **Traceability integrity:** every upstream `FR-###`/`AC-###`/UX/architecture element relevant to this stage is mapped; no orphan IDs. | B | Traceability matrix |

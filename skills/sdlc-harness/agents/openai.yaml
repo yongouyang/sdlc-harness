@@ -1,0 +1,3 @@
+interface:
+  display_name: "SDLC Harness"
+  short_description: "Structured maker/checker SDLC workflow with risk-based PR approval"

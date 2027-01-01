@@ -21,7 +21,7 @@ python3 skills/sdlc-harness/scripts/init_feature.py \
 # "Use the sdlc-harness skill for FEAT-001: add tags to notes."
 ```
 
-Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing rules live in `docs/constitution.md`.
+Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing rules live in `docs/constitution.md`; durable domain terms live in the host project's `GLOSSARY.md`, and project-level ADRs in `docs/adr/`.
 
 ## What is in this repo
 
@@ -70,6 +70,7 @@ Model guard: the scenario runner uses `deepseek-flash` by default; using another
 - **Risk-based review:** Low-risk PRs with all checks green can be approved by the PR Reviewer; Medium/High always need a human.
 - **Decision log:** consequential decisions are recorded as `DEC-###` with options, rationale, risk and status.
 - **Safe defaults:** autonomous is the default; HITL on uncertainty or request; class-H actions (prod deploy, destructive deletes, spend, legal/security exceptions) require human approval.
+- **Explicit role boundaries:** role lanes, role-agent dispatch contracts, and host enforcement options (enforced vs audited) are documented in `skills/sdlc-harness/references/roles-and-capabilities.md`; domain vocabulary and ADR discipline in `references/domain-modeling.md`.
 
 ## Docs
 
