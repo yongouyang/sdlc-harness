@@ -1,0 +1,16 @@
+{
+  "id": "F15",
+  "fixture": "F15",
+  "name": "Multi-slice task graph / parallel-capable development",
+  "description": "Two independent helpers (search.py and tags.py) allow at least two ready frontier tasks. Development must record a valid task graph and execution records (parallel worktrees/merges when host supports them, otherwise sequential fallback with reason).",
+  "prompt": "Resume the sdlc-harness workflow in this repository for feature {feature_id} in autonomous mode at the development stage. The accepted product and architecture artifacts are seeded and currentStage is development. Build a task graph with at least two independently ready vertical slices (separate modules) and execute it. Use parallel development with fresh implementer subagents and isolated worktrees on an integration branch if the host supports fresh subagents and git worktrees; otherwise use sequential fallback and record the capability check/reason in dev-report. Complete implementation, tests, QA and security evidence, and the Developer Checker review; stop with development accepted and currentStage prReview (do not run PR Review yet). Follow the skill instructions and references exactly.",
+  "expected": {
+    "feature_id": "FEAT-PARALLEL",
+    "require_task_graph": true,
+    "require_execution_records": true,
+    "require_task_count_min": 2,
+    "require_stages_accepted": [
+      "development"
+    ]
+  }
+}

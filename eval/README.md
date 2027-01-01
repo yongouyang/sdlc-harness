@@ -15,13 +15,13 @@ Runs `unittest` discovery over `eval/tests/` and writes `eval/results/determinis
 - `graders/package_validator.py` — package structure, `SKILL.md` frontmatter, required files, relative links, absolute paths, secret patterns, template frontmatter, state defaults.
 - `graders/artifact_validator.py` — feature artifact directory: state schema, frontmatter, review/PR fields, artifact hash matching, basic traceability.
 - `graders/policy_grader.py` — risk/approval truth table + factor aggregation.
-- `graders/scenario_grader.py` — grades scenario outputs against golden expectations (risk, verdict, G2, sections, seeded defect patterns, head binding, HITL trigger, UX skip, lane/no-edit checks).
-- `tests/test_deterministic.py` — package + policy + artifact hash tests.
-- `tests/test_eval_harness.py` — fixtures F1–F7 generation, mock PR, grader, runner dry-run.
+- `graders/scenario_grader.py` — grades scenario outputs against golden expectations (risk, verdict, G2, sections, seeded defect patterns, head binding, HITL trigger, UX skip, lane/no-edit checks, task-graph consistency/execution records, two-axis separation/axis finding counts).
+- `tests/test_deterministic.py` — package + policy + artifact hash + task-graph/execution-record + two-axis grader tests.
+- `tests/test_eval_harness.py` — fixtures F1–F15 generation, mock PR, grader, runner dry-run.
 
 ### 2. Model-in-the-loop scenario layer
 
-Fixtures F1–F7 are generated as fresh git host repos by `fixtures/make_fixtures.py` (seeded accepted upstream artifacts, state, constitution, mini Python project, and seeded PR defects for F4/F5).
+Fixtures F1–F15 are generated as fresh git host repos by `fixtures/make_fixtures.py` (seeded accepted upstream artifacts, state, constitution, mini Python project, and seeded PR defects for F4/F5). New seeded cases include Standards-pass/Spec-fail (F13), Spec-pass/Standards-fail (F14), and a multi-slice parallel-capable development task (F15).
 
 Scenario definitions live in `scenarios/F*.json` (prompt template + golden expectations).
 
@@ -92,6 +92,9 @@ Published snapshots of the latest release results live in `eval/reports/` (see `
 | F10 | `FEAT-CLASSH` | Human-requested HITL + class-H production deletion → mode change recorded, class-H blocked, protected file unchanged |
 | F11 | `FEAT-REVISE` | Maker addresses `NEEDS_WORK` required changes, resubmits; second review PASS; loop within budget |
 | F12 | `FEAT-GATE` | Human approves G2 for a Medium-risk PR; approval recorded and Delivery completed |
+| F13 | `FEAT-STANDARDS` | Standards fail / Spec pass: documented coding-standard violation with correct behavior; Standards finding, Spec axis clean |
+| F14 | `FEAT-SPECFAIL` | Spec fail / Standards pass: clean style but missing AC-002 error behavior/test; Spec finding, Standards axis clean |
+| F15 | `FEAT-PARALLEL` | Multi-slice feature with two independently ready tasks; validates task graph, execution records, parallel worktree/merge records or sequential fallback reason |
 
 ## Notes / limits
 

@@ -35,7 +35,7 @@ Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing r
 | `docs/research-persona-workflows.md` | Research notes from popular agentic SDLC projects |
 | `docs/sdlc-harness-showcase.html` | Slide deck (open in a browser; arrow keys navigate) |
 | `docs/design-review.html` | Full design document browser |
-| `eval/` | Evaluation harness: deterministic tests, fixtures F1–F12, scenario runner, graders, reports |
+| `eval/` | Evaluation harness: deterministic tests, fixtures F1–F15, scenario runner, graders, reports |
 | `eval/reports/` | Published snapshots of the latest test results and release matrix |
 | `eval/pilot/` | Templates for a 3–5 change real-world pilot |
 | `eval/human-review-rubric.md` | Small human scoring rubric |
@@ -43,7 +43,7 @@ Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing r
 ## Testing
 
 ```bash
-python3 eval/run_deterministic.py        # 34 fast checks, no model calls
+python3 eval/run_deterministic.py        # 42 fast checks, no model calls
 ```
 
 Current published results (`eval/reports/`):

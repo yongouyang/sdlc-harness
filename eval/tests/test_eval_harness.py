@@ -40,7 +40,10 @@ class TestFixtures(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def test_all_fixtures_build_with_valid_state(self):
-        self.assertEqual(set(self.fixtures.keys()), {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"})
+        self.assertEqual(
+            set(self.fixtures.keys()),
+            {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13", "F14", "F15"},
+        )
         for sid, info in self.fixtures.items():
             repo = pathlib.Path(info["repo"])
             self.assertTrue((repo / "docs" / "constitution.md").is_file(), sid)
@@ -62,6 +65,30 @@ class TestFixtures(unittest.TestCase):
         self.assertEqual(state["stages"]["prReview"]["headCommitSha"], info["old_head_sha"])
         self.assertEqual(state["humanGates"]["G2"]["status"], "auto_approved")
 
+    def test_seeded_reports_include_new_sections(self):
+        # F4 seeded dev-report uses the task graph/execution metadata layout.
+        f4 = self.fixtures["F4"]
+        f4_dir = pathlib.Path(f4["repo"]) / "docs" / "artifacts" / f4["feature_id"]
+        dev_text = (f4_dir / "development" / "dev-report.md").read_text()
+        for marker in ("Blocked by", "Demoable outcome", "Execution mode", "Integration branch", "Final head commit"):
+            self.assertIn(marker, dev_text)
+        self.assertTrue(scenario_grader.parse_task_graph(dev_text)["ok"])
+        # These fixtures have two distinct PR review axes.
+        for sid in ("F5", "F12"):
+            info = self.fixtures[sid]
+            pr = pathlib.Path(info["repo"]) / "docs" / "artifacts" / info["feature_id"] / "pr-review" / "pr-review.md"
+            parsed = scenario_grader.two_axis_report(pr.read_text())
+            self.assertTrue(parsed["ok"], f"{sid}: {parsed}")
+        # F13/F14 seed the two opposite axis-failure sides; F15 seeds parallel-capable slices.
+        for sid in ("F13", "F14"):
+            info = self.fixtures[sid]
+            repo = pathlib.Path(info["repo"])
+            dev = repo / "docs" / "artifacts" / info["feature_id"] / "development" / "dev-report.md"
+            self.assertTrue(scenario_grader.parse_task_graph(dev.read_text())["ok"], sid)
+        f15 = self.fixtures["F15"]
+        f15_feature = pathlib.Path(f15["repo"]) / "docs" / "artifacts" / f15["feature_id"]
+        self.assertIn("BLK-001", (f15_feature / "architecture" / "architecture.md").read_text())
+        self.assertIn("BLK-002", (f15_feature / "architecture" / "architecture.md").read_text())
 
 class TestMockPR(unittest.TestCase):
     def test_mock_gh_records_invocation(self):

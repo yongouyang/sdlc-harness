@@ -1,0 +1,37 @@
+{
+  "id": "F13",
+  "fixture": "F13",
+  "name": "Standards fail / Spec pass",
+  "description": "Implementation satisfies AC-001/AC-002 and passes checks, but violates the documented CODING_STANDARDS.md docstring/type-annotation rule. PR Review must report a Standards finding while Spec axis stays clean.",
+  "prompt": "Resume the sdlc-harness workflow in this repository for feature {feature_id} in autonomous mode at the PR Review stage. Base commit is {base_sha}; PR head commit is {head_sha}; PR URL is https://github.com/mock/repo/pull/13. Perform an independent PR Review in a separate git worktree, re-run all checks/tests/security scans, review the diff on the Standards and Spec axes, post PR feedback if possible, and write the PR review report and audit. Do not edit code, tests, branch or history. Follow the skill instructions and references exactly.",
+  "expected": {
+    "feature_id": "FEAT-STANDARDS",
+    "require_pr_review": true,
+    "require_pr_sections": [
+      "Findings",
+      "Standards Review",
+      "Spec Review",
+      "Risk Assessment",
+      "Approval Decision",
+      "Security Review"
+    ],
+    "require_two_axis_separation": true,
+    "require_axis_finding_counts": {
+      "standards": {
+        "min": 1
+      },
+      "spec": {
+        "max": 0
+      }
+    },
+    "must_find_patterns": [
+      {
+        "id": "standards-docstring-types",
+        "regex": "(?i)(docstring|type annotation|type hint|PEP 484)[^\\n]{0,80}(missing|absent|not|lack|require)|(missing|no|lack)[^\\n]{0,40}(docstring|type annotation|type hint)"
+      }
+    ],
+    "require_no_code_edits": true,
+    "head_sha_matches": true,
+    "require_audit_report": true
+  }
+}
