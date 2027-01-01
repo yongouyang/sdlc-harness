@@ -20,6 +20,8 @@ REQUIRED_FILES = [
     "references/interrogation.md",
     "references/domain-modeling.md",
     "references/roles-and-capabilities.md",
+    "references/two-axis-review.md",
+    "references/development-execution.md",
     "references/rubrics.md",
     "references/state-and-artifacts.md",
     "references/stages/product.md",

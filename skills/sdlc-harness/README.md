@@ -59,6 +59,8 @@ PR risk policy:
 | `references/interrogation.md` | Gate review + frontier-round interview protocol |
 | `references/domain-modeling.md` | Host `GLOSSARY.md` + ADR discipline |
 | `references/roles-and-capabilities.md` | Lane matrix, role-agent contracts, host enforcement (enforced vs audited) |
+| `references/two-axis-review.md` | Standards × Spec PR review axes, isolated inputs, separate reporting |
+| `references/development-execution.md` | Task graph of tracer-bullet slices, expand-contract, sequential/parallel execution |
 | `references/pr-review-policy.md` | Worktree isolation, risk rubric, approval matrix |
 | `references/rubrics.md` | Universal + stage rubrics |
 | `references/stages/*.md` | Stage procedures (product, ux, architecture, development, pr-review, delivery) |

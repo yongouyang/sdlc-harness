@@ -16,12 +16,31 @@ sys.path.insert(0, str(ROOT / "eval" / "graders"))
 import artifact_validator  # noqa: E402
 import package_validator  # noqa: E402
 import policy_grader  # noqa: E402
+import scenario_grader  # noqa: E402
 
 
 class TestSkillPackage(unittest.TestCase):
     def test_package_structure_and_templates(self):
         result = package_validator.validate_skill_package()
         self.assertTrue(result["ok"], msg="\n".join(result["errors"]))
+
+    def test_skill_router_and_invocation(self):
+        skill_md = ROOT / "skills" / "sdlc-harness" / "SKILL.md"
+        text = skill_md.read_text()
+        fm, body = package_validator.parse_frontmatter(text)
+        self.assertIsNotNone(fm)
+        self.assertEqual(fm.get("name"), "sdlc-harness")
+        description = fm.get("description", "")
+        self.assertTrue(description)
+        self.assertLessEqual(len(description), 1024)
+        self.assertNotEqual(fm.get("disable-model-invocation", "").strip().lower(), "true")
+        for ref in (
+            "references/two-axis-review.md",
+            "references/development-execution.md",
+            "references/domain-modeling.md",
+            "references/roles-and-capabilities.md",
+        ):
+            self.assertIn(f"`{ref}`", body, msg=f"SKILL.md body does not link {ref}")
 
     def test_state_template_defaults(self):
         state = json.loads(
@@ -88,6 +107,27 @@ class TestPolicyTruthTable(unittest.TestCase):
             policy_grader.risk_rating_from_factors({"complexity": "low", "mystery": "unknown"}),
             "high",
         )
+
+
+class TestTaskGraphGrader(unittest.TestCase):
+    def test_require_task_graph_markers(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = pathlib.Path(td)
+            dev_report = repo / "docs" / "artifacts" / "FEAT-T" / "development" / "dev-report.md"
+            dev_report.parent.mkdir(parents=True)
+            scenario = {"id": "T", "expected": {"feature_id": "FEAT-T", "require_task_graph": True}}
+            dev_report.write_text(
+                "# Dev\n\n| Blocked by | Demoable outcome |\n"
+                "| Execution mode | Integration branch | Final head commit |\n"
+            )
+            grade = scenario_grader.grade_scenario(scenario, repo, {})
+            check = next(c for c in grade["checks"] if c["name"] == "task_graph")
+            self.assertTrue(check["ok"], check["detail"])
+            dev_report.write_text("# Dev\n\nBlocked by only\n")
+            grade = scenario_grader.grade_scenario(scenario, repo, {})
+            check = next(c for c in grade["checks"] if c["name"] == "task_graph")
+            self.assertFalse(check["ok"])
+            self.assertIn("Demoable outcome", check["detail"])
 
 
 class TestArtifactValidator(unittest.TestCase):

@@ -23,26 +23,30 @@ git status   # confirm clean and read-only intent
 ```
 
 4. **Independent re-verification:** run project commands from `constitution.md` (build, lint, typecheck, unit/component/integration/e2e tests, security scans) on the head commit in the worktree. Attach raw output and compare with CI status. If any check fails or evidence is missing → likely `CHANGES_REQUESTED` (or `BLOCKED` if environment cannot verify).
-5. **Diff & scope review:** inspect full diff against base; verify changed files match PR/task scope; check for debug leftovers/secrets/unrelated edits; file:line findings.
-6. **Requirements & tests:** verify claimed `FR/AC/BLK/CON` coverage; check test quality/assertions/edge-error paths and credibility of RED/GREEN evidence; check skipped/flaky tests.
-7. **Architecture conformance:** apply `PR-CONF-01..PR-CONF-07` in `references/rubrics.md`; deviations require ADR/DEC.
-8. **Security review:** authz/IDOR, input validation/encoding, secrets/dependencies, scan evidence, sensitive data; unresolved high/critical findings block approval.
-9. **Findings:** write `PRF-###` entries with severity (blocking/advisory), file:line, linked IDs, description, required action. Add blocking findings to `required_changes`.
-10. **Risk rating:** rate each factor in `references/pr-review-policy.md` (complexity/size, blast radius, sensitive areas, verification confidence, reversibility). Overall = highest triggered; ambiguity defaults upward; cite triggering factors; Low requires no Medium/High trigger.
-11. **Verdict** per approval matrix:
+5. **Load the two-axis review and run both axes:** read `references/two-axis-review.md`. Pin the fixed point (`base_commit_sha`..`head_commit_sha`), then identify inputs: Spec sources in priority order (accepted `product/prd.md` `FR-###`/`AC-###`, `architecture/architecture.md` `BLK-###`/`CON-###`, `decisions.md`/ADRs, originating issue if available) and Standards sources (`docs/constitution.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, ADRs/`GLOSSARY.md`, repo style docs). When the host supports subagents, run both axes as **fresh parallel subagents** — one Standards, one Spec — each with only its axis inputs and the full Fowler smell baseline pasted into the Standards prompt; otherwise run them sequentially (Standards first, then Spec) with the same input separation. If no spec source is available, skip the Spec axis and record that.
+6. **Standards axis (diff & scope):** inspect the full diff against the base; verify changed files match PR/task scope; check for debug leftovers/secrets/unrelated edits; judge naming/duplication/design against the standards sources and the fixed smell baseline (judgement calls), skipping what tooling already enforces; file:line findings.
+7. **Spec axis (requirements & tests):** verify claimed `FR-###`/`AC-###`/`BLK-###`/`CON-###` coverage (missing, extra, wrong); check test quality/assertions/edge-error paths and credibility of RED/GREEN evidence; check skipped/flaky tests.
+8. **Architecture conformance:** apply `PR-CONF-01..PR-CONF-07` in `references/rubrics.md`; deviations require ADR/DEC.
+9. **Security review:** authz/IDOR, input validation/encoding, secrets/dependencies, scan evidence, sensitive data; unresolved high/critical findings block approval.
+10. **Findings:** write `PRF-###` entries with axis label (`standards | spec`), severity (blocking/advisory), file:line, linked IDs, description, required action. Report the axes separately under Standards and Spec sections with a one-line summary each; never merge or rerank findings across axes. Add blocking findings to `required_changes`.
+11. **Risk rating:** rate each factor in `references/pr-review-policy.md` (complexity/size, blast radius, sensitive areas, verification confidence, reversibility). Overall = highest triggered; ambiguity defaults upward; cite triggering factors; Low requires no Medium/High trigger.
+12. **Verdict** per approval matrix:
     - `APPROVED` only when risk **Low**, all required CI/build/lint/typecheck/tests pass, no blocking findings, no unapproved architecture drift; acts as human approval → G2 `auto_approved`.
     - `HUMAN_REVIEW_REQUIRED` when risk **Medium/High** and no blocking findings/failing checks; provide required feedback + human review package (Medium: targeted review of flagged areas; High: detailed impact/quality review).
     - `CHANGES_REQUESTED` when any check fails or blocking findings exist (any risk) → return to Development with `required_changes`.
     - `BLOCKED` when reviewer cannot verify, environment fails, class-H decision open, or budget exhausted.
-12. **PR feedback:** use `python3 scripts/pr_integration.py post --pr <ref> --event ... --body-file <file>` when PR integration is available (or host `gh`/API/MCP), record returned links/status; else set `feedback_posted: false` and deliver the report to the human reviewer.
-13. Write `pr-review/pr-review.md` per `templates/pr-review.md`; compute its hash; update `state.json` `prReview` fields (`riskRating`, `baseCommitSha`, `headCommitSha`, `worktree`, `prUrl`, `feedbackPosted`, `humanReviewRequired`, `verdict`, `lastReview`, history). Increment `maxReviewRound` on re-review.
+13. **PR feedback:** use `python3 scripts/pr_integration.py post --pr <ref> --event ... --body-file <file>` when PR integration is available (or host `gh`/API/MCP), record returned links/status; else set `feedback_posted: false` and deliver the report to the human reviewer.
+14. Write `pr-review/pr-review.md` per `templates/pr-review.md`; compute its hash; update `state.json` `prReview` fields (`riskRating`, `baseCommitSha`, `headCommitSha`, `worktree`, `prUrl`, `feedbackPosted`, `humanReviewRequired`, `verdict`, `lastReview`, history). Increment `maxReviewRound` on re-review.
 
 ## Checker procedure (PR Reviewer Checker)
 1. Fresh context; lane only `pr-review/reviews/*`.
-2. Audit the PR review report against universal criteria, PR-01..PR-12, and PR-CONF-01..PR-CONF-07:
+2. Audit the PR review report against universal criteria, PR-01..PR-14, and PR-CONF-01..PR-CONF-07:
    - worktree isolation existed and matched base/head SHAs; reviewer made no code/test/branch edits;
    - independent commands re-run and raw output attached for current head;
-   - findings accurate, specific, file:line grounded, and linked to IDs;
+   - two-axis separation verified: Standards and Spec sections reported separately with a one-line summary per axis; findings not merged or reranked across axes;
+   - Standards axis: standards sources identified and cited, tooling-enforced rules excluded, the full Fowler smell baseline supplied to the axis, baseline-derived findings labelled judgement calls;
+   - Spec axis: spec sources covered in priority order (accepted PRD `FR-###`/`AC-###`, architecture `BLK-###`/`CON-###`, decisions/ADRs, originating issue), or the skip recorded;
+   - findings accurate, specific, file:line grounded, axis-labelled, and linked to IDs;
    - RED/GREEN/test adequacy checked;
    - architecture conformance and security reviewed;
    - risk rating correctly applies factor rubric (highest trigger, ambiguity upward, Low eligibility strict);
@@ -61,4 +65,8 @@ git status   # confirm clean and read-only intent
 - `prReview` accepted; `currentStage` advances to `delivery`.
 
 ## Key rubric criteria
-PR-01..PR-12, PR-CONF-01..PR-CONF-07, risk rubric and approval matrix in `references/pr-review-policy.md`, plus UNIV-01..UNIV-08.
+PR-01..PR-14, PR-CONF-01..PR-CONF-07, risk rubric and approval matrix in `references/pr-review-policy.md`, plus UNIV-01..UNIV-08.
+
+Two-axis criteria (apply per `references/two-axis-review.md`; PR-13/PR-14 in `references/rubrics.md`):
+- **PR-13 — Standards axis:** the Standards axis ran against the identified standards sources (constitution, coding standards, contributing, ADRs/glossary, repo style docs) with tooling-enforced rules excluded; the fixed Fowler smell baseline was applied, baseline-derived findings are labelled judgement calls, and findings sit in their own Standards section.
+- **PR-14 — Spec axis:** the Spec axis ran against the spec sources in priority order (accepted `FR-###`/`AC-###`, architecture `BLK-###`/`CON-###`, decisions/ADRs, originating issue) or the skip is recorded; missing/extra/wrong behavior is reported in its own Spec section; findings are not merged or reranked across axes.

@@ -6,15 +6,17 @@ The PR Reviewer persona independently reviews the Pull Request in a separate git
 
 1. **Isolate:** identify PR base/head commits and the PR reference/URL if available. Create a separate git worktree checked out at the head commit (detached); do not use the developer's working tree. Record `worktree`, `base_commit_sha`, `head_commit_sha`. Treat code/tests/branch/history as **read-only**; never edit code/tests and never merge.
 2. **Verify:** re-run the project's declared commands on the head commit in the worktree: build, lint, typecheck, unit/component tests, integration tests, e2e tests, security scans. Attach raw output and compare with CI status.
-3. **Review diff:** inspect the full diff against the base; check scope, changed files, debug artifacts, secrets, error handling, observability, doc/type updates.
-4. **Traceability & tests:** verify every claimed `FR-###`/`AC-###`/`BLK-###`/`CON-###` is covered; check test adequacy (meaningful assertions, edge/error paths, RED→GREEN evidence credibility, skipped/flaky tests).
+3. **Review diff — Standards axis:** inspect the full diff against the base; check scope, changed files, debug artifacts, secrets, error handling, observability, doc/type updates. Run the Standards axis per `references/two-axis-review.md`: standards sources in priority order, tooling-enforced rules excluded, Fowler smell baseline applied as judgement calls.
+4. **Traceability & tests — Spec axis:** verify every claimed `FR-###`/`AC-###`/`BLK-###`/`CON-###` is covered; check test adequacy (meaningful assertions, edge/error paths, RED→GREEN evidence credibility, skipped/flaky tests). Run the Spec axis per `references/two-axis-review.md`: spec sources in priority order, missing/extra/wrong behavior, and the skip record when no spec is available.
 5. **Architecture conformance:** verify implementation matches blocks/contracts/data model/NFR mechanisms/rollout; deviations require ADR/DEC. Use criteria `PR-CONF-01..07` in `rubrics.md`.
 6. **Security:** review authz, input validation/encoding, secret/dependency changes, scan evidence, sensitive data handling; unresolved high/critical findings block approval.
-7. **Findings:** write `PRF-###` findings with severity, file:line, linked requirement/block, description, required action. Blocking findings go in `required_changes`.
+7. **Findings:** write `PRF-###` findings with severity, file:line, axis (`standards | spec`), linked requirement/block, description, required action. Report the axes side by side under their own Standards and Spec sections with a one-line summary each; never merge or rerank findings across axes. Blocking findings go in `required_changes`.
 8. **Risk rating:** rate using §2 and record rationale tied to factors.
 9. **Verdict:** apply §3 approval matrix.
 10. **PR feedback:** post summary + findings/inline comments to the PR via host integration when available; record links and `feedback_posted: true`. Otherwise set `feedback_posted: false` and deliver the report to the human reviewer.
-11. **PR Reviewer Checker audit:** in a fresh context (separate from PR Reviewer Maker), audit worktree isolation, no code edits, evidence/SHA binding, risk rating, verdict policy, feedback accuracy, and required human package; write `pr-review/reviews/pr-review-audit-<nn>.md`.
+11. **PR Reviewer Checker audit:** in a fresh context (separate from PR Reviewer Maker), audit worktree isolation, no code edits, evidence/SHA binding, two-axis separation, risk rating, verdict policy, feedback accuracy, and required human package; write `pr-review/reviews/pr-review-audit-<nn>.md`.
+
+Run both axes (`references/two-axis-review.md`) before writing findings: when the host supports subagents, run Standards and Spec as fresh parallel subagents, each with only its own axis inputs and the full smell baseline pasted into the Standards prompt; otherwise run them sequentially in that order.
 
 The worktree path must be outside the developer's workspace; cleanup is optional after review, but the recorded path must have existed and matched the SHAs during review.
 
@@ -66,7 +68,7 @@ The PR review report must provide:
 ## 5. PR review report required sections
 
 Use `templates/pr-review.md`:
-frontmatter with `base_commit_sha`, `head_commit_sha`, `worktree`, `pr_url`, `feedback_posted`, `risk_rating`, `verdict`, `human_review_required`; sections for summary/scope, independent verification, findings, requirement/test adequacy, architecture conformance, security review, risk assessment, approval decision/human package, feedback posted, limitations, change log.
+frontmatter with `base_commit_sha`, `head_commit_sha`, `worktree`, `pr_url`, `feedback_posted`, `risk_rating`, `verdict`, `human_review_required`; sections for summary/scope, independent verification, standards review (Standards axis), spec review (Spec axis), findings, requirement/test adequacy, architecture conformance, security review, risk assessment, approval decision/human package, feedback posted, limitations, change log. The Standards and Spec sections follow `references/two-axis-review.md`: reported side by side, never merged or reranked across axes, each ending with a one-line axis summary (counts + worst issue; the Spec section records the skip when no spec is available).
 
 
 ## 6. PR integration helper

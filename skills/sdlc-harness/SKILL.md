@@ -23,6 +23,8 @@ Take a feature from idea to accepted PR through explicit persona stages, indepen
 | Domain vocabulary and ADR discipline | `references/domain-modeling.md` |
 | Role contracts, host enforcement, role-agent dispatch | `references/roles-and-capabilities.md` |
 | PR review isolation, risk rubric, approval matrix | `references/pr-review-policy.md`, `references/stages/pr-review.md` |
+| How PR review runs the Standards and Spec axes | `references/two-axis-review.md` |
+| Task graph, tracer slices, sequential/parallel execution | `references/development-execution.md` |
 | Acceptance criteria for a gate | `references/rubrics.md` |
 | Artifact to instantiate | `templates/` (copy the matching template) |
 
@@ -79,7 +81,7 @@ Done when the review report carries a bound verdict with evidence, findings, `re
 
 ## PR review
 
-The PR Reviewer Maker follows `references/stages/pr-review.md` and `references/pr-review-policy.md`: work only in a **separate git worktree** checked out at the PR base/head commits, treat code/tests/branch/history as read-only, independently re-run build/lint/typecheck/tests/security scans, review findings, assign Low/Medium/High risk, apply verdict policy, and post feedback when host integration exists. The PR Reviewer Checker audits in a fresh context. A new commit invalidates prior review, risk rating, and approval.
+The PR Reviewer Maker follows `references/stages/pr-review.md` and `references/pr-review-policy.md`: work only in a **separate git worktree** checked out at the PR base/head commits, treat code/tests/branch/history as read-only, independently re-run build/lint/typecheck/tests/security scans, run the Standards and Spec axes per `references/two-axis-review.md`, review findings, assign Low/Medium/High risk, apply verdict policy, and post feedback when host integration exists. The PR Reviewer Checker audits in a fresh context. A new commit invalidates prior review, risk rating, and approval.
 
 ## Helper scripts (optional, standard library only)
 

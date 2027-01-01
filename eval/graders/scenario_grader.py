@@ -150,6 +150,19 @@ def grade_scenario(scenario: dict, repo: pathlib.Path, info: dict | None = None,
             f"expected {exp['human_review_required']}, got {hrr!r}",
         )
 
+    if exp.get("require_task_graph"):
+        dev_report_path = feature_dir / "development" / "dev-report.md"
+        dev_report_text = read_text_safe(dev_report_path)
+        markers = ["Blocked by", "Demoable outcome", "Execution mode", "Integration branch", "Final head commit"]
+        low = dev_report_text.lower()
+        missing = [m for m in markers if m.lower() not in low]
+        detail = (
+            f"missing markers: {', '.join(missing)}"
+            if missing
+            else f"all markers present in {dev_report_path.relative_to(repo)}"
+        )
+        add("task_graph", not missing, detail)
+
     if exp.get("require_pr_review"):
         add("pr_review_exists", pr_review_path.is_file(), str(pr_review_path.relative_to(repo)))
     if exp.get("require_delivery"):

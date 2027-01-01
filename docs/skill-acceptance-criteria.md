@@ -15,6 +15,7 @@
 ### A1. Package & portability
 
 - `SKILL.md` + `references/` + `templates/` match Design Spec §10; all referenced files exist; relative paths only; no secrets or machine-specific absolute paths.
+- Portable skill core contains no host-specific frontmatter, hooks, or tool syntax; host adapter guidance is documented separately (`docs/host-adapters.md`).
 - Valid Agent Skills frontmatter (`name`, `description`); loads in Pi and at least one other Agent Skills host; templates parse (Markdown frontmatter + `state.json` schema validates).
 - Versioned package with README, license, changelog, and examples for **autonomous default** and **HITL trigger/request**.
 - No hard dependency on one agent/model; optional PR integration has a documented fallback (`feedback_posted: false`).
@@ -141,8 +142,8 @@ eval/
 ├── README.md
 ├── thresholds.json
 ├── run_deterministic.py         # deterministic layer runner (CI)
-├── fixtures/make_fixtures.py    # generates F1–F7 host repos (seeded upstream artifacts, defects)
-├── scenarios/F1.json … F7.json  # prompts, placeholders, golden expectations
+├── fixtures/make_fixtures.py    # generates F1–F12 host repos (seeded upstream artifacts, defects)
+├── scenarios/F1.json … F12.json # prompts, placeholders, golden expectations
 ├── graders/
 │   ├── package_validator.py
 │   ├── artifact_validator.py
