@@ -28,7 +28,7 @@ updated: 2026-01-01T00:00:00Z
 | UNIV-01 Constitution conformance | pass / fail / n/a | |
 | UNIV-02 Decision recording | | |
 | UNIV-03 Evidence-or-fail (deterministic commands re-run) | | |
-| UNIV-04 Lane compliance | | |
+| UNIV-04 Lane compliance (enforced / audited) | | |
 | UNIV-05 Version/hash binding | | |
 | UNIV-07 Traceability integrity | | |
 | UNIV-08 Mode compliance | | |

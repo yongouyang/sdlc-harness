@@ -28,14 +28,19 @@ Artifacts are written in the **host project**, not here:
 
 ```text
 <host repo>/
-├── docs/constitution.md
-└── docs/artifacts/<feature-id>/
-    ├── brief.md, state.json, decisions.md
-    ├── product/, ux/, architecture/, development/, pr-review/, delivery/
+├── GLOSSARY.md                          # domain vocabulary (created lazily)
+├── docs/
+│   ├── constitution.md
+│   ├── adr/                             # durable project-level ADRs (created lazily)
+│   └── artifacts/<feature-id>/
+│       ├── brief.md, state.json, decisions.md
+│       └── product/, ux/, architecture/, development/, pr-review/, delivery/
 ```
 
 Defaults: `operationalMode: autonomous`, `artifactRoot: docs/artifacts`.
 HITL is engaged only when the model has a question/uncertainty it cannot resolve from artifacts/workspace/tools, or when the human explicitly requests it. Mode transitions are recorded in `state.json` history.
+
+Domain terms live in the host project's `GLOSSARY.md`; durable architecture decisions live in `docs/adr/` (see `references/domain-modeling.md`). Role lanes, fresh-context checkers, host enforcement options, and role-agent dispatch contracts live in `references/roles-and-capabilities.md`.
 
 PR risk policy:
 - **Low:** all checks/tests pass + no blocking findings → PR Reviewer may approve as the human (G2 auto-approved).
@@ -51,12 +56,17 @@ PR risk policy:
 | `references/state-and-artifacts.md` | Layout, schemas, hashes, lanes, traceability, state updates |
 | `references/operational-modes.md` | Autonomous default, HITL triggers, gates |
 | `references/decision-governance.md` | `DEC-###` decision register rules |
-| `references/interrogation.md` | Gate review + round-based interview protocol |
+| `references/interrogation.md` | Gate review + frontier-round interview protocol |
+| `references/domain-modeling.md` | Host `GLOSSARY.md` + ADR discipline |
+| `references/roles-and-capabilities.md` | Lane matrix, role-agent contracts, host enforcement (enforced vs audited) |
+| `references/two-axis-review.md` | Standards × Spec PR review axes, isolated inputs, separate reporting |
+| `references/development-execution.md` | Task graph of tracer-bullet slices, expand-contract, sequential/parallel execution |
 | `references/pr-review-policy.md` | Worktree isolation, risk rubric, approval matrix |
 | `references/rubrics.md` | Universal + stage rubrics |
 | `references/stages/*.md` | Stage procedures (product, ux, architecture, development, pr-review, delivery) |
 | `templates/*` | Artifact and state templates |
 | `scripts/*` | Optional stdlib helpers: init feature, validate artifacts, risk policy, hash artifact, PR integration (gh/glab) |
+| `agents/openai.yaml` | Codex UI metadata (model-invoked skill) |
 | `CHANGELOG.md` | Package history |
 
 ## Validation

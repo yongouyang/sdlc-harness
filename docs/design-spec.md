@@ -57,12 +57,13 @@ Stage rules:
 - **UX** consumes the accepted PRD and produces the web + mobile UX spec: flows, screen specs, all states, responsive rules, accessibility, microcopy, components/tokens, traceability, open questions.
 - **Architecture** starts with explicit **upstream verification** of PRD + UX (feasibility, contradictions, missing constraints). It then produces context/boundaries, diagrams, building blocks (`BLK-###`), contracts (`CON-###`), data model, ADRs, NFR mapping, verification strategy, capacity/cost (proportional), rollout/rollback. Blocking upstream gaps return to PO/UX.
 - **Development** is the Developer persona and covers implementation, QA, and security:
-  - **Implementation:** code changes consistent with architecture blocks/contracts, tasks (`TASK-###`) and traceability to `FR-###`/`AC-###`.
+  - **Implementation:** code changes consistent with architecture blocks/contracts, tasks (`TASK-###`) and traceability to `FR-###`/`AC-###`. Tasks form a task graph of vertical tracer-bullet slices with declared acyclic blocking edges, prefactors first, and expand-contract for wide refactors; execution records the mode (sequential default/fallback, or optional capability-gated parallel worktrees on an integration branch) and binds final integrated checks to the recorded head commit.
   - **QA verification (embedded):** test plan, acceptance coverage matrix, unit/component/integration/e2e tests (`TEST-###`), test-first RED→GREEN evidence, execution results, defects (`DEF-###`) with severity, residual risk. QA is not a separate stage; the Developer Maker produces this evidence and the Developer Checker independently verifies it.
   - **Security verification (embedded):** threat model (`THR-###`), authn/authz verification, input validation, secret handling, SAST/SCA/secret scans, sensitive data handling, hardening, findings (`VUL-###`) with severity/CVSS and remediation, authorized scope, sign-off. Security is not a separate stage; the Developer Maker performs it and the Developer Checker verifies it.
   - Deterministic checks (lint, typecheck, all test levels, build, security scans) must be run and attached; the Developer Checker re-runs them.
 - **PR Review** is an independent review of the Pull Request by the PR Reviewer persona:
   - Work happens in a **separate git worktree** checked out at the PR base/head commits; the reviewer has read-only access to code and tests and must not modify the branch, tests, or history.
+  - Runs the **Standards** and **Spec** axes per the skill's `references/two-axis-review.md`, reported in separate sections with a one-line summary each and no cross-axis merging or reranking; the Standards axis applies repository standards and the fixed Fowler smell baseline (judgement calls), excluding tooling-enforced rules.
   - Independently re-runs CI/build/lint/typecheck/tests and inspects the diff, architecture conformance, test adequacy, QA evidence, and security evidence.
   - Produces structured PR feedback (inline findings mapped to files/lines and a summary) and posts it to the PR when a PR integration is available (e.g., `gh`, API, MCP); otherwise the report is presented to the human reviewer and marked `feedback_posted: false`.
   - Assigns a **risk rating (Low / Medium / High)** with rationale based on the risk rubric in [`rubrics.md`](rubrics.md), and returns a verdict per the approval rules below.
@@ -215,12 +216,12 @@ Every check has two layers:
 
 After the gate review, the checker interviews the artifact's author (or human stakeholder) to resolve decisions that cannot be derived from artifacts or workspace.
 
-- **Facts are the checker's job.** Look them up in files/docs/tools first.
+- **Facts are the checker's job.** Look them up in files/docs/tools first; dispatch a fresh-context subagent when a frontier question needs environment facts.
 - **Decisions go to the decision owner** per the operational mode: in HITL, class-M/H decisions go to the human; in Autonomous, the author agent answers and logs consequential resolutions as `DEC-###` (`pending_review`).
-- **Rounds.** Batch independent questions; dependent questions go to later rounds.
+- **Design tree and frontier.** Map open decisions as a tree; the frontier is every decision whose prerequisites are settled. Ask the whole frontier in one round; dependent questions go to later rounds.
 - **Format.** `Q1`, `Q2`, with title, body, options, and a recommended answer that "yes" accepts.
-- **Recording.** Record questions, answers, resolutions in the review report; answers changing the artifact trigger a maker revision and re-check.
-- **Termination.** Done when every open decision is settled or explicitly deferred with an owner and date.
+- **Recording.** Record questions, answers, resolutions in the review report; answers changing the artifact trigger a maker revision and re-check. Do not act on decisions until shared understanding is confirmed where a human is in the loop.
+- **Termination.** Done when the frontier is empty: every branch visited, every fact looked up, every open decision settled or explicitly deferred with an owner and date.
 
 For PR Review, equivalent interaction happens through PR review comments/discussion (when integration exists) plus the structured PR review report; the PR Reviewer Checker confirms feedback is accurate, specific, and based on the current head commit. The protocol mirrors the `grilling` skill's design-tree/frontier-round format.
 
@@ -364,17 +365,23 @@ Full example: [`templates/state.json`](templates/state.json).
 
 Target format: Agent Skills (`SKILL.md` directory), portable across Pi, Claude Code, and other Agent Skills hosts.
 
-Implemented layout (package v0.1.0):
+Implemented layout (package v0.3.0):
 
 ```text
 skills/sdlc-harness/
 ├── SKILL.md                      # entry/router: mode selection, stage & role, next step
 ├── README.md
 ├── CHANGELOG.md
+├── agents/
+│   └── openai.yaml               # Codex UI metadata (model-invoked)
 ├── references/
 │   ├── operational-modes.md
 │   ├── decision-governance.md
 │   ├── pr-review-policy.md
+│   ├── domain-modeling.md        # host GLOSSARY.md + ADR discipline
+│   ├── roles-and-capabilities.md # lane matrix, role contracts, host enforcement
+│   ├── two-axis-review.md        # Standards × Spec PR review axes
+│   ├── development-execution.md  # task graph, tracer slices, sequential/parallel execution
 │   ├── stages/product.md
 │   ├── stages/ux.md
 │   ├── stages/architecture.md
@@ -398,12 +405,17 @@ skills/sdlc-harness/
     └── state.json
 ```
 
+Host adapter guidance (Pi, Claude Code, generic Agent Skills hosts) lives outside the portable skill core: [`host-adapters.md`](host-adapters.md). Host-specific skill paths, agent definitions, hooks, permissions, and isolation flags stay in host/project configuration; they are never embedded in `SKILL.md` or other core files.
+
 Packaging rules:
 
-- Single entry skill with on-demand references so only the active stage/rubric loads.
-- Context budget: each role loads its contract, rubric, templates, `constitution.md`, `decisions.md` (filtered to its stage), and only the upstream artifacts it needs. Project commands live once in `constitution.md`.
-- Role lanes and mode rules are stated in each role prompt; host-level hooks/permissions enforce them where available and are documented as a host capability.
-- PR Review requires a **separate git worktree** (base/head commits) and read-only code access. PR feedback is posted via host PR integration (`gh`/API/MCP) when available; otherwise `feedback_posted: false` and the report is delivered to the human reviewer.
+- Single user-reachable, model-invoked entry skill (`SKILL.md`) that acts as a router with a branch-based "read only what the current step needs" pointer table; references stay loaded only on demand.
+- Context budget: each role loads its contract (`roles-and-capabilities.md`), stage reference, rubric, template, `constitution.md`, `decisions.md` (filtered to its stage), host `GLOSSARY.md`/ADRs when relevant, and only the upstream artifacts it needs. Project commands live once in `constitution.md`.
+- Writing discipline: steps in the entry/stage reference, detail behind pointers, single source of truth per meaning, positive target instructions with hard guardrails kept explicit, and a checkable completion criterion per procedure.
+- Role lanes, role-agent dispatch contracts, and mode rules are stated in `roles-and-capabilities.md`; each review records whether lane compliance was host-enforced or audited. Host-level tools/permissions/worktrees enforce where available, otherwise the checker audits.
+- PR Review requires a **separate git worktree** (base/head commits) and read-only code access. It runs the Standards and Spec axes per `references/two-axis-review.md` (fresh parallel subagents when supported, sequential fallback otherwise) and reports them in separate sections without cross-axis merging or reranking. PR feedback is posted via host PR integration (`gh`/API/MCP) when available; otherwise `feedback_posted: false` and the report is delivered to the human reviewer.
+- Development builds a task graph of vertical tracer-bullet slices per `references/development-execution.md` (demoable/verifiable alone, one fresh context, acyclic blocking edges, prefactors first; expand-contract with a shared integration branch + integrate-and-verify ticket for wide refactors). Execution is sequential by default and supports optional capability-gated parallel development with per-task worktrees and an integration branch; hosts lacking those capabilities use sequential fallback and record the reason.
+- Host adapter controls are recorded as **enforced** or **audited**; host-specific syntax stays out of the portable skill core and missing host capabilities never waive invariants (e.g., PR Review worktree isolation, class-H human approval).
 - Mode is part of the entry skill: default `autonomous`; trigger/request `hitl` only when the model has a question/uncertainty or the human operator explicitly asks for it. Record mode transitions in `state.json` history and apply decision classes and gates. Risk-based PR approval applies in both modes.
 
 ## 11. Validating the Harness Itself

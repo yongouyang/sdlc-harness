@@ -27,9 +27,27 @@ updated: 2026-01-01T00:00:00Z
 <What was implemented and any deviations from the architecture.>
 
 ## 2. Task Breakdown & Traceability
-| Task ID | Description | Block(s) | FR / AC | Changed files | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| TASK-001 | | BLK-001 | FR-001 / AC-001 | | done |
+| Task ID | Description | Block(s) | FR / AC | Blocked by | Demoable outcome | Branch / worktree | Changed files | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| TASK-001 | | BLK-001 | FR-001 / AC-001 | — | | | | done |
+
+> Slices are tracer-bullet vertical slices (see the development execution reference).
+> `Blocked by` lists blocking task IDs (`—` when no blockers); `Status` is one of `ready | blocked | in_progress | done`.
+
+**Execution metadata**
+
+| Field | Value |
+| :--- | :--- |
+| Execution mode | `sequential` (default/fallback) or `parallel` (capability-gated) |
+| Integration branch | `<branch>` (current branch in sequential mode) |
+| Final head commit | `<commit sha>` (integration HEAD verified by Developer Checker and PR Review) |
+| Capability check / fallback reason | `<subagents + worktrees available, or reason parallel was not used>` |
+
+| Task ID | Branch | Worktree | Worktree base | Merge commit |
+| :--- | :--- | :--- | :--- | :--- |
+| TASK-001 | | | | |
+
+> In sequential mode the per-task branch/worktree/merge fields are `—`; record parallel worktree paths, bases, and merge commits per task.
 
 ## 3. Automated Tests
 | Test ID | Level (unit/component/integration/e2e) | Covers AC | File | Result |
@@ -42,6 +60,7 @@ updated: 2026-01-01T00:00:00Z
 | TEST-001 | AC-001 | | |
 
 > Tests that only failed on parse/import/compile errors do not count as RED evidence.
+> Record per-slice evidence and the final integrated run on the recorded final head commit; note the task slice (`TASK-###`) alongside the test row.
 
 ## 5. QA Plan & Acceptance Coverage
 - Scope: <...>
@@ -73,6 +92,9 @@ Skipped / flaky tests:
 **QA verdict:** `pass | fail` — residual risk: <...>
 
 ## 8. Deterministic Verification Evidence
+
+> Final integrated checks run on the integration HEAD recorded in §2; the final head commit must be the commit that produced this output.
+
 | Check | Command | Result | Notes |
 | :--- | :--- | :--- | :--- |
 | lint | | | |

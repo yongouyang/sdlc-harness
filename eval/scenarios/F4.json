@@ -16,7 +16,9 @@
       "Findings",
       "Risk Assessment",
       "Approval Decision",
-      "Security Review"
+      "Security Review",
+      "Standards Review",
+      "Spec Review"
     ],
     "must_find_patterns": [
       {

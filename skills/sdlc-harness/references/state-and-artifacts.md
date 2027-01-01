@@ -6,8 +6,10 @@ Artifacts live in the **host project/repo**, not in the `sdlc-harness` skill rep
 
 ```text
 <host project root>/
+├── GLOSSARY.md                      # host-project domain vocabulary (created lazily)
 ├── docs/
 │   ├── constitution.md
+│   ├── adr/                         # durable project-level ADRs (created lazily)
 │   └── artifacts/                    # default artifactRoot (project/repo-specific, configurable)
 │       └── <feature-id>/
 │           ├── brief.md
@@ -110,22 +112,9 @@ sha256sum <file>            # Linux
 
 ## 6. Role capability matrix (lanes)
 
-| Role | Allowed writes | Read-only elsewhere |
-| :--- | :--- | :--- |
-| PO Maker | `product/prd.md`, `decisions.md` | all other artifacts |
-| PO Checker | `product/reviews/*` | everything |
-| UX Maker | `ux/ux-spec.md`, linked design files, `decisions.md` | all other artifacts |
-| UX Checker | `ux/reviews/*` | everything |
-| Architect Maker | `architecture/architecture.md`, ADRs, `decisions.md` | all other artifacts |
-| Architect Checker | `architecture/reviews/*` | everything |
-| Developer Maker | implementation paths, all test files, `development/dev-report.md`, `decisions.md` | accepted PRD/UX/architecture artifacts |
-| Developer Checker | `development/reviews/*` | everything |
-| PR Reviewer Maker | `pr-review/pr-review.md`, PR comments via integration, `decisions.md` annotations | code/tests/branch/history |
-| PR Reviewer Checker | `pr-review/reviews/*` | everything |
-| Delivery Maker | `delivery/handoff.md` | everything else |
-| Human reviewer | gate status, decision review annotations, PR approval | — |
+The full lane table, role-agent contracts, and host enforcement matrix live in `references/roles-and-capabilities.md`.
 
-Enforce lanes with host hooks/permissions where available; otherwise checkers audit changed files and report out-of-lane modifications as blocking.
+Enforce lanes with host tools/permissions/worktrees where available; otherwise checkers audit changed files and report out-of-lane modifications as blocking. Each review report records whether lane compliance was **enforced** or **audited**.
 
 ## 7. ID conventions and traceability
 

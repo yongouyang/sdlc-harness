@@ -21,7 +21,7 @@ python3 skills/sdlc-harness/scripts/init_feature.py \
 # "Use the sdlc-harness skill for FEAT-001: add tags to notes."
 ```
 
-Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing rules live in `docs/constitution.md`.
+Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing rules live in `docs/constitution.md`; durable domain terms live in the host project's `GLOSSARY.md`, and project-level ADRs in `docs/adr/`.
 
 ## What is in this repo
 
@@ -29,12 +29,13 @@ Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing r
 | :--- | :--- |
 | `skills/sdlc-harness/` | The reusable Agent Skill package (`SKILL.md`, references, templates, helper scripts) |
 | `docs/design-spec.md` | Workflow design, operational modes, artifact schemas, decisions |
+| `docs/host-adapters.md` | Portable host adapter guidance for Pi, Claude Code, and generic Agent Skills hosts |
 | `docs/rubrics.md` | Universal and stage acceptance criteria + interrogation banks |
 | `docs/skill-acceptance-criteria.md` | Release gates, metrics and verification plan |
 | `docs/research-persona-workflows.md` | Research notes from popular agentic SDLC projects |
 | `docs/sdlc-harness-showcase.html` | Slide deck (open in a browser; arrow keys navigate) |
 | `docs/design-review.html` | Full design document browser |
-| `eval/` | Evaluation harness: deterministic tests, fixtures F1–F10, scenario runner, graders, reports |
+| `eval/` | Evaluation harness: deterministic tests, fixtures F1–F12, scenario runner, graders, reports |
 | `eval/reports/` | Published snapshots of the latest test results and release matrix |
 | `eval/pilot/` | Templates for a 3–5 change real-world pilot |
 | `eval/human-review-rubric.md` | Small human scoring rubric |
@@ -42,7 +43,7 @@ Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing r
 ## Testing
 
 ```bash
-python3 eval/run_deterministic.py        # 32 fast checks, no model calls
+python3 eval/run_deterministic.py        # 34 fast checks, no model calls
 ```
 
 Current published results (`eval/reports/`):
@@ -70,10 +71,15 @@ Model guard: the scenario runner uses `deepseek-flash` by default; using another
 - **Risk-based review:** Low-risk PRs with all checks green can be approved by the PR Reviewer; Medium/High always need a human.
 - **Decision log:** consequential decisions are recorded as `DEC-###` with options, rationale, risk and status.
 - **Safe defaults:** autonomous is the default; HITL on uncertainty or request; class-H actions (prod deploy, destructive deletes, spend, legal/security exceptions) require human approval.
+- **Explicit role boundaries:** role lanes, role-agent dispatch contracts, and host enforcement options (enforced vs audited) are documented in `skills/sdlc-harness/references/roles-and-capabilities.md`; domain vocabulary and ADR discipline in `references/domain-modeling.md`.
+- **Two-axis PR review:** Standards and Spec axes run with isolated inputs (fresh parallel subagents or sequential fallback) and report separate sections with one-line summaries; findings are never merged or reranked across axes.
+- **Tracer-bullet task graph:** development plans vertical, demoable slices with acyclic blocking edges and prefactors first (expand-contract for wide refactors); execution defaults to sequential with optional capability-gated parallel worktrees and final checks bound to the recorded integration head.
+- **Portable host adapters:** host-specific syntax stays out of the skill core; `docs/host-adapters.md` maps capabilities for Pi, Claude Code, and generic Agent Skills hosts and records what is enforced vs audited.
 
 ## Docs
 
 - Design: [`docs/design-spec.md`](docs/design-spec.md)
+- Host adapters: [`docs/host-adapters.md`](docs/host-adapters.md)
 - Rubrics: [`docs/rubrics.md`](docs/rubrics.md)
 - Acceptance criteria: [`docs/skill-acceptance-criteria.md`](docs/skill-acceptance-criteria.md)
 - Research: [`docs/research-persona-workflows.md`](docs/research-persona-workflows.md)

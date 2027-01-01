@@ -13,7 +13,7 @@ Applied to every stage checker in addition to the stage-specific rubric. A failu
 | UNIV-01 | **Constitution conformance:** the artifact conforms to `docs/constitution.md`; any deviation is recorded as a `DEC-###`/ADR with rationale. | B | Constitution check in review report |
 | UNIV-02 | **Decision recording:** every consequential decision or assumption made in this stage has a `DEC-###` entry with options, decision, rationale, evidence, risk, owner, and status. No silent decisions. | B | `decisions.md` filter |
 | UNIV-03 | **Evidence-or-fail:** every criterion result cites artifact lines or raw command output; the checker re-runs deterministic commands itself and attaches its own output. Missing evidence is `fail`, not `n/a`. | B | Review report evidence |
-| UNIV-04 | **Lane compliance:** maker changed only paths allowed by the Role Capability Matrix; checker wrote only its review report. | B | Diff / changed-files check |
+| UNIV-04 | **Lane compliance:** maker changed only paths allowed by the Role Capability Matrix; checker wrote only its review report. The review records whether lane compliance was host-enforced or audited. | B | Diff / changed-files check; enforced/audited record |
 | UNIV-05 | **Version/hash binding:** review records `target_version`, `target_sha256` (and `commit_sha` for code stages); hash matches the artifact reviewed. | B | Review frontmatter |
 | UNIV-06 | **Required changes:** blocking findings are summarized in `required_changes`; the maker resolves each or defers with an approved `DEC-###`. | B | Review report + next version |
 | UNIV-07 | **Traceability integrity:** every upstream `FR-###`/`AC-###`/UX/architecture element relevant to this stage is mapped; no orphan IDs. | B | Traceability matrix |
@@ -145,6 +145,8 @@ Applied to every stage checker in addition to the stage-specific rubric. A failu
 | DEV-11 | Documentation/type definitions are updated alongside the code. | A | Diff review |
 | DEV-12 | **Test-first evidence:** each new/changed acceptance test was run before the implementing code and failed on an assertion (RED output attached), then passed (GREEN); tests that only fail on parse/import/compile errors do not count. | B | RED/GREEN evidence table in dev-report |
 | DEV-13 | Commit SHA, changed files, and deterministic check output correspond to the current diff. | B | Dev report + commit |
+| DEV-14 | **Task graph of vertical tracer-bullet slices:** every `TASK-###` cuts a narrow complete path through its layers and is demoable/verifiable alone, sized to one fresh context window, mapped to `TASK/FR/AC/BLK/CON`, with acyclic blocking edges consistent with done/merge order; prefactors come first; wide refactors use expand-contract (expand → green migrate batches → contract) with a shared integration branch and an integrate-and-verify ticket when batches cannot stay green alone. | B | Dev-report §2 task graph + diffs |
+| DEV-15 | **Execution records and integrated head:** execution mode is recorded as sequential or capability-gated parallel; parallel records the integration branch, per-task branch/worktree bases, merge commits, frontier order, and final head; sequential fallback records the reason; per-slice RED/GREEN evidence exists and final integrated deterministic checks ran on the recorded final head commit matching the commit the checker re-ran. | B | Dev-report §2/§4/§8 + worktree/merge records |
 
 ### 4.2 QA Verification Rubric (embedded in Developer)
 
@@ -210,6 +212,8 @@ The PR Reviewer works in a **separate git worktree** checked out at the PR base/
 | PR-10 | **PR Reviewer Checker audit:** fresh-context audit confirms worktree isolation, evidence/hash/SHA binding, risk rating, verdict validity, feedback accuracy, and absence of code edits. | B | `pr-review/reviews/pr-review-audit-01.md` |
 | PR-11 | **Prompt for human review (Medium/High):** detailed PR feedback + risk rationale + impacted areas + unresolved questions are ready for the human reviewer. | B | Report §Human review package |
 | PR-12 | **Traceability:** every finding (`PRF-###`) maps to file/line and relevant `FR-###`/`AC-###`/`BLK-###`; all blocking findings are in `required_changes`. | B | PR review report |
+| PR-13 | **Standards axis:** runs per `references/two-axis-review.md`: standards sources identified and cited, tooling-enforced rules excluded, fixed Fowler smell baseline applied with repository standards overriding it, baseline-derived findings labelled `judgement call`, and findings reported in their own Standards section with a one-line summary. | B | Standards Review section |
+| PR-14 | **Spec axis:** runs per `references/two-axis-review.md`: spec sources checked in priority order (or the skip recorded), missing/extra/wrong behavior reported in its own Spec section, findings not merged or reranked across axes, with a one-line summary. | B | Spec Review section |
 
 ### 5.2 Architecture Conformance (verified in PR Review)
 
@@ -262,6 +266,7 @@ Additional rules:
 - **Scope:** Does the diff contain changes not required by the PR/requirements? Is any required behavior missing?
 - **Tests:** Would the tests actually fail if the behavior regressed? Are edge/error/permission paths asserted? Is RED/GREEN evidence credible?
 - **Conformance:** Which block/contract was implemented differently, and where is the ADR/DEC for it?
+- **Two-axis separation:** Did the Standards and Spec axes run with isolated inputs (fresh parallel subagents or sequential fallback)? Are findings kept in their own sections without cross-axis merging or reranking, with tooling-enforced rules excluded, the smell baseline applied only as `judgement call` findings, and the Spec-axis skip recorded when no spec exists?
 - **Security:** Where is authorization enforced? How is untrusted input validated? Are new dependencies or secrets safe?
 - **Risk:** Which risk factor triggered the rating? Could a human reasonably disagree? What would reduce the risk (smaller PR, feature flag, more tests, split migration)?
 - **Medium/High human package:** Which files/areas must a human focus on? What is the impact if this is wrong? What is the rollback plan?

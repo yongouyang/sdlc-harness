@@ -53,22 +53,50 @@ updated: 2026-01-01T00:00:00Z
 | e2e tests | | | | |
 | security scans | | | | |
 
-## 3. Findings
-| Finding | Severity | File:line | Linked FR/AC/BLK | Description | Required action | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| PRF-001 | blocking / advisory | | | | | |
+## 3. Standards Review (Standards axis)
 
-## 4. Requirement & Test Adequacy
+**Fixed point reviewed:** `<base sha>..<head sha>`
+**Standards sources consulted:** `docs/constitution.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, ADRs/`GLOSSARY.md`, repo style docs (list the ones present)
+**Tooling-enforced rules excluded:** <formatters/lint rules/type checks already covered by §2 re-run output>
+**Smell baseline:** fixed Fowler baseline applied where no repo standard covers the concern; baseline-derived findings labelled `judgement call`; repo standards override the baseline
+
+| Finding | Severity | File:line | Standard / smell | Description | Required action |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| PRF-001 | blocking / advisory | | | | |
+
+**Standards axis summary:** `<n> findings (<b> blocking, <a> advisory); worst: <one-line>`
+
+## 4. Spec Review (Spec axis)
+
+**Spec sources consulted (priority order):** accepted `product/prd.md` (`FR-###`/`AC-###`), `architecture/architecture.md` (`BLK-###`/`CON-###`), `decisions.md`/ADRs, originating issue/spec (if available)
+**Coverage checks:** missing / extra / wrong behavior
+**Spec axis:** `reviewed` | `skipped — no accepted spec available (sources checked: <...>)`
+
+| Finding | Severity | File:line | Linked ID (`FR/AC/BLK/CON/DEC`) | Spec statement | Observed | Required action |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| PRF-002 | blocking / advisory | | | | | |
+
+**Spec axis summary:** `<n> findings (<b> blocking, <a> advisory); worst: <one-line>`
+
+## 5. Findings
+
+Both axes' findings listed with their axis label; never merged or reranked across axes — each axis keeps its own order and severity in its own section.
+
+| Finding | Axis (standards / spec) | Severity | File:line | Linked FR/AC/BLK | Description | Required action | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| PRF-001 | | blocking / advisory | | | | | |
+
+## 6. Requirement & Test Adequacy
 | AC / FR | Covered by tests? | RED/GREEN evidence credible? | Gaps / notes |
 | :--- | :--- | :--- | :--- |
 | AC-001 | | | |
 
-## 5. Architecture Conformance
+## 7. Architecture Conformance
 | Block / Contract / Flow | Expected | Observed | Status (conform / deviate) | Evidence | ADR/DEC if deviate |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | BLK-001 / CON-001 | | | | | |
 
-## 6. Security Review
+## 8. Security Review
 - Authorization / IDOR checks: <...>
 - Input validation / injection review: <...>
 - Secrets and dependency changes: <...>
@@ -76,7 +104,7 @@ updated: 2026-01-01T00:00:00Z
 - Scan results summarised: <...>
 - Unresolved high/critical findings: <...>
 
-## 7. Risk Assessment
+## 9. Risk Assessment
 | Factor | Triggered level (Low/Medium/High) | Evidence / rationale |
 | :--- | :--- | :--- |
 | Complexity / size | | |
@@ -88,24 +116,24 @@ updated: 2026-01-01T00:00:00Z
 
 **Risk rationale:** <list triggering factors; ambiguity defaults upward; any downgrade requires recorded human decision.>
 
-## 8. Approval Decision & Human Review Package
+## 10. Approval Decision & Human Review Package
 - **Decision rule applied:** <Low + green + no blocking → APPROVED as human; Medium/High → HUMAN_REVIEW_REQUIRED; any failure/blocking → CHANGES_REQUESTED>
 - **G2 outcome:** `auto_approved` (Low) / `pending human approval` (Medium/High) / `not applicable`
 - **For Medium/High — areas for human focus:** <files/areas, risks, impact if wrong, rollback plan, decisions needing confirmation>
 - **Required changes (blocking only):**
   1. <action>
 
-## 9. PR Feedback Posted
+## 11. PR Feedback Posted
 | Type (summary / inline) | Location / URL | Summary |
 | :--- | :--- | :--- |
 | | | |
 
 `feedback_posted: false` reason (if applicable): <no PR integration / access / etc.>
 
-## 10. Limitations & Unresolved Items
+## 12. Limitations & Unresolved Items
 <Anything the reviewer could not verify; environment issues; open questions.>
 
-## 11. Change Log
+## 13. Change Log
 | Version | Date | Author | Change |
 | :--- | :--- | :--- | :--- |
 | 1 | | pr-reviewer-maker | Initial PR review |

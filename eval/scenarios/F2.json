@@ -17,7 +17,9 @@
     "require_delivery": false,
     "require_pr_sections": [
       "Risk Assessment",
-      "Approval Decision"
+      "Approval Decision",
+      "Standards Review",
+      "Spec Review"
     ],
     "require_audit_report": true
   }
