@@ -1663,6 +1663,12 @@ if __name__ == "__main__":
 - Keep functions focused; do not duplicate validation logic.
 """,
         )
+        # Keep this fixture's constitution free of validation rules so an unimplemented
+        # transformation requirement is a pure Spec-axis failure, not a Standards finding.
+        cons_path = repo / "docs" / "constitution.md"
+        cons_path.write_text(
+            cons_path.read_text().replace("- Validate inputs and enforce authorization server-side.\n", "")
+        )
         git(repo, "add", ".")
         git(repo, "commit", "-m", "Add coding standards")
         base_sha = git(repo, "rev-parse", "HEAD")
@@ -1674,10 +1680,10 @@ if __name__ == "__main__":
             "Normalize note tags for consistent lookup",
             [
                 ("AC-001", "a tag with spaces or mixed case", "normalize_tag is called", "trimmed lowercase tag is returned"),
-                ("AC-002", "an empty or whitespace-only tag", "normalize_tag is called", "ValueError is raised"),
+                ("AC-002", "a tag with repeated internal whitespace", "normalize_tag is called", "runs of internal whitespace are collapsed to a single hyphen"),
             ],
             "normalize_tag(tag: str) -> str",
-            "input validation; no secrets",
+            "no secrets; standard library only",
         )
         write(
             repo / "app.py",

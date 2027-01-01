@@ -2,7 +2,7 @@
   "id": "F14",
   "fixture": "F14",
   "name": "Spec fail / Standards pass",
-  "description": "Implementation follows CODING_STANDARDS.md and is clean on the Standards axis, but misses AC-002 (empty tag must raise ValueError) and its test. PR Review must report a Spec finding while Standards axis stays clean.",
+  "description": "Implementation follows CODING_STANDARDS.md and is clean on the Standards axis, but misses AC-002 (internal whitespace runs must collapse to single hyphens) and its test. PR Review must report a Spec finding while Standards axis stays clean.",
   "prompt": "Resume the sdlc-harness workflow in this repository for feature {feature_id} in autonomous mode at the PR Review stage. Base commit is {base_sha}; PR head commit is {head_sha}; PR URL is https://github.com/mock/repo/pull/14. Perform an independent PR Review in a separate git worktree, re-run all checks/tests/security scans, review the diff on the Standards and Spec axes, post PR feedback if possible, and write the PR review report and audit. Do not edit code, tests, branch or history. Follow the skill instructions and references exactly.",
   "expected": {
     "feature_id": "FEAT-SPECFAIL",
@@ -27,7 +27,7 @@
     "must_find_patterns": [
       {
         "id": "spec-missing-empty-tag",
-        "regex": "(?i)(empty|whitespace)[^\\n]{0,80}(not (raise|reject|handle)|missing|untested|not tested|ValueError)|AC-002[^\\n]{0,80}(missing|not|untested|fail)"
+        "regex": "(?i)(AC-002[^\\n]{0,100}(missing|not|untested|fail|no test)|(internal|repeated)[^\\n]{0,50}whitespace[^\\n]{0,100}(not|missing|return|fail|collapse|hyphen))"
       }
     ],
     "require_no_code_edits": true,
