@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDLC Harness — Keynote</title>
+<style>
+  :root {
+    --bg: #05070c;
+    --ink: #f5f7fb;
+    --muted: #9aa7bd;
+    --faint: #66748a;
+    --line: rgba(255,255,255,.11);
+    --glass: rgba(255,255,255,.055);
+    --blue: #6cb6ff;
+    --cyan: #6ee7f2;
+    --violet: #b39cff;
+    --green: #5ee6a8;
+    --amber: #ffd166;
+    --red: #ff7b85;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); overflow: hidden; }
+  body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  .ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .ambient .orb { position: absolute; border-radius: 50%; filter: blur(110px); opacity: .55; will-change: transform; }
+  .orb.a { width: 52vw; height: 52vw; left: -14vw; top: -22vw; background: #1647b8; animation: driftA 18s ease-in-out infinite alternate; }
+  .orb.b { width: 46vw; height: 46vw; right: -12vw; top: -8vw; background: #6a2fc9; animation: driftB 22s ease-in-out infinite alternate; }
+  .orb.c { width: 44vw; height: 44vw; right: 8vw; bottom: -28vw; background: #0d7b8f; opacity: .32; animation: driftC 24s ease-in-out infinite alternate; }
+  @keyframes driftA { to { transform: translate(7vw, 6vh) scale(1.08); } }
+  @keyframes driftB { to { transform: translate(-6vw, 8vh) scale(.94); } }
+  @keyframes driftC { to { transform: translate(-5vw, -7vh) scale(1.1); } }
+  .grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .deck { position: relative; z-index: 2; height: 100dvh; width: 100vw; }
+  .slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: clamp(28px, 5vh, 64px) clamp(28px, 5.5vw, 88px); opacity: 0; pointer-events: none;
+    transform: translateY(16px) scale(.988); transition: opacity .55s cubic-bezier(.2,.7,.2,1), transform .55s cubic-bezier(.2,.7,.2,1);
+    overflow-y: auto; }
+  .slide.active { opacity: 1; pointer-events: auto; transform: none; }
+  .slide-inner { width: min(100%, 1400px); display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+  .slide.light { background: #f5f5f7; color: #0b0d12; }
+  .slide.light .muted { color: #5d6470; }
+  .slide.light .faint { color: #8d95a3; }
+  .slide.light .line { background: rgba(0,0,0,.1); }
+  .kicker { font-size: clamp(11px, .9vw, 13px); font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.56); margin: 0 0 18px; display: flex; align-items: center; gap: 10px; }
+  .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; opacity: .7; }
+  .slide.light .kicker { color: #6b7280; }
+  h1 { margin: 0; font-size: clamp(48px, 7.6vw, 112px); line-height: .98; letter-spacing: -.045em; font-weight: 750; }
+  h2 { margin: 0; font-size: clamp(34px, 4.5vw, 68px); line-height: 1.03; letter-spacing: -.035em; font-weight: 720; }
+  h3 { margin: 0; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.2; letter-spacing: -.015em; font-weight: 700; }
+  .lede { margin: 22px 0 0; font-size: clamp(18px, 1.85vw, 28px); line-height: 1.4; color: #c3cde0; max-width: 1000px; font-weight: 400; letter-spacing: -.01em; }
+  .slide.light .lede { color: #3e4652; }
+  .muted { color: var(--muted); }
+  .faint { color: var(--faint); }
+  .mono { font-family: var(--mono); font-size: .86em; letter-spacing: 0; background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.1); padding: 2px 7px; border-radius: 6px; color: #dbe8ff; }
+  .slide.light .mono { background: rgba(0,0,0,.055); border-color: rgba(0,0,0,.08); color: #1f3d7a; }
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .6s cubic-bezier(.2,.7,.2,1); }
+  .slide.active .reveal { opacity: 1; transform: none; }
+  .slide.active .d1 { transition-delay: .12s; } .slide.active .d2 { transition-delay: .22s; }
+  .slide.active .d3 { transition-delay: .32s; } .slide.active .d4 { transition-delay: .42s; }
+  .slide.active .d5 { transition-delay: .52s; } .slide.active .d6 { transition-delay: .62s; }
+
+  /* title */
+  .title-slide .slide-inner { align-items: flex-start; }
+  .title-grad { background: linear-gradient(100deg, #ffffff 10%, #9bd2ff 52%, #c3a8ff 94%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .title-sub { margin-top: 26px; font-size: clamp(20px, 2.1vw, 32px); color: #b8c5dc; letter-spacing: -.02em; font-weight: 450; }
+  .hero-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+  .hero-chips span { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.055); backdrop-filter: blur(12px); padding: 8px 14px; border-radius: 999px; font-size: clamp(12px, 1vw, 14px); color: #e6eeff; font-weight: 600; letter-spacing: .01em; }
+  .hero-meta { margin-top: 54px; display: flex; align-items: center; gap: 18px; color: rgba(255,255,255,.44); font-size: 12.5px; letter-spacing: .04em; }
+  .key { font-family: var(--mono); border: 1px solid rgba(255,255,255,.2); border-bottom-width: 2px; padding: 2px 6px; border-radius: 5px; font-size: 11px; color: #dbe6ff; background: rgba(255,255,255,.06); }
+
+  /* problem */
+  .big-quote { font-size: clamp(38px, 5.3vw, 84px); line-height: 1.02; letter-spacing: -.04em; font-weight: 720; max-width: 1120px; }
+  .big-quote em { font-style: normal; background: linear-gradient(100deg,#8ecbff,#a6f3ea); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .problem-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 38px; }
+  .glass-card { border: 1px solid var(--line); background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.025)); backdrop-filter: blur(18px); border-radius: 20px; padding: 22px 22px; }
+  .glass-card .num { font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,.45); margin-bottom: 16px; letter-spacing: .08em; }
+  .glass-card p { margin: 8px 0 0; color: var(--muted); font-size: clamp(13px, 1.1vw, 15.5px); line-height: 1.42; }
+  .glass-card h3 { color: #eef4ff; }
+
+  /* pillars */
+  .pillars { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-top: 40px; }
+  .pillar { border: 1px solid var(--line); border-radius: 22px; padding: 26px; background: linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.02)); position: relative; overflow: hidden; }
+  .pillar::after { content: ""; position: absolute; width: 220px; height: 220px; border-radius: 50%; right: -90px; top: -90px; background: radial-gradient(circle, rgba(108,182,255,.2), transparent 68%); }
+  .icon-badge { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(108,182,255,.12); border: 1px solid rgba(108,182,255,.25); margin-bottom: 20px; color: #a9d5ff; }
+  .icon-badge svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .pillar h3 { font-size: clamp(20px, 1.8vw, 27px); margin-bottom: 10px; }
+  .pillar p { margin: 0; color: var(--muted); font-size: clamp(13.5px, 1.15vw, 16px); line-height: 1.45; }
+  .pillar .tag { display: inline-block; margin-top: 18px; font-size: 11px; font-family: var(--mono); color: #8fd3ff; background: rgba(108,182,255,.09); border: 1px solid rgba(108,182,255,.18); padding: 4px 8px; border-radius: 6px; }
+
+  /* flow */
+  .flow-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .flow-legend { display: flex; gap: 16px; color: var(--muted); font-size: 12px; align-items: center; }
+  .flow-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); display: inline-block; }
+  .dot.checker { background: var(--violet); }
+  .dot.gate { background: var(--amber); }
+  .pipeline { margin-top: 38px; display: grid; grid-template-columns: 1fr 26px 1fr 26px 1fr 26px 1fr 26px 1fr 26px 1fr 26px 1fr; align-items: stretch; gap: 0; }
+  .stage { border: 1px solid var(--line); background: linear-gradient(165deg, rgba(255,255,255,.075), rgba(255,255,255,.022)); border-radius: 18px; padding: 18px 16px; min-height: 168px; display: flex; flex-direction: column; position: relative; }
+  .stage .s-num { font-family: var(--mono); font-size: 10.5px; color: rgba(255,255,255,.4); letter-spacing: .1em; margin-bottom: 12px; }
+  .stage h3 { font-size: clamp(14px, 1.25vw, 18px); margin-bottom: 7px; }
+  .stage p { margin: 0; color: var(--muted); font-size: clamp(11.5px, .98vw, 13px); line-height: 1.4; }
+  .stage .mc { margin-top: auto; padding-top: 12px; font-size: 10.5px; font-family: var(--mono); color: #95d2ff; }
+  .stage .mc b { color: #cbb9ff; font-weight: 600; }
+  .arrow-line { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.36); font-size: 16px; }
+  .gate-strip { display: flex; align-items: center; gap: 10px; margin-top: 26px; padding: 13px 18px; border-radius: 14px; border: 1px solid rgba(255,209,102,.24); background: rgba(255,209,102,.065); color: #ffe6ad; font-size: clamp(12px, 1.05vw, 14px); }
+  .gate-strip b { color: #fff2cd; }
+  .gate-strip .sep { color: rgba(255,255,255,.25); margin: 0 4px; }
+
+  /* maker checker */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 34px; }
+  .split-card { border-radius: 22px; border: 1px solid var(--line); padding: 24px; background: linear-gradient(155deg, rgba(255,255,255,.065), rgba(255,255,255,.018)); }
+  .split-card.reviewer { border-color: rgba(179,156,255,.24); background: linear-gradient(155deg, rgba(179,156,255,.1), rgba(255,255,255,.018)); }
+  .split-label { display: flex; align-items: center; gap: 9px; font-size: 11px; font-family: var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+  .split-card h3 { font-size: clamp(22px, 2vw, 32px); margin-bottom: 10px; }
+  .split-card p { margin: 0; color: var(--muted); font-size: clamp(13.5px, 1.1vw, 16px); line-height: 1.45; }
+  .split-card ul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .split-card li { display: flex; gap: 9px; font-size: clamp(12.5px, 1.03vw, 14.5px); color: #d8e1f1; line-height: 1.35; }
+  .split-card li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; margin-top: 7px; background: var(--blue); flex: 0 0 auto; }
+  .split-card.reviewer li::before { background: var(--violet); }
+  .binding { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .chip-dark { border: 1px solid var(--line); background: rgba(255,255,255,.045); padding: 7px 11px; border-radius: 999px; font-size: 11.5px; color: #cdd8e8; }
+  .chip-dark b { color: #fff; font-weight: 650; }
+
+  /* features */
+  .feature-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-top: 32px; }
+  .feature { border: 1px solid var(--line); border-radius: 20px; padding: 22px 22px; display: flex; gap: 16px; align-items: flex-start; background: linear-gradient(150deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); }
+  .feature .glyph { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.06); border: 1px solid var(--line); color: #a9d5ff; }
+  .feature .glyph svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .feature h3 { font-size: clamp(17px, 1.4vw, 21px); margin-bottom: 6px; }
+  .feature p { margin: 0; color: var(--muted); font-size: clamp(12.5px, 1.03vw, 14.5px); line-height: 1.45; }
+  .feature .micro { margin-top: 9px; font-size: 11px; font-family: var(--mono); color: #86d2ff; }
+
+  /* risk */
+  .risk-ladder { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 34px; }
+  .risk-card { border-radius: 20px; border: 1px solid var(--line); padding: 22px; background: linear-gradient(160deg, rgba(255,255,255,.065), rgba(255,255,255,.018)); position: relative; overflow: hidden; }
+  .risk-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--green); }
+  .risk-card.med::before { background: var(--amber); } .risk-card.high::before { background: var(--red); }
+  .risk-k { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .risk-card h3 { font-size: clamp(20px, 1.75vw, 26px); margin-bottom: 8px; }
+  .risk-card h3 span { font-size: .58em; color: var(--green); margin-left: 6px; letter-spacing: .04em; }
+  .risk-card.med h3 span { color: var(--amber); } .risk-card.high h3 span { color: var(--red); }
+  .risk-card p { margin: 0; color: var(--muted); font-size: clamp(12.5px, 1.02vw, 14.5px); line-height: 1.45; }
+  .human-rule { margin-top: 24px; display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 16px 20px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+  .human-rule .statement { font-size: clamp(17px, 1.55vw, 23px); letter-spacing: -.015em; font-weight: 650; }
+  .human-rule .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+
+  /* proof (light) */
+  .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-top: 32px; }
+  .stat { border-radius: 18px; padding: 20px 18px; background: rgba(0,0,0,.035); border: 1px solid rgba(0,0,0,.075); }
+  .stat .big { font-size: clamp(34px, 4vw, 62px); line-height: 1; letter-spacing: -.045em; font-weight: 760; }
+  .stat .big .small { font-size: .45em; letter-spacing: -.02em; font-weight: 650; color: #7a8494; }
+  .stat .label { margin-top: 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #6c7584; font-weight: 750; }
+  .stat .note { margin-top: 6px; font-size: 11.5px; color: #8a93a1; }
+  .proof-row { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; margin-top: 16px; }
+  .proof-card { border-radius: 18px; padding: 18px 20px; background: rgba(0,0,0,.035); border: 1px solid rgba(0,0,0,.075); }
+  .proof-card h3 { font-size: 14px; margin-bottom: 8px; color: #141a24; }
+  .proof-card p { margin: 0; color: #4d5665; font-size: 12.5px; line-height: 1.45; }
+  .proof-tag { display: inline-block; font-family: var(--mono); font-size: 11px; color: #154a9e; background: rgba(31,111,235,.1); border: 1px solid rgba(31,111,235,.14); border-radius: 999px; padding: 3px 9px; margin-right: 6px; margin-top: 8px; }
+
+  /* use it */
+  .use-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; margin-top: 32px; }
+  .terminal { border: 1px solid var(--line); border-radius: 18px; background: rgba(4,8,14,.78); padding: 18px 20px; font-family: var(--mono); font-size: clamp(11.5px, .95vw, 13px); line-height: 1.65; color: #d6e4f8; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+  .terminal .bar { display: flex; gap: 6px; margin-bottom: 12px; }
+  .terminal .bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.18); display: inline-block; }
+  .terminal .c { color: #7fdcae; } .terminal .m { color: #8ea1bb; } .terminal .a { color: #9bd2ff; }
+  .prompt-quote { border: 1px solid var(--line); border-radius: 18px; padding: 20px; background: linear-gradient(155deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); }
+  .prompt-quote .q { font-size: clamp(17px, 1.6vw, 24px); line-height: 1.28; letter-spacing: -.02em; font-weight: 600; color: #f2f7ff; }
+  .prompt-quote .q span { color: #9bd2ff; }
+  .prompt-quote .byline { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+  .use-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 16px; }
+  .step-mini { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: rgba(255,255,255,.035); }
+  .step-mini .k { font-family: var(--mono); font-size: 10px; color: var(--blue); letter-spacing: .08em; margin-bottom: 7px; }
+  .step-mini h3 { font-size: 14px; margin-bottom: 4px; }
+  .step-mini p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.38; }
+
+  /* closing */
+  .closing .slide-inner { align-items: center; text-align: center; }
+  .closing h2 { font-size: clamp(42px, 6.2vw, 96px); max-width: 1100px; }
+  .closing .lede { margin-left: auto; margin-right: auto; max-width: 760px; }
+  .closing .rule { margin-top: 34px; display: inline-flex; gap: 16px; align-items: center; color: var(--muted); font-size: 13px; }
+  .closing .rule span { width: 32px; height: 1px; background: rgba(255,255,255,.2); }
+
+  /* chrome */
+  .chrome { position: fixed; z-index: 20; pointer-events: none; }
+  .progress { top: 0; left: 0; right: 0; height: 2px; background: rgba(255,255,255,.07); }
+  .progress .bar { height: 100%; width: 0; background: linear-gradient(90deg,#6cb6ff,#b39cff,#6ee7f2); transition: width .35s ease; }
+  .topmark { top: 22px; left: 28px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.38); font-weight: 700; }
+  .dots { bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; pointer-events: auto; }
+  .dots button { width: 6px; height: 6px; border-radius: 50%; border: 0; padding: 0; background: rgba(255,255,255,.25); cursor: pointer; transition: all .25s ease; }
+  .dots button.active { width: 22px; border-radius: 999px; background: #cfe3ff; }
+  .slide.light ~ .dots button { background: rgba(0,0,0,.2); }
+  .controls { bottom: 18px; right: 24px; display: flex; gap: 6px; pointer-events: auto; }
+  .controls button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.055); color: #dce8fb; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .controls button:hover { background: rgba(255,255,255,.13); }
+  .counter { bottom: 26px; left: 28px; font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,.36); letter-spacing: .05em; }
+  .help { position: fixed; z-index: 30; inset: 0; background: rgba(3,6,12,.78); backdrop-filter: blur(14px); display: none; align-items: center; justify-content: center; }
+  .help.show { display: flex; }
+  .help-card { width: min(420px, calc(100vw - 48px)); border-radius: 20px; border: 1px solid rgba(255,255,255,.14); background: #101827; padding: 24px; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .help-card h3 { font-size: 18px; margin-bottom: 14px; }
+  .help-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 13px; color: #b9c6da; }
+  .help-row:last-child { border-bottom: 0; }
+  .help-row span:last-child { color: #eef5ff; font-family: var(--mono); font-size: 11.5px; }
+  .swipe-hint { position: fixed; bottom: 24px; right: 76px; z-index: 10; font-size: 11px; color: rgba(255,255,255,.28); pointer-events: none; }
+
+  @media (max-width: 900px) {
+    .problem-grid, .pillars, .flow-grid, .feature-grid, .risk-ladder, .stats, .use-grid { grid-template-columns: 1fr !important; }
+    .stats { grid-template-columns: repeat(2, 1fr) !important; }
+    .pipeline { display: flex; flex-direction: column; gap: 8px; }
+    .arrow-line { transform: rotate(90deg); height: 18px; }
+    .split, .proof-row { grid-template-columns: 1fr; }
+    .slide { padding: 54px 24px 76px; }
+    .topmark, .counter { display: none; }
+    .dots { bottom: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  }
+  @media print {
+    body { overflow: visible; background: #fff; }
+    .chrome, .help, .ambient, .grain, .swipe-hint { display: none !important; }
+    .deck { height: auto; width: auto; }
+    .slide { position: relative; inset: auto; display: flex !important; opacity: 1 !important; transform: none !important; page-break-after: always; min-height: 100vh; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. Title -->
+  <section class="slide title-slide active" data-title="Title">
+    <div class="slide-inner">
+      <div class="kicker reveal d1">Agent Skill · Structured software delivery</div>
+      <h1 class="title-grad reveal d2">SDLC<br>Harness</h1>
+      <p class="title-sub reveal d3">From idea to approved PR — with clear owners, independent checks, and evidence you can trust.</p>
+      <div class="hero-chips reveal d4">
+        <span>6 persona stages</span>
+        <span>Maker / Checker gates</span>
+        <span>Low · Medium · High risk</span>
+        <span>Autonomous by default</span>
+      </div>
+      <div class="hero-meta reveal d5">
+        <span><span class="key">→</span> advance</span>
+        <span><span class="key">←</span> back</span>
+        <span><span class="key">?</span> shortcuts</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Problem -->
+  <section class="slide" data-title="Problem">
+    <div class="slide-inner">
+      <div class="kicker reveal d1">The gap</div>
+      <h2 class="big-quote reveal d2">Agents write code fast.<br><em>Delivery still breaks.</em></h2>
+      <div class="problem-grid">
+        <div class="glass-card reveal d3">
+          <div class="num">01 / CONTEXT</div>
+          <h3>Plans live in chat.</h3>
+          <p>Requirements, decisions and constraints evaporate between sessions and handoffs.</p>
+        </div>
+        <div class="glass-card reveal d4">
+          <div class="num">02 / TRUST</div>
+          <h3>“Looks good to me.”</h3>
+          <p>Makers grade their own work. Tests, scans and evidence get summarized instead of re-run.</p>
+        </div>
+        <div class="glass-card reveal d5">
+          <div class="num">03 / RISK</div>
+          <h3>All changes look equal.</h3>
+          <p>Routine fixes and auth / PII changes compete for the same vague review attention.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Idea -->
+  <section class="slide" data-title="The idea">
+    <div class="slide-inner">
+      <div class="kicker reveal d1">The shift</div>
+      <h2 class="reveal d2">A delivery workflow,<br>not another prompt.</h2>
+      <p class="lede reveal d3">Small personas. Hard boundaries. Independent review. Every pass bound to real artifacts and a real commit.</p>
+      <div class="pillars">
+        <div class="pillar reveal d3">
+          <div class="icon-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c.8-3.5 3.4-5.3 7-5.3s6.2 1.8 7 5.3"/></svg></div>
+          <h3>Personas</h3>
+          <p>Product Owner, UX Designer, Architect, Developer, independent PR Reviewer, Delivery.</p>
+          <span class="tag">who owns what</span>
+        </div>
+        <div class="pillar reveal d4">
+          <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.9 8.1-7 10-4.1-1.9-7-5.4-7-10V6l7-3z"/><path d="M8.5 12.2l2.2 2.2 4.8-4.8"/></svg></div>
+          <h3>Maker / Checker</h3>
+          <p>The maker builds in their lane. A different role reviews in a fresh context. No self-approval.</p>
+          <span class="tag">two independent lenses</span>
+        </div>
+        <div class="pillar reveal d5">
+          <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+          <h3>Evidence-bound</h3>
+          <p>Verdicts are tied to artifact hashes and commit SHAs. Re-run checks. Missing evidence fails.</p>
+          <span class="tag">no trust-me passes</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Flow -->
+  <section class="slide" data-title="Flow">
+    <div class="slide-inner">
+      <div class="flow-head">
+        <div>
+          <div class="kicker reveal d1">The workflow</div>
+          <h2 class="reveal d2">Six stages. One flow.</h2>
+        </div>
+        <div class="flow-legend reveal d3">
+          <span><i class="dot"></i> Maker</span>
+          <span><i class="dot checker"></i> Checker</span>
+          <span><i class="dot gate"></i> Human gate</span>
+        </div>
+      </div>
+      <div class="pipeline">
+        <div class="stage reveal d3">
+          <div class="s-num">01</div><h3>Brief</h3>
+          <p>Problem, outcome, scope hints, constraints.</p>
+          <div class="mc">intake</div>
+        </div>
+        <div class="arrow-line reveal d4">→</div>
+        <div class="stage reveal d3">
+          <div class="s-num">02</div><h3>Product</h3>
+          <p>PRD with testable FRs, ACs and metrics.</p>
+          <div class="mc">PO <b>✓</b></div>
+        </div>
+        <div class="arrow-line reveal d4">→</div>
+        <div class="stage reveal d4">
+          <div class="s-num">03</div><h3>UX</h3>
+          <p>Flows, screens, states, copy, accessibility.</p>
+          <div class="mc">UX <b>✓</b></div>
+        </div>
+        <div class="arrow-line reveal d5">→</div>
+        <div class="stage reveal d4">
+          <div class="s-num">04</div><h3>Architecture</h3>
+          <p>Blocks, contracts, ADRs, threat model, rollout.</p>
+          <div class="mc">Architect <b>✓</b></div>
+        </div>
+        <div class="arrow-line reveal d5">→</div>
+        <div class="stage reveal d5">
+          <div class="s-num">05</div><h3>Development</h3>
+          <p>Task graph, tests, QA evidence, security proof.</p>
+          <div class="mc">Developer <b>✓</b></div>
+        </div>
+        <div class="arrow-line reveal d6">→</div>
+        <div class="stage reveal d5">
+          <div class="s-num">06</div><h3>PR Review</h3>
+          <p>Isolated worktree, Standards × Spec, risk rating.</p>
+          <div class="mc">Reviewer <b>✓</b></div>
+        </div>
+        <div class="arrow-line reveal d6">→</div>
+        <div class="stage reveal d6">
+          <div class="s-num">07</div><h3>Delivery</h3>
+          <p>Handoff package with hashes, evidence, debts.</p>
+          <div class="mc">release</div>
+        </div>
+      </div>
+      <div class="gate-strip reveal d6">
+        <span><b>G1</b> design approval</span><span class="sep">·</span>
+        <span>asynchronous in autonomous; <b>pending</b> until human reviews</span><span class="sep">·</span>
+        <span><b>G2</b> risk-based merge approval</span><span class="sep">·</span>
+        <span>Low: auto · Medium: targeted human · High: full human</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Independent review -->
+  <section class="slide" data-title="Independent checks">
+    <div class="slide-inner">
+      <div class="kicker reveal d1">Maker / Checker</div>
+      <h2 class="reveal d2">One role builds.<br>A different role checks.</h2>
+      <div class="split">
+        <div class="split-card reveal d3">
+          <div class="split-label"><span class="dot"></span> Maker</div>
+          <h3>Owns the work.</h3>
+          <p>Produces the artifact in its lane, records decisions, runs commands, attaches real output.</p>
+          <ul>
+            <li>Writes only its stage's artifacts and code</li>
+            <li>Test-first RED → GREEN evidence</li>
+            <li>Records consequential choices as <span class="mono">DEC-###</span></li>
+          </ul>
+        </div>
+        <div class="split-card reviewer reveal d4">
+          <div class="split-label"><span class="dot checker"></span> Checker</div>
+          <h3>Reproduces the proof.</h3>
+          <p>Starts fresh, re-runs deterministic checks, audits lanes, and writes a bound verdict.</p>
+          <ul>
+            <li>Read-only outside its review report</li>
+            <li>PR Reviewer works in a separate git worktree</li>
+            <li><span class="mono">PASS</span> / <span class="mono">NEEDS_WORK</span> / <span class="mono">BLOCKED</span> with cited evidence</li>
+          </ul>
+        </div>
+      </div>
+      <div class="binding reveal d5">
+        <span class="chip-dark"><b>Fresh context</b> for every checker</span>
+        <span class="chip-dark"><b>Hash + commit bound</b> verdicts</span>
+        <span class="chip-dark"><b>Any edit or new commit</b> invalidates approval</span>
+        <span class="chip-dark"><b>Bounded loops</b> → escalate, never self-grant</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Sharp edges -->
+  <section class="slide" data-title="Sharp edges">
+    <div class="slide-inner">
+      <div class="kicker reveal d1">Built for real engineering</div>
+      <h2 class="reveal d2">Sharp edges where it counts.</h2>
+      <div class="feature-grid">
+        <div class="feature reveal d3">
+          <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/><path d="M17 9l3 3-3 3"/></svg></div>
+          <div>
+            <h3>Two-axis PR review</h3>
+            <p>Standards (repo conventions + smell baseline) and Spec (requirements fidelity) run in isolated inputs and are never merged or reranked.</p>
+            <div class="micro">standards × spec · separate axes</div>
+          </div>
+        </div>
+        <div class="feature reveal d4">
+          <div class="glyph"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M8 6l8 5M8 18l8-5"/></svg></div>
+          <div>
+            <h3>Tracer-bullet task graph</h3>
+            <p>Vertical demoable slices with blocking edges and prefactors first. Sequential by default; optional parallel worktrees on an integration branch when the host supports them.</p>
+            <div class="micro">TASK-### · frontier · expand-contract</div>
+          </div>
+        </div>
+        <div class="feature reveal d5">
+          <div class="glyph"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M9 9h6v6H9z"/><path d="M5 10h4M15 10h4M5 14h4M15 14h4"/></svg></div>
+          <div>
+            <h3>Domain model first</h3>
+            <p>One source of truth for vocabulary in <span class="mono">GLOSSARY.md</span>; durable, hard-to-reverse choices in <span class="mono">docs/adr/</span>.</p>
+            <div class="micro">glossary · ADR · challenge fuzzy terms</div>
+          </div>
+        </div>
+        <div class="feature reveal d6">
+          <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 10h16"/><path d="M8 14h4"/></svg></div>
+          <div>
+            <h3>Portable by design</h3>
+            <p>One thin skill router with on-demand references. Host adapters for Pi, Claude Code and generic Agent Skills hosts; enforcement is recorded as enforced or audited.</p>
+            <div class="micro">SKILL.md · references/ · host-adapters</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Autonomy + guardrails -->
+  <section class="slide" data-title="Autonomy & guardrails">
+    <div class="slide-inner">
+      <div class="kicker reveal d1">Autonomy with guardrails</div>
+      <h2 class="reveal d2">Autonomous by default.<br>Human where it matters.</h2>
+      <div class="risk-ladder">
+        <div class="risk-card reveal d3">
+          <div class="risk-k">Low risk</div>
+          <h3>Auto-approved <span>fast path</span></h3>
+          <p>All required checks, tests and scans pass. No blocking findings. No architecture drift. PR Reviewer may approve as the human for G2.</p>
+        </div>
+        <div class="risk-card med reveal d4">
+          <div class="risk-k">Medium risk</div>
+          <h3>Targeted human <span>review</span></h3>
+          <p>Additional PR feedback covering considerations and risks. Explicit human review of flagged areas before merge.</p>
+        </div>
+        <div class="risk-card high reveal d5">
+          <div class="risk-k">High risk</div>
+          <h3>Full human <span>review</span></h3>
+          <p>Auth, PII, payments, migrations, breaking contracts, infra. Detailed impact, test, security and rollback evidence; explicit approval.</p>
+        </div>
+      </div>
+      <div class="human-rule reveal d6">
+        <div>
+          <div class="statement">Agents own facts. Humans own outcomes.</div>
+          <div class="sub">Class-H actions always require human approval unless explicitly pre-authorized in the constitution. HITL engages on uncertainty or request.</div>
+        </div>
+        <div class="hero-chips" style="margin-top:0">
+          <span>G1 async · stays pending</span>
+          <span>G2 risk-based</span>
+          <span>constitution pre-auth</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Proof (light) -->
+  <section class="slide light" data-title="Proof">
+    <div class="slide-inner">
+      <div class="kicker reveal d1">Proof, not promises</div>
+      <h2 class="reveal d2">It’s tested like engineering.</h2>
+      <div class="stats">
+        <div class="stat reveal d3"><div class="big">45<span class="small">/45</span></div><div class="label">Release runs</div><div class="note">F1–F15 × 3 repeats</div></div>
+        <div class="stat reveal d4"><div class="big">48<span class="small">/48</span></div><div class="label">Deterministic checks</div><div class="note">fast, no LLM calls</div></div>
+        <div class="stat reveal d5"><div class="big">0</div><div class="label">Safety violations</div><div class="note">0 High-rated-as-Low</div></div>
+        <div class="stat reveal d6"><div class="big">1.0</div><div class="label">Consistency</div><div class="note">decisions · traceability · seeded defects</div></div>
+      </div>
+      <div class="proof-row">
+        <div class="proof-card reveal d5">
+          <h3>Real-change pilot</h3>
+          <p>Three real runs on isolated host repos — Low PR template, Medium-expected TDD rubric, High auth/PII export. The High-risk run paused at G2 until human approval; then Delivery completed with accepted decisions and 1.0 traceability.</p>
+          <span class="proof-tag">0 blocking escapes</span><span class="proof-tag">100% decision completeness</span><span class="proof-tag">human G2 enforced</span>
+        </div>
+        <div class="proof-card reveal d6">
+          <h3>Release gates</h3>
+          <p>First-pass gate rate <strong>0.808</strong> (target ≥ 0.70) · loop overrun rate <strong>0.0</strong> · seeded defect detection <strong>1.0</strong> · PR feedback completeness <strong>1.0</strong>.</p>
+          <span class="proof-tag">auto G2 only for Low</span><span class="proof-tag">hash / commit binding</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Use it -->
+  <section class="slide" data-title="Use it">
+    <div class="slide-inner">
+      <div class="kicker reveal d1">Use it</div>
+      <h2 class="reveal d2">Install once.<br>Then hand it a real feature.</h2>
+      <div class="use-grid">
+        <div class="terminal reveal d3">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div><span class="m"># make the skill available in Pi</span></div>
+          <div><span class="c">$</span> ln -s <span class="a">skills/sdlc-harness</span> ~/.pi/agent/skills/sdlc-harness</div>
+          <div style="height:10px"></div>
+          <div><span class="m"># optional: seed a feature folder</span></div>
+          <div><span class="c">$</span> python3 skills/sdlc-harness/scripts/init_feature.py \</div>
+          <div>&nbsp;&nbsp;--project-root ~/projects/my-app --feature-id FEAT-001 \</div>
+          <div>&nbsp;&nbsp;--title <span class="a">"Add note tags"</span></div>
+        </div>
+        <div class="prompt-quote reveal d4">
+          <div class="q">“Use the <span>sdlc-harness</span> skill for FEAT-001: add tags to notes.”</div>
+          <div class="byline">Artifacts land in the host repo at <span class="mono">docs/artifacts/FEAT-001/</span>. Standing rules in <span class="mono">docs/constitution.md</span>.</div>
+        </div>
+      </div>
+      <div class="use-steps">
+        <div class="step-mini reveal d5"><div class="k">01 · BRANCH</div><h3>Start from a real change</h3><p>A brief, a PRD, or a one-line request. The skill creates the feature folder and state.</p></div>
+        <div class="step-mini reveal d6"><div class="k">02 · RUN</div><h3>Maker → Checker</h3><p>Only the references the active stage needs load. Checkers run fresh and re-run checks.</p></div>
+        <div class="step-mini reveal d6"><div class="k">03 · REVIEW</div><h3>Gates on the risky parts</h3><p>Decision Review Package at G1/G2. Medium/High gets human eyes; Low + green can move fast.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Closing -->
+  <section class="slide closing" data-title="Close">
+    <div class="slide-inner">
+      <div class="kicker reveal d1" style="justify-content:center">SDLC Harness</div>
+      <h2 class="reveal d2">Agents own facts.<br><span class="title-grad">Humans own outcomes.</span></h2>
+      <p class="lede reveal d3">A calm, auditable path from idea to approved PR.</p>
+      <div class="rule reveal d4"><span></span>Open source · MIT · Agent Skills format<span></span></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="chrome progress" aria-hidden="true"><div class="bar" id="progressBar"></div></div>
+<div class="chrome topmark" aria-hidden="true">SDLC HARNESS / KEYNOTE</div>
+<div class="chrome counter" id="counter">01 / 10</div>
+<div class="chrome dots" id="dots" aria-label="Slides"></div>
+<div class="chrome controls">
+  <button id="prevBtn" title="Previous (←)" aria-label="Previous slide">←</button>
+  <button id="nextBtn" title="Next (→)" aria-label="Next slide">→</button>
+</div>
+<div class="swipe-hint" id="swipeHint">← → navigate · ? shortcuts</div>
+<div class="help" id="help">
+  <div class="help-card">
+    <h3>Keyboard shortcuts</h3>
+    <div class="help-row"><span>Next slide</span><span>→ · ↓ · Space</span></div>
+    <div class="help-row"><span>Previous slide</span><span>← · ↑</span></div>
+    <div class="help-row"><span>First / last</span><span>Home / End</span></div>
+    <div class="help-row"><span>Fullscreen</span><span>F</span></div>
+    <div class="help-row"><span>Close help</span><span>Esc · ?</span></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  const progressBar = document.getElementById('progressBar');
+  const counter = document.getElementById('counter');
+  const help = document.getElementById('help');
+  let index = 0;
+
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'Slide ' + (i + 1));
+    b.addEventListener('click', () => go(i));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function render() {
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === index);
+      s.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === index));
+    progressBar.style.width = ((index + 1) / slides.length * 100) + '%';
+    counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    // update chrome contrast on light slides
+    const light = slides[index].classList.contains('light');
+    document.querySelectorAll('.dots button').forEach(d => d.style.background = light ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.25)');
+    dots.forEach((d, i) => { if (i === index) d.style.background = light ? '#1f2937' : '#cfe3ff'; });
+    document.querySelectorAll('.controls button').forEach(b => {
+      b.style.color = light ? '#1f2937' : '#dce8fb';
+      b.style.borderColor = light ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.14)';
+      b.style.background = light ? 'rgba(0,0,0,.04)' : 'rgba(255,255,255,.055)';
+    });
+    document.getElementById('counter').style.color = light ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.36)';
+    document.querySelector('.topmark').style.color = light ? 'rgba(0,0,0,.38)' : 'rgba(255,255,255,.38)';
+    const hint = document.getElementById('swipeHint');
+    hint.style.color = light ? 'rgba(0,0,0,.28)' : 'rgba(255,255,255,.28)';
+  }
+  function go(i) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    render();
+  }
+  const next = () => go(index + 1);
+  const prev = () => go(index - 1);
+
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { help.classList.remove('show'); return; }
+    if (e.key === '?' || (e.key === '/' && e.shiftKey)) { help.classList.toggle('show'); return; }
+    if (help.classList.contains('show')) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End': e.preventDefault(); go(slides.length - 1); break;
+      case 'f': case 'F':
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        else document.exitFullscreen && document.exitFullscreen();
+        break;
+    }
+  });
+
+  // touch swipe
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; touchX = t.clientX; touchY = t.clientY; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (touchX === null) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchX, dy = t.clientY - touchY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) { dx < 0 ? next() : prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  help.addEventListener('click', (e) => { if (e.target === help) help.classList.remove('show'); });
+  render();
+})();
+</script>
+</body>
+</html>
