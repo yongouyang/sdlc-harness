@@ -33,7 +33,6 @@ Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing r
 | `docs/rubrics.md` | Universal and stage acceptance criteria + interrogation banks |
 | `docs/skill-acceptance-criteria.md` | Release gates, metrics and verification plan |
 | `docs/research-persona-workflows.md` | Research notes from popular agentic SDLC projects |
-| `docs/sdlc-harness-showcase.html` | Showcase slide deck (open in a browser; arrow keys navigate) |
 | `docs/sdlc-harness-keynote.html` | Apple Keynote-style presentation deck (10 slides; arrow keys, `?` shortcuts, `F` fullscreen) |
 | `docs/design-review.html` | Full design document browser |
 | `eval/` | Evaluation harness: deterministic tests, fixtures F1–F15, scenario runner, graders, reports |
