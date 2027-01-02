@@ -207,6 +207,45 @@
   .help-row span:last-child { color: #eef5ff; font-family: var(--mono); font-size: 11.5px; }
   .swipe-hint { position: fixed; bottom: 24px; right: 76px; z-index: 10; font-size: 11px; color: rgba(255,255,255,.28); pointer-events: none; }
 
+  /* coloured card edges — inspired by slide 7 risk cards */
+  .glass-card, .pillar, .stage, .split-card, .feature, .stat, .proof-card, .terminal, .prompt-quote, .step-mini {
+    border-left-width: 4px;
+    border-left-style: solid;
+    border-left-color: var(--edge, var(--blue));
+    box-shadow: inset 3px 0 14px -5px var(--edge, var(--blue));
+  }
+  .terminal { box-shadow: inset 3px 0 14px -5px var(--edge, var(--cyan)), 0 18px 40px rgba(0,0,0,.25); }
+  .problem-grid .glass-card:nth-child(1) { --edge: #ff7b85; }
+  .problem-grid .glass-card:nth-child(2) { --edge: #ffd166; }
+  .problem-grid .glass-card:nth-child(3) { --edge: #6ee7f2; }
+  .pillars .pillar:nth-child(1) { --edge: #6cb6ff; }
+  .pillars .pillar:nth-child(2) { --edge: #b39cff; }
+  .pillars .pillar:nth-child(3) { --edge: #5ee6a8; }
+  .pipeline > .stage:nth-child(1) { --edge: #6cb6ff; }
+  .pipeline > .stage:nth-child(3) { --edge: #6ee7f2; }
+  .pipeline > .stage:nth-child(5) { --edge: #b39cff; }
+  .pipeline > .stage:nth-child(7) { --edge: #6cb6ff; }
+  .pipeline > .stage:nth-child(9) { --edge: #5ee6a8; }
+  .pipeline > .stage:nth-child(11) { --edge: #ffd166; }
+  .pipeline > .stage:nth-child(13) { --edge: #6ee7f2; }
+  .split-card:not(.reviewer) { --edge: #6cb6ff; }
+  .split-card.reviewer { --edge: #b39cff; }
+  .feature-grid .feature:nth-child(1) { --edge: #6cb6ff; }
+  .feature-grid .feature:nth-child(2) { --edge: #6ee7f2; }
+  .feature-grid .feature:nth-child(3) { --edge: #b39cff; }
+  .feature-grid .feature:nth-child(4) { --edge: #5ee6a8; }
+  .stats .stat:nth-child(1) { --edge: #6cb6ff; }
+  .stats .stat:nth-child(2) { --edge: #6ee7f2; }
+  .stats .stat:nth-child(3) { --edge: #5ee6a8; }
+  .stats .stat:nth-child(4) { --edge: #b39cff; }
+  .proof-row .proof-card:nth-child(1) { --edge: #b39cff; }
+  .proof-row .proof-card:nth-child(2) { --edge: #ffd166; }
+  .terminal { --edge: #6ee7f2; }
+  .prompt-quote { --edge: #b39cff; }
+  .use-steps .step-mini:nth-child(1) { --edge: #6cb6ff; }
+  .use-steps .step-mini:nth-child(2) { --edge: #b39cff; }
+  .use-steps .step-mini:nth-child(3) { --edge: #5ee6a8; }
+
   @media (max-width: 900px) {
     .problem-grid, .pillars, .flow-grid, .feature-grid, .risk-ladder, .stats, .use-grid { grid-template-columns: 1fr !important; }
     .stats { grid-template-columns: repeat(2, 1fr) !important; }
