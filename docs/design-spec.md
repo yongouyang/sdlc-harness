@@ -365,7 +365,7 @@ Full example: [`templates/state.json`](templates/state.json).
 
 Target format: Agent Skills (`SKILL.md` directory), portable across Pi, Claude Code, and other Agent Skills hosts.
 
-Implemented layout (package v0.3.0):
+Implemented layout (package v0.4.0):
 
 ```text
 skills/sdlc-harness/
@@ -400,6 +400,7 @@ skills/sdlc-harness/
     ├── architecture.md
     ├── dev-report.md
     ├── pr-review.md
+    ├── pr-body.md
     ├── review-report.md
     ├── handoff.md
     └── state.json

@@ -65,6 +65,7 @@ PR risk policy:
 | `references/rubrics.md` | Universal + stage rubrics |
 | `references/stages/*.md` | Stage procedures (product, ux, architecture, development, pr-review, delivery) |
 | `templates/*` | Artifact and state templates |
+| `templates/pr-body.md` | PR body template: Smallest-Visual Summary (diagram/tree/diff), Before/After Evidence, and Merge Danger (one-way vs two-way door, blast radius, rollback plan, reviewer attention; no empty sections/placeholders) |
 | `scripts/*` | Optional stdlib helpers: init feature, validate artifacts, risk policy, hash artifact, PR integration (gh/glab) |
 | `agents/openai.yaml` | Codex UI metadata (model-invoked skill) |
 | `CHANGELOG.md` | Package history |

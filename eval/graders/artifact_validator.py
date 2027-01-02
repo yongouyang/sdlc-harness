@@ -134,6 +134,19 @@ def validate_feature_dir(feature_dir: pathlib.Path):
         ):
             errors.append(f"pr-review/pr-review.md invalid verdict: {fm.get('verdict')!r}")
 
+    # Advisory warning for machine-local absolute paths in committed Markdown artifacts
+    import re as _re
+
+    machine_path = _re.compile(r"/(?:Users|home)/[A-Za-z0-9_.-]+")
+    for p in sorted(feature_dir.rglob("*.md")):
+        text = p.read_text(errors="ignore")
+        m = machine_path.search(text)
+        if m:
+            rel = p.relative_to(feature_dir).as_posix()
+            warnings.append(
+                f"{rel}: contains machine-local absolute path ({m.group(0)}); prefer repo-relative evidence paths"
+            )
+
     # Basic traceability check if PRD exists (boundary-aware: NFR-001 is not FR-001)
     prd = feature_dir / "product" / "prd.md"
     if prd.is_file():

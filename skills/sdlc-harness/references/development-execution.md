@@ -2,7 +2,7 @@
 
 How the Developer Maker turns an accepted architecture into a task graph and executes it. Companion to `references/stages/development.md`; role lanes and subagent dispatch contracts are in `references/roles-and-capabilities.md`; required evidence is recorded in `templates/dev-report.md`.
 
-The task graph is built **before** implementation. Implementation, QA, and security work still follow the development stage and remain subject to the same rubric criteria (including DEV-14 and DEV-15 in `references/rubrics.md`).
+The task graph is built **before** implementation. Implementation, QA, and security work still follow the development stage and remain subject to the same rubric criteria (including DEV-14..DEV-20 in `references/rubrics.md`).
 
 ## 1. Task graph of tracer-bullet vertical slices
 
@@ -64,7 +64,7 @@ If either capability is missing, or the graph's frontier is effectively single-t
 ### 3.2 Sequential mode (default and fallback)
 
 - One implementer (the Developer Maker) works the ready frontier blockers-first on the **integration branch** (the current working/feature branch when specific branching conventions are absent).
-- For each task: mark `in_progress`; write/run the slice's acceptance tests first and capture RED (assertion failure, not parse/import/compile error); implement; capture GREEN; update dev-report §2 and §4; commit the slice; mark `done`; recompute the frontier.
+- For each task: mark `in_progress`; write/run the slice's acceptance tests first and capture RED (assertion failure on behavior; not parse/import/compile/missing-symbol error); implement; capture GREEN; update dev-report §2 and §4; commit the slice; mark `done`; recompute the frontier.
 - Re-run affected checks after each slice. After all tasks are `done`, run the **final integrated deterministic checks** (lint, typecheck, unit/component/integration/e2e tests, build, security scans) on the integration HEAD and attach raw output in dev-report §8.
 - Record `execution mode: sequential` (or `sequential (fallback)` with the reason), the integration branch, and the final head commit. Per-task branch/worktree and merge-commit fields are `—`.
 
@@ -94,11 +94,12 @@ If either capability is missing, or the graph's frontier is effectively single-t
 - Prefactor and expand-contract usage: which tasks are prefactors or expand/migrate/contract batches, the rationale, and the integrate-and-verify ticket when a shared integration branch was needed.
 - Existing QA coverage matrix, defect log, threat model, scan evidence, and security sign-off stay in place; parallel execution never relaxes them.
 
-## 5. Checker verification checklist (DEV-14, DEV-15)
+## 5. Checker verification checklist (DEV-14..DEV-20)
 
 - Slices are vertical, demoable, bounded to one context, and fully mapped to `TASK/FR/AC/BLK/CON`; no horizontal layer-only, oversized, or orphan tasks.
 - Blocking edges are acyclic and consistent with the recorded done/merge order; no task started before its blockers were `done`; prefactors precede dependents.
 - Wide refactors follow expand-contract (expand beside old → green migrate batches → contract); when batches cannot stay green alone, a shared integration branch and integrate-and-verify ticket exist and are recorded.
 - Execution mode is recorded; parallel mode records the capability check, integration branch, per-task branch/worktree bases, merge commits, and final head; sequential fallback records the reason and runs on the integration/current branch.
 - Per-slice RED/GREEN evidence exists and the final integrated checks were run on the integration HEAD; that commit SHA matches the dev-report final head commit and the commit the checker re-verified.
+- Pre-agreed test seams are recorded in the architecture/contracts or task plan and dev-report execution metadata (`DEV-16`); tests are behavior-focused and implementation-decoupled (`DEV-17`), assertions are non-tautological (`DEV-18`), mocks are contract-faithful with no drift (`DEV-19`), and refactoring is isolated and owned by review (`DEV-20`).
 - Failure, conflict, and revert paths are documented where they occurred.

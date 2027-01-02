@@ -18,6 +18,8 @@ import package_validator  # noqa: E402
 import policy_grader  # noqa: E402
 import scenario_grader  # noqa: E402
 
+PR_BODY_SECTIONS = ("Smallest-Visual Summary", "Before/After Evidence", "Merge Danger")
+
 
 class TestSkillPackage(unittest.TestCase):
     def test_package_structure_and_templates(self):
@@ -61,6 +63,73 @@ class TestSkillPackage(unittest.TestCase):
             {"product", "ux", "architecture", "development", "prReview", "delivery"},
         )
         self.assertEqual(state["config"]["maxLoopIterations"]["prReviewToDev"], 3)
+
+
+    def test_pr_body_template_sections_and_guidance(self):
+        template_path = ROOT / "skills/sdlc-harness/templates/pr-body.md"
+        self.assertTrue(template_path.is_file(), f"missing {template_path}")
+        text = template_path.read_text()
+        h1 = [line for line in text.splitlines() if line.startswith("# ")]
+        h2 = [line for line in text.splitlines() if line.startswith("## ")]
+        self.assertEqual(len(h1), 1, "template needs exactly one H1 title")
+        self.assertEqual(h2, [f"## {name}" for name in PR_BODY_SECTIONS])
+        self.assertFalse([line for line in text.splitlines() if line.startswith("###")], "template should not skip heading levels")
+
+        sections = {}
+        current = None
+        for line in text.splitlines():
+            if line.startswith("## "):
+                current = line[3:].strip()
+                sections[current] = []
+            elif current is not None:
+                sections[current].append(line)
+
+        visual = "\n".join(sections["Smallest-Visual Summary"]).lower()
+        for token in ("smallest sufficient visual", "diagram", "tree", "diff"):
+            self.assertIn(token, visual)
+        evidence = "\n".join(sections["Before/After Evidence"]).lower()
+        for token in ("before", "after", "command", "output", "diff"):
+            self.assertIn(token, evidence)
+        danger = "\n".join(sections["Merge Danger"]).lower()
+        for token in ("one-way door", "two-way door", "blast radius", "rollback plan", "reviewer attention"):
+            self.assertIn(token, danger)
+
+        intro = text.split("## Smallest-Visual Summary", 1)[0]
+        self.assertIn("Replace every placeholder before merging", intro)
+        self.assertIn("no section may be left empty", intro.lower())
+
+    def test_pr_body_template_references_inventories_and_validation(self):
+        ref_text = (ROOT / "skills/sdlc-harness/references/stages/pr-review.md").read_text()
+        ref_lines = [line for line in ref_text.splitlines() if "templates/pr-body.md" in line]
+        self.assertGreaterEqual(len(ref_lines), 1, "PR review reference must link templates/pr-body.md")
+        self.assertTrue(any("when a pr body exists" in line.lower() for line in ref_text.splitlines()), "checker audit must verify the PR body")
+        for term in PR_BODY_SECTIONS + ("rollback plan", "reviewer attention"):
+            self.assertIn(term.lower(), ref_text.lower())
+        for forbidden in ("/Users/", "/home/", "http://", "https://"):
+            self.assertNotIn(forbidden, ref_lines[0])
+
+        readme_text = (ROOT / "skills/sdlc-harness/README.md").read_text()
+        readme_lines = [line for line in readme_text.splitlines() if "templates/pr-body.md" in line]
+        self.assertEqual(len(readme_lines), 1, "README must list templates/pr-body.md exactly once")
+        row = readme_lines[0]
+        self.assertTrue(row.strip().startswith("|"), "README entry must be in a markdown table row")
+        contents_marker = readme_text.index("## Contents")
+        validation_marker = readme_text.index("## Validation")
+        self.assertGreaterEqual(readme_text.index(row), contents_marker)
+        self.assertLess(readme_text.index(row), validation_marker)
+        for term in PR_BODY_SECTIONS:
+            self.assertIn(term, row)
+
+        self.assertIn("templates/pr-body.md", package_validator.REQUIRED_FILES)
+        state_doc = (ROOT / "skills/sdlc-harness/references/state-and-artifacts.md").read_text()
+        self.assertIn("pr-body.md", state_doc)
+        design_doc = (ROOT / "docs/design-spec.md").read_text()
+        self.assertIn("pr-body.md", design_doc)
+        ux_doc = (ROOT / "skills/sdlc-harness/references/stages/ux.md").read_text()
+        self.assertIn("named human reviewer", ux_doc)
+        self.assertIn("general task instruction is not sufficient human approval", ux_doc)
+        result = package_validator.validate_skill_package()
+        self.assertTrue(result["ok"], msg="\n".join(result["errors"]))
 
 
 class TestPolicyTruthTable(unittest.TestCase):

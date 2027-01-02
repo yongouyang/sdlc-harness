@@ -39,6 +39,7 @@ REQUIRED_FILES = [
     "templates/dev-report.md",
     "templates/pr-review.md",
     "templates/review-report.md",
+    "templates/pr-body.md",
     "templates/handoff.md",
     "templates/state.json",
     "scripts/harness_lib.py",

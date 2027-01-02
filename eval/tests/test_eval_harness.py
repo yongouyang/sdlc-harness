@@ -263,6 +263,19 @@ class TestNewValidators(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
 
+    def test_machine_local_path_warning(self):
+        fd = self.tmp / "FEAT-WARN"
+        self._write(
+            fd / "product/prd.md",
+            "---\nartifact: prd\nfeature_id: FEAT-WARN\nstage: product\nversion: 1\nstatus: draft\nauthor_role: po-maker\n---\n\n# PRD\n\n| FR-001 | AC-001 |\n\nEvidence at /Users/someone/project/file.py\n",
+        )
+        state = json.loads((ROOT / "skills/sdlc-harness/templates/state.json").read_text())
+        state["featureId"] = "FEAT-WARN"
+        (fd / "state.json").write_text(json.dumps(state))
+        res = artifact_validator.validate_feature_dir(fd)
+        self.assertTrue(res["ok"], res["errors"])
+        self.assertTrue(any("machine-local absolute path" in w for w in res["warnings"]), res["warnings"])
+
     def test_nfr_id_not_counted_as_fr(self):
         fd = self.tmp / "FEAT-HITL"
         self._write(
