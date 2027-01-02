@@ -212,3 +212,10 @@ Rules for the record:
 - [ ] Parallel development capability was checked; sequential fallback reason is recorded when used.
 - [ ] Class-H actions require recorded human approval or constitution pre-authorization under every adapter.
 - [ ] Optional PR integration falls back to `feedback_posted: false` with the report delivered to the human reviewer.
+
+## 8. Dogfood validation record (2027-01-02)
+
+- Host: Pi 1.12.0, skill installed via `~/.pi/agent/skills/sdlc-harness` symlink; discovered and invoked without `--skill` injection.
+- Three parallel autonomous runs on isolated host repos: Low (PR body template), Medium-expected (TDD rubric update), High (token-authenticated PII export).
+- All three used sequential development because tasks touched shared files; fresh checker contexts and two-axis PR review worked; the High-risk run paused correctly at `G2 pending` rather than inventing human approval.
+- Finding applied: autonomous G1 must be recorded as `pending` after asynchronous package delivery, not `auto_approved` (see `references/operational-modes.md`).

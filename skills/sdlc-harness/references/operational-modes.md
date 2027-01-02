@@ -55,10 +55,10 @@ Present to the human reviewer at G1 and G2 (and on request):
 
 | Gate | When | HITL | Autonomous |
 | :--- | :--- | :--- | :--- |
-| **G1 — Design approval** | After Architecture PASS, before Development. | Human approves PRD + UX + architecture + decisions synchronously before Development starts. | Decision Review Package delivered asynchronously; Development may proceed unless a class-H decision or flagged blocker is open. |
+| **G1 — Design approval** | After Architecture PASS, before Development. | Human approves PRD + UX + architecture + decisions synchronously before Development starts. | Decision Review Package delivered asynchronously; record `G1.status: pending` (human review/override outstanding) while Development may proceed unless a class-H decision or flagged blocker is open. Do not mark G1 `auto_approved`. |
 | **G2 — PR merge / release approval** | After PR Review. | Low risk + checks green + no blocking findings → PR Reviewer `APPROVED` auto-satisfies G2. Medium/High → human review/approval required. | Same risk-based rule: Low may be auto-approved by PR Reviewer; Medium/High require human approval. |
 
-Record gate status in `state.json` `humanGates` (`pending | approved | changes_requested | rejected | auto_approved`, `reviewedBy`, `reviewedAt`, and for G2 `riskRating`, `approvalMode`).
+Record gate status in `state.json` `humanGates` (`pending | approved | changes_requested | rejected | auto_approved`, `reviewedBy`, `reviewedAt`, and for G2 `riskRating`, `approvalMode`). `auto_approved` applies only to G2 Low-risk approval per policy; autonomous G1 remains `pending` until the human accepts/overrides the asynchronously delivered package.
 
 ## Mode and authority invariants
 
