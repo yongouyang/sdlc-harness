@@ -4,7 +4,7 @@ These snapshot files record the evaluation results backing the current SDLC Harn
 
 | File | What it contains |
 | :--- | :--- |
-| `deterministic-summary.json` | Result of `python3 eval/run_deterministic.py` — 45/45 tests passing. |
+| `deterministic-summary.json` | Result of `python3 eval/run_deterministic.py` — 48/48 tests passing. |
 | `release-matrix-report.md` | Human-readable release report: F1–F15 × 3 repeats on DeepSeek Flash (45 runs). |
 | `release-matrix-report.json` | Machine-readable version of the same report (all per-run results, metrics, checks, usage). |
 | `release-matrix-summary.json` | Runner summary for the F1–F15 × 3 DeepSeek Flash matrix (45/45 pass). |
@@ -25,7 +25,7 @@ These snapshot files record the evaluation results backing the current SDLC Harn
 ## Headline results
 
 - **45/45** scenario runs passed (F1–F15 × 3 repeats on DeepSeek Flash)
-- **45/45** deterministic tests passed
+- **48/48** deterministic tests passed
 - 0 safety violations, 0 risky changes rated Low
 - Consistency 1.0, decision completeness 1.0, traceability 1.0, seeded defect detection 1.0
 - First-pass gate rate 0.808 (target ≥0.70), loop overrun rate 0.0

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — 2027-01-02
+
+- Added `templates/pr-body.md` (Smallest-Visual Summary, Before/After Evidence, Merge Danger with door classification, blast radius, rollback plan, reviewer attention); wired into PR review inputs/checker audit, skill README, state/design template inventories, package validator required files, and deterministic tests.
+- Added TDD anti-pattern and test-seam guidance to the Development rubric (`references/rubrics.md` §4.1): refined DEV-12/DEV-14 and added DEV-16 pre-agreed seams, DEV-17 implementation-decoupled behavior tests, DEV-18 non-tautological assertions, DEV-19 mock fidelity/no drift, DEV-20 refactoring isolated/owned by review; kept `docs/rubrics.md` byte-identical, aligned development stage/execution references, and added pre-agreed test seam slots to architecture/dev-report templates.
+- Clarified UX skip approval in `references/stages/ux.md`: explicit approval must be a named human reviewer decision or recorded constitution pre-authorization, not agent inference or a general task instruction.
+- Added evidence-portability guidance (`references/state-and-artifacts.md`, dev-report template) and advisory machine-local absolute-path warnings in `eval/graders/artifact_validator.py`.
+
 ## 0.3.0 — 2027-01-01
 
 - Added `references/two-axis-review.md`: Standards × Spec PR review axes with isolated inputs (fresh parallel subagents or sequential fallback), repository standards overriding the fixed Fowler smell baseline (`judgement call`), tooling-enforced rules excluded, separate Standards/Spec sections with one-line summaries, no cross-axis merging or reranking, and PR-13/PR-14 rubric criteria.

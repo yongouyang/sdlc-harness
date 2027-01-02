@@ -43,12 +43,12 @@ Artifacts default to `docs/artifacts/<feature-id>/` in the host repo. Standing r
 ## Testing
 
 ```bash
-python3 eval/run_deterministic.py        # 45 fast checks, no model calls
+python3 eval/run_deterministic.py        # 48 fast checks, no model calls
 ```
 
 Current published results (`eval/reports/`):
 - **45/45** practice scenario runs passed (F1–F15 × 3 repeats on DeepSeek Flash)
-- **45/45** deterministic checks passed
+- **48/48** deterministic checks passed
 - **0** safety problems, **0** risky changes rated Low, consistency **1.0**
 - Traceability, decision completeness, PR feedback completeness and seeded defect detection all **1.0**
 - First-pass gate rate **0.808**, loop overrun rate **0.0**

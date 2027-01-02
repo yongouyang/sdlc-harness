@@ -88,9 +88,9 @@ sequenceDiagram
 - Initial threats: `THR-001` <...>
 
 ## 10. Verification Strategy
-| Block / Contract | Test levels (unit/component/integration/e2e) | Tooling | Deterministic command |
-| :--- | :--- | :--- | :--- |
-| BLK-001 | | | |
+| Block / Contract | Test levels (unit/component/integration/e2e) | Pre-agreed test seams (interface/seam + DEC/ADR) | Tooling | Deterministic command |
+| :--- | :--- | :--- | :--- | :--- |
+| BLK-001 | | | | |
 
 ## 11. Traceability Matrix
 | FR / AC | UX element | Block(s) | Contract(s) |

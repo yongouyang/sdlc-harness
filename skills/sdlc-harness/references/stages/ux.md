@@ -12,7 +12,7 @@ Translate the accepted PRD into an actionable, verifiable web + mobile design sp
 - Linked design assets/prototypes (stable links/paths)
 
 ## Skipping UX (non-UI features)
-If the feature has no user interface, UX may be marked `skipped` in `state.json` with a recorded rationale and explicit human approval (`DEC-###` or gate record). Do not skip silently.
+If the feature has no user interface, UX may be marked `skipped` in `state.json` with a recorded rationale and **explicit human approval**. Explicit human approval means a named human reviewer's recorded decision (HITL response, gate approval, or prior `constitution.md` pre-authorization). An agent's own inference, the absence of UI, or a general task instruction is not sufficient human approval; if approval is not already recorded, trigger HITL (ask the human) or record the skip request as pending/blocked. Do not skip silently.
 
 ## Maker procedure (UX Maker)
 1. Lane: write only `ux/ux-spec.md`, linked design files under `ux/`, and `decisions.md`.

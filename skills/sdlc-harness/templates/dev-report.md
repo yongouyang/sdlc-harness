@@ -42,6 +42,7 @@ updated: 2026-01-01T00:00:00Z
 | Integration branch | `<branch>` (current branch in sequential mode) |
 | Final head commit | `<commit sha>` (integration HEAD verified by Developer Checker and PR Review) |
 | Capability check / fallback reason | `<subagents + worktrees available, or reason parallel was not used>` |
+| Test seams (pre-agreed) | `<seam/interface + DEC/ADR or task-plan reference; or n/a>` |
 
 | Task ID | Branch | Worktree | Worktree base | Merge commit |
 | :--- | :--- | :--- | :--- | :--- |
@@ -59,7 +60,8 @@ updated: 2026-01-01T00:00:00Z
 | :--- | :--- | :--- | :--- |
 | TEST-001 | AC-001 | | |
 
-> Tests that only failed on parse/import/compile errors do not count as RED evidence.
+> Tests that only failed on parse/import/compile/missing-symbol errors do not count as RED evidence.
+> Prefer repo-relative evidence paths; do not commit machine-local absolute paths.
 > Record per-slice evidence and the final integrated run on the recorded final head commit; note the task slice (`TASK-###`) alongside the test row.
 
 ## 5. QA Plan & Acceptance Coverage

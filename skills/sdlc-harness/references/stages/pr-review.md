@@ -9,6 +9,7 @@ The PR Reviewer is **independent** of the Developer. It works only in a separate
 - Accepted `product/prd.md`, `ux/ux-spec.md` (if not skipped), `architecture/architecture.md`, `development/dev-report.md` (versions/hashes)
 - `docs/constitution.md`, `decisions.md`
 - PR metadata: base/head commit SHAs, PR URL/number (if available), branch/diff
+- PR body: when preparing or updating the PR description, follow `templates/pr-body.md` (Smallest-Visual Summary, Before/After Evidence, Merge Danger including door classification, blast radius, rollback plan, and reviewer attention; replace every placeholder, no empty sections)
 
 ## Maker procedure (PR Reviewer Maker)
 1. Lane: read-only on code/tests/branch/history; write only `pr-review/pr-review.md`, `decisions.md` annotations, and PR comments via integration. Never edit code/tests and never merge.
@@ -51,7 +52,8 @@ git status   # confirm clean and read-only intent
    - architecture conformance and security reviewed;
    - risk rating correctly applies factor rubric (highest trigger, ambiguity upward, Low eligibility strict);
    - verdict matches approval matrix; human review package complete for Medium/High;
-   - PR feedback links accurate or `feedback_posted: false` justified.
+   - PR feedback links accurate or `feedback_posted: false` justified;
+   - when a PR body exists, verify it follows `templates/pr-body.md` with all sections filled and no unreplaced placeholders (record mismatches as findings).
 3. Write `pr-review/reviews/pr-review-audit-<nn>.md` using `templates/review-report.md` (stage `prReview`, target `pr-review/pr-review.md`); verdict `PASS | NEEDS_WORK | BLOCKED`.
 4. Update `state.json`; if audit `NEEDS_WORK`, return to PR Reviewer Maker (increment `makerChecker` loop budget). If `PASS`:
    - Low risk + `APPROVED`: set `prReview.status: accepted`; set G2 `auto_approved` with `riskRating: low`, `approvalMode: auto_approved`; advance to `delivery`.

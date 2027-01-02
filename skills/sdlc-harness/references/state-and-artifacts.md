@@ -139,8 +139,9 @@ Traceability rules:
 - Write stage checker reports at `<stage>/reviews/<stage>-review-<nn>.md` using `templates/review-report.md`; PR audit reports at `pr-review/reviews/pr-review-audit-<nn>.md`.
 - Include universal checks table, gate results, findings `F1`/`PRF-###` with blocking/advisory, `required_changes` (blocking only), interrogation record, deterministic evidence re-run by checker, summary/verdict.
 - Only blocking findings + `required_changes` return to the maker.
+- **Evidence portability:** commit evidence scripts or use repo-relative paths; avoid machine-local absolute paths (`/Users/<name>`, `/home/<name>`, `/tmp/<path>`) in committed artifacts. If raw host output includes them, sanitize to repo-relative paths while preserving the command, exit code, and substantive result.
 - Loop counters increment on each return; budget exhaustion → `BLOCKED` with escalation summary; never self-grant iterations.
 
 ## 9. Templates
 
-`templates/constitution.md`, `decisions.md`, `brief.md`, `prd.md`, `ux-spec.md`, `architecture.md`, `dev-report.md`, `pr-review.md`, `review-report.md`, `handoff.md`, `state.json`. Copy and instantiate; do not leave placeholder text in accepted artifacts.
+`templates/constitution.md`, `decisions.md`, `brief.md`, `prd.md`, `ux-spec.md`, `architecture.md`, `dev-report.md`, `pr-review.md`, `pr-body.md`, `review-report.md`, `handoff.md`, `state.json`. Copy and instantiate; do not leave placeholder text in accepted artifacts.
