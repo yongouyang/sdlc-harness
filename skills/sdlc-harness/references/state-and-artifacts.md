@@ -80,7 +80,7 @@ Top-level keys:
 - `config`: `maxIterationsPerStage` (3), `maxLoopIterations` (`makerChecker: 3`, `prReviewToDev: 3`, `prReviewToUpstream: 2`), `artifactRoot: "docs/artifacts"`
 - `constitution`: `{ path, version, sha256 }`
 - `decisions`: `{ path, pendingReview }`
-- `humanGates`: `G1`, `G2` with `status` (`pending | approved | changes_requested | rejected | auto_approved`), `reviewedBy`, `reviewedAt`, `notes`; G2 also `riskRating`, `approvalMode` (`auto_approved | human_approved | ...`)
+- `humanGates`: `G1`, `G2` with `status` (`pending | approved | changes_requested | rejected | auto_approved`), `reviewedBy`, `reviewedAt`, `notes`; G2 also `riskRating`, `approvalMode` (`auto_approved | human_approved | ...`). Autonomous G1 stays `pending` after asynchronous package delivery until human review/override; only G2 Low uses `auto_approved`.
 - `currentStage`: `product | ux | architecture | development | prReview | delivery`
 - `stages`: `product`, `ux`, `architecture`, `development`, `prReview`, `delivery`
   - common fields: `status`, `iteration`, `artifact`, `artifactVersion`, `artifactHash`, `lastReview`, `verdict`; code stages add `commitSha`

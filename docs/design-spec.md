@@ -142,7 +142,7 @@ In both modes the **human reviewer receives a Decision Review Package** containi
 
 | Gate | When | HITL | Autonomous |
 | :--- | :--- | :--- | :--- |
-| **G1 — Design approval** | After Architecture gate PASS, before Development. | Synchronous: human approves architecture + UX + PRD + decisions before Development starts. | Asynchronous: Decision Review Package delivered to human reviewer; Development may proceed unless a class-H decision or flagged blocker is open. |
+| **G1 — Design approval** | After Architecture gate PASS, before Development. | Synchronous: human approves architecture + UX + PRD + decisions before Development starts. | Asynchronous: Decision Review Package delivered to human reviewer; record G1 `pending` while Development may proceed unless a class-H decision or flagged blocker is open (never `auto_approved`). |
 | **G2 — PR merge / release approval** | After PR Review completes and verdict is issued. | Low risk + checks green + no blocking findings → PR Reviewer approval auto-satisfies G2. Medium/High → human approval required (targeted for Medium; impact/quality review for High). | Same risk-based rule: Low may be auto-approved by PR Reviewer; Medium/High require human approval. |
 
 ### 4.5 Switching Modes
